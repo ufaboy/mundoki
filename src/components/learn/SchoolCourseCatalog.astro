@@ -1,14 +1,13 @@
 ---
 import type { Locale } from '../../math/core/types';
 import { getCourseForPackage, getSchoolPackage, type SchoolCourse } from '../../content/schoolCourses';
-import { buildLearnTopicUrl, buildCatalogUrl, buildGradeUrl, buildSchoolLessonUrl } from '../../i18n/routes';
+import { buildLearnTopicUrl, buildGradeUrl, buildSchoolLessonUrl } from '../../i18n/routes';
 interface Props { locale: Locale; course: SchoolCourse }
 const { locale, course } = Astro.props;
 const duration = course.gradeNumber >= 4 ? '12–18' : '8–12';
 const es = locale === 'es-AR';
 ---
 <div class="stack-lg grade-one">
-  <a href={buildCatalogUrl(locale)}>← {es ? 'Todos los grados' : 'All grades'}</a>
   <header class="card stack-md">
     <p class="kicker">{course.label[locale]}</p>
     <h1>{course.title[locale]}</h1>

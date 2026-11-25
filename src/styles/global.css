@@ -1502,3 +1502,33 @@ input, select, textarea { font-size:var(--font-body); }
 .moon-worked-table th { background:#e9eff7; }
 .moon-worked-table caption { padding:10px 0; font-weight:700; text-align:left; }
 .moon-worked-table:focus-visible { outline:3px solid #405e85; outline-offset:3px; }
+
+/* Illustrated previews for all Grade 2 adventure missions. */
+.quest-scene-card { --scene-bg:#fff0dc; --scene-accent:#98602b; }
+.quest-scene-card[data-scene="1"] { --scene-bg:#e4f3f1; --scene-accent:#286d65; }
+.quest-scene-card[data-scene="2"] { --scene-bg:#e9edf9; --scene-accent:#4b6394; }
+.quest-scene-card[data-scene="3"] { --scene-bg:#f1e8f8; --scene-accent:#78508f; }
+.quest-scene-card[data-scene="4"] { --scene-bg:#eaf2df; --scene-accent:#526c34; }
+.quest-scene-card[data-scene="5"] { --scene-bg:#fff1c5; --scene-accent:#805c13; }
+.road-mission-grid .quest-scene-card > a {
+ overflow:hidden; padding:0 16px 14px; border-radius:20px; border-color:#d5ddd4;
+ color:#243e4b; text-decoration:none;
+}
+.quest-card-art { display:block; width:calc(100% + 32px); margin:0 -16px 14px; background:var(--scene-bg); }
+.quest-card-art svg { display:block; width:100%; height:auto; max-height:155px; }
+.quest-scene-card .road-mission-number {
+ z-index:1; top:10px; left:10px; width:30px; height:30px; display:grid; place-items:center;
+ border-radius:50%; background:#fffefa; color:#344b60; box-shadow:0 2px 0 #263e531a;
+}
+.road-mission-grid .quest-scene-card strong { display:flex; align-items:center; justify-content:center; min-height:3em; margin-bottom:12px; text-decoration:none; }
+.quest-scene-card .road-mission-play { background:var(--scene-bg); color:var(--scene-accent); border-radius:12px; text-decoration:none; }
+.road-mission-grid .quest-scene-card > a:hover { border-color:var(--scene-accent); background:#fffefa; }
+.road-mission-grid .quest-scene-card > a:focus-visible { outline:3px solid #286c9b; outline-offset:4px; }
+.quest-card-finale { position:absolute; top:118px; padding:3px 12px; border-radius:20px; background:#fffefa; color:#805c13; font-size:.75rem; font-weight:800; }
+.road-mission-grid .quest-scene-card[data-scene="5"] > a { border-color:#dab560; }
+@media (max-width:480px) {
+ .road-mission-grid .quest-scene-card > a { padding:0 10px 12px; border-radius:15px; }
+ .quest-card-art { width:calc(100% + 20px); margin:0 -10px 10px; }
+ .quest-scene-card .road-mission-number { width:24px; height:24px; top:6px; left:6px; font-size:.75rem; }
+ .quest-card-finale { position:static; font-size:.65rem; margin-top:-8px; }
+}
