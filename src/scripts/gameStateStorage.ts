@@ -1,12 +1,12 @@
 import { INITIAL_GAME_STATE, PlayerGameState } from '../game/core/gameState';
-import { childScopedKey } from './activeChild';
+import { studentScopedKey } from './activeStudent';
 
-// Stored per child when signed in (see activeChild.ts).
+// Stored per student when signed in (see activeStudent.ts).
 const STORAGE_KEY = 'mundoki_game_state_v1';
 
 export function loadLocalGameState(): PlayerGameState {
   try {
-    const raw = window.localStorage.getItem(childScopedKey(STORAGE_KEY));
+    const raw = window.localStorage.getItem(studentScopedKey(STORAGE_KEY));
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PlayerGameState>;
       return {
@@ -27,7 +27,7 @@ export function loadLocalGameState(): PlayerGameState {
 
 export function saveLocalGameState(state: PlayerGameState): void {
   try {
-    window.localStorage.setItem(childScopedKey(STORAGE_KEY), JSON.stringify(state));
+    window.localStorage.setItem(studentScopedKey(STORAGE_KEY), JSON.stringify(state));
   } catch {
     // Ignore storage errors.
   }

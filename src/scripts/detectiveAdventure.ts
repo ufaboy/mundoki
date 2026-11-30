@@ -27,7 +27,7 @@ document.querySelectorAll<HTMLElement>('[data-detective-root]').forEach((root) =
       if (i !== state.current || state.solved !== state.current) return;
       const correct = Number(b.dataset.detectiveAnswer) === Number(q.dataset.answer);
       const updated = answer(state, i, correct);
-      // Counted for the child's results (a miss only for the family report).
+      // Counted for the student's results (a miss only for the family report).
       const report = { lessonId: root.dataset.lessonId!, checkIndex: i, optionIndex: Number(b.dataset.detectiveAnswer), topicId: root.dataset.topicId as TopicId };
       if (correct) recordMissionCheck(report); else recordMissionMiss(report);
       if (updated === state) { get('feedback')!.textContent = es ? 'Todavía no. Revisá los datos o pedile una pista a Átomo.' : 'Not yet. Check the data or ask Átomo for a hint.'; return; }

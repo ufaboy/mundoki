@@ -76,7 +76,7 @@ document.querySelectorAll<HTMLElement>('[data-island-root]').forEach(root=>{
  const answer=(question:HTMLElement,i:number,correct:boolean,value:string,chosen?:HTMLElement)=>{
   if(i!==state.current||state.solved!==state.current||paused)return;
   const variant=visible(question);
-  // Counted for the child's results; the server rebuilds the shown version from its seed.
+  // Counted for the student's results; the server rebuilds the shown version from its seed.
   const report={lessonId:root.dataset.lessonId!,checkIndex:i,answer:value,variantSeed:Number(variant.dataset.seed)||undefined,topicId:root.dataset.topicId as TopicId};
   if(correct){recordMissionCheck(report);succeed(question,variant,i,chosen);}
   else{recordMissionMiss(report);fail(question,variant);}

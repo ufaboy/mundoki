@@ -31,7 +31,7 @@ document.querySelectorAll<HTMLElement>('[data-moon-root]').forEach(root=>{
   if(i!==state.current||state.solved!==state.current)return;
   const correct=Number(b.dataset.moonAnswer)===Number(q.dataset.answer);
   const updated=answerMoon(state,i,correct);
-  // Counted for the child's results (a miss only for the family report).
+  // Counted for the student's results (a miss only for the family report).
   const report={lessonId:root.dataset.lessonId!,checkIndex:i,optionIndex:Number(b.dataset.moonAnswer),topicId:root.dataset.topicId as TopicId};
   if(correct)recordMissionCheck(report);else recordMissionMiss(report);
   if(updated===state){get('feedback').textContent=es?'Probá otra vez. Mirá el ejemplo de arriba o pedí una pista.':'Try again. Look at the example above or ask for a hint.';return;}

@@ -59,7 +59,7 @@ export interface ResolvedMissionAttempt {
   seed: number;
   /**
    * Id a correct answer is stored under. It is the same for every repeat of the
-   * same exercise by the same child, so one exercise earns credit only once.
+   * same exercise by the same student, so one exercise earns credit only once.
    */
   creditId: string;
   skill?: string;
@@ -78,7 +78,7 @@ export interface ResolvedMissionAttempt {
 export const SECONDARY_TOPIC: TopicId = 'linear-equations';
 
 /** Returns null when the payload is malformed or names an unknown skill, lesson or question. */
-export function resolveMissionAttempt(item: Record<string, unknown>, childId: string): ResolvedMissionAttempt | null {
+export function resolveMissionAttempt(item: Record<string, unknown>, studentId: string): ResolvedMissionAttempt | null {
   const answerText = String(item.userAnswer ?? '');
 
   // Secundaria lessons: typed answers (a number or an "x;y" pair) or a choice index.
@@ -97,7 +97,7 @@ export function resolveMissionAttempt(item: Record<string, unknown>, childId: st
       topicId: SECONDARY_TOPIC,
       exerciseId: `mission-${lessonId}-c${checkIndex}`,
       seed: checkIndex,
-      creditId: `mission:${childId}:${lessonId}:${checkIndex}`,
+      creditId: `mission:${studentId}:${lessonId}:${checkIndex}`,
       lessonId,
       checkIndex,
     };
@@ -120,7 +120,7 @@ export function resolveMissionAttempt(item: Record<string, unknown>, childId: st
       topicId: PRACTICE_TOPIC[skill],
       exerciseId: `practice-${skill}-s${exercise.seed}`,
       seed: exercise.seed,
-      creditId: `practice:${childId}:${skill}:${exercise.seed}`,
+      creditId: `practice:${studentId}:${skill}:${exercise.seed}`,
       skill,
       ...place,
     };
@@ -158,7 +158,7 @@ export function resolveMissionAttempt(item: Record<string, unknown>, childId: st
       topicId: key.topicId,
       exerciseId: `mission-${lessonId}-c${checkIndex}${variantSeed ? `-v${variantSeed}` : ''}`,
       seed: variantSeed || checkIndex,
-      creditId: `mission:${childId}:${lessonId}:${checkIndex}`,
+      creditId: `mission:${studentId}:${lessonId}:${checkIndex}`,
       lessonId,
       checkIndex,
     };

@@ -163,9 +163,9 @@ export const exerciseSessions = sqliteTable('exercise_sessions', {
   expiresAt: text('expires_at').notNull(),
 });
 
-/** A child in a family account (up to 4). All progress belongs to a child, not to the account. */
-export const children = sqliteTable(
-  'children',
+/** A student in a family account (up to 4). All progress belongs to a student, not to the account. */
+export const students = sqliteTable(
+  'students',
   {
     id: text('id').primaryKey(),
     userId: text('user_id')
@@ -178,16 +178,16 @@ export const children = sqliteTable(
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },
-  (table) => [index('idx_children_user').on(table.userId)]
+  (table) => [index('idx_students_user').on(table.userId)]
 );
 
 export const exerciseAttempts = sqliteTable(
   'exercise_attempts',
   {
     attemptId: text('attempt_id').primaryKey(),
-    childId: text('child_id')
+    studentId: text('student_id')
       .notNull()
-      .references(() => children.id, { onDelete: 'cascade' }),
+      .references(() => students.id, { onDelete: 'cascade' }),
     topicId: text('topic_id')
       .notNull()
       .references(() => topics.id),
@@ -202,17 +202,17 @@ export const exerciseAttempts = sqliteTable(
     createdAt: text('created_at').notNull(),
   },
   (table) => [
-    index('idx_attempts_child_topic').on(table.childId, table.topicId),
-    index('idx_attempts_child_lesson').on(table.childId, table.lessonId),
+    index('idx_attempts_student_topic').on(table.studentId, table.topicId),
+    index('idx_attempts_student_lesson').on(table.studentId, table.lessonId),
   ]
 );
 
-export const childProgress = sqliteTable(
-  'child_progress',
+export const studentProgress = sqliteTable(
+  'student_progress',
   {
-    childId: text('child_id')
+    studentId: text('student_id')
       .notNull()
-      .references(() => children.id, { onDelete: 'cascade' }),
+      .references(() => students.id, { onDelete: 'cascade' }),
     topicId: text('topic_id')
       .notNull()
       .references(() => topics.id),
@@ -221,13 +221,13 @@ export const childProgress = sqliteTable(
     guardianDefeated: integer('guardian_defeated', { mode: 'boolean' }).notNull().default(false),
     updatedAt: text('updated_at').notNull(),
   },
-  (table) => [primaryKey({ columns: [table.childId, table.topicId] })]
+  (table) => [primaryKey({ columns: [table.studentId, table.topicId] })]
 );
 
-export const childGameState = sqliteTable('child_game_state', {
-  childId: text('child_id')
+export const studentGameState = sqliteTable('student_game_state', {
+  studentId: text('student_id')
     .primaryKey()
-    .references(() => children.id, { onDelete: 'cascade' }),
+    .references(() => students.id, { onDelete: 'cascade' }),
   energy: integer('energy').notNull().default(20),
   stars: integer('stars').notNull().default(1),
   currentPlanetId: text('current_planet_id').notNull().default('planet-suma'),
@@ -238,17 +238,17 @@ export const childGameState = sqliteTable('child_game_state', {
   updatedAt: text('updated_at').notNull(),
 });
 
-export const childRewards = sqliteTable(
-  'child_rewards',
+export const studentRewards = sqliteTable(
+  'student_rewards',
   {
-    childId: text('child_id')
+    studentId: text('student_id')
       .notNull()
-      .references(() => children.id, { onDelete: 'cascade' }),
+      .references(() => students.id, { onDelete: 'cascade' }),
     rewardType: text('reward_type', { enum: ['cosmetic', 'planet', 'vehicle'] }).notNull(),
     rewardId: text('reward_id').notNull(),
     unlockedAt: text('unlocked_at').notNull(),
   },
-  (table) => [primaryKey({ columns: [table.childId, table.rewardType, table.rewardId] })]
+  (table) => [primaryKey({ columns: [table.studentId, table.rewardType, table.rewardId] })]
 );
 
 export const subscriptions = sqliteTable('subscriptions', {
@@ -353,11 +353,11 @@ export const schema = {
   schoolGrades,
   topics,
   exerciseSessions,
-  children,
+  students,
   exerciseAttempts,
-  childProgress,
-  childGameState,
-  childRewards,
+  studentProgress,
+  studentGameState,
+  studentRewards,
   subscriptions,
   paymentEvents,
 };

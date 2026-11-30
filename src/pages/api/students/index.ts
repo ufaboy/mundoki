@@ -1,26 +1,26 @@
 import type { APIRoute } from 'astro';
 import {
-  ChildLimitError,
-  createChildInStore,
+  StudentLimitError,
+  createStudentInStore,
   getAuthenticatedSessionUser,
   jsonResponse,
-  listChildrenInStore,
-  MAX_CHILDREN,
+  listStudentsInStore,
+  MAX_STUDENTS,
 } from '../../../lib/db/d1Store';
-import { parseNewChild } from '../../../lib/server/childInput';
+import { parseNewStudent } from '../../../lib/server/studentInput';
 import { getRuntimeEnv } from '../../../lib/server/runtimeEnv';
 
 export const prerender = false;
 
-/** GET /api/children — the signed-in family's children. */
+/** GET /api/students — the signed-in family's students. */
 export const GET: APIRoute = async ({ request }) => {
   const env = await getRuntimeEnv();
   const user = await getAuthenticatedSessionUser(request, env);
   if (!user) return jsonResponse({ error: 'Authentication required.' }, 401);
-  return jsonResponse({ children: await listChildrenInStore(user.id, env), max: MAX_CHILDREN });
+  return jsonResponse({ students: await listStudentsInStore(user.id, env), max: MAX_STUDENTS });
 };
 
-/** POST /api/children — add a child: { name, grade, hero, skin }. Up to MAX_CHILDREN per family. */
+/** POST /api/students — add a student: { name, grade, hero, skin }. Up to MAX_STUDENTS per family. */
 export const POST: APIRoute = async ({ request }) => {
   const env = await getRuntimeEnv();
   const user = await getAuthenticatedSessionUser(request, env);
@@ -34,15 +34,15 @@ export const POST: APIRoute = async ({ request }) => {
   }
   if (!body || typeof body !== 'object') return jsonResponse({ error: 'Invalid body' }, 400);
 
-  const parsed = parseNewChild(body);
-  if ('invalid' in parsed) return jsonResponse({ error: 'Invalid child', field: parsed.invalid }, 400);
+  const parsed = parseNewStudent(body);
+  if ('invalid' in parsed) return jsonResponse({ error: 'Invalid student', field: parsed.invalid }, 400);
 
   try {
-    const child = await createChildInStore(user.id, parsed.child, env);
-    return jsonResponse({ child, children: await listChildrenInStore(user.id, env) }, 201);
+    const student = await createStudentInStore(user.id, parsed.student, env);
+    return jsonResponse({ student, students: await listStudentsInStore(user.id, env) }, 201);
   } catch (error) {
-    if (error instanceof ChildLimitError) {
-      return jsonResponse({ error: 'Child limit reached', max: MAX_CHILDREN }, 409);
+    if (error instanceof StudentLimitError) {
+      return jsonResponse({ error: 'Student limit reached', max: MAX_STUDENTS }, 409);
     }
     throw error;
   }

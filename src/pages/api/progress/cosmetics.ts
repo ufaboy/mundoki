@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import {
   getAuthenticatedSessionUser,
-  getChildInStore,
+  getStudentInStore,
   getGameStateFromStore,
   getGameStateRevision,
   jsonResponse,
@@ -18,7 +18,7 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse({ error: 'Unauthorized' }, 401);
   }
 
-  let body: { childId?: string; slot?: 'hat' | 'suit' | 'accessory'; itemId?: string | null } = {};
+  let body: { studentId?: string; slot?: 'hat' | 'suit' | 'accessory'; itemId?: string | null } = {};
   try {
     body = await request.json();
   } catch {
@@ -27,16 +27,16 @@ export const POST: APIRoute = async ({ request }) => {
 
   const slot = body.slot;
   const itemId = body.itemId ?? null;
-  const child = await getChildInStore(user.id, String(body.childId ?? ''), env);
-  if (!child) return jsonResponse({ error: 'Unknown child for this family.' }, 404);
-  const revision = await getGameStateRevision(child.id, env);
-  const state = await getGameStateFromStore(child.id, env);
+  const student = await getStudentInStore(user.id, String(body.studentId ?? ''), env);
+  if (!student) return jsonResponse({ error: 'Unknown student for this family.' }, 404);
+  const revision = await getGameStateRevision(student.id, env);
+  const state = await getGameStateFromStore(student.id, env);
 
   if (slot === 'hat' || slot === 'suit' || slot === 'accessory') {
     if (itemId === null || state.unlockedCosmetics.includes(itemId)) {
       state.equippedCosmetics[slot] = itemId;
       try {
-        await saveGameStateInStore(child.id, state, env, [], revision);
+        await saveGameStateInStore(student.id, state, env, [], revision);
       } catch {
         return jsonResponse({ error: 'Progress changed. Retry your selection.' }, 409);
       }

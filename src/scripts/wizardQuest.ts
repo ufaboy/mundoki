@@ -108,7 +108,7 @@ document.querySelectorAll<HTMLElement>('[data-quest-lesson]').forEach(root => {
  const answer = (question: HTMLElement, i: number, isCorrect: boolean, value: string, chosen?: HTMLElement) => {
   if (i !== current || solved > i || paused) return;
   const variant = visible(question);
-  // Counted for the child's results; the server rebuilds the shown version from its seed.
+  // Counted for the student's results; the server rebuilds the shown version from its seed.
   const report = { lessonId: root.dataset.lessonId!, checkIndex: i, answer: value, variantSeed: Number(variant.dataset.seed) || undefined, topicId: root.dataset.topicId as TopicId };
   if (isCorrect) { recordMissionCheck(report); succeed(question, variant, i, chosen); }
   else { recordMissionMiss(report); fail(question, variant); }

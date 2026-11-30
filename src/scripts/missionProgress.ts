@@ -1,4 +1,4 @@
-// Counts answers given inside a mission towards the child's results ("Estrellas").
+// Counts answers given inside a mission towards the student's results ("Estrellas").
 // They go into the same local game state as the "Jugar" trainer and, for a
 // signed-in family, are sent to POST /api/progress/sync, where the server
 // re-checks every answer itself before it counts.
@@ -7,9 +7,9 @@ import { applyExerciseOutcome, type AttemptRecord } from '../game/core/gameState
 import { reconcileSyncedState } from '../game/core/syncState';
 import type { TopicId } from '../math/core/types';
 import { loadLocalGameState, saveLocalGameState } from './gameStateStorage';
-import { childScopedKey, readActiveChild } from './activeChild';
+import { studentScopedKey, readActiveStudent } from './activeStudent';
 
-// Authored mission questions never change, so each one counts once per child
+// Authored mission questions never change, so each one counts once per student
 // (once per browser while signed out). Siblings sharing a device each have their own list.
 const COUNTED_KEY = 'mundoki_mission_checks_v1';
 
@@ -21,10 +21,10 @@ function isPremium(): boolean {
   }
 }
 
-/** Mission questions (`lessonId:checkIndex`) this child (or this signed-out browser) answered right. */
+/** Mission questions (`lessonId:checkIndex`) this student (or this signed-out browser) answered right. */
 export function readCounted(): string[] {
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(childScopedKey(COUNTED_KEY)) ?? '[]');
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(studentScopedKey(COUNTED_KEY)) ?? '[]');
     return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
   } catch {
     return [];
@@ -37,7 +37,7 @@ function markCounted(lessonId: string, checkIndex: number): boolean {
   const counted = readCounted();
   if (counted.includes(key)) return false;
   try {
-    window.localStorage.setItem(childScopedKey(COUNTED_KEY), JSON.stringify([...counted, key]));
+    window.localStorage.setItem(studentScopedKey(COUNTED_KEY), JSON.stringify([...counted, key]));
   } catch {
     // Storage blocked: count it for this visit anyway.
   }
@@ -51,9 +51,9 @@ function newAttemptId(): string {
 let syncing = false;
 
 /**
- * Sends answers still waiting for the server for the child playing now, and takes the
+ * Sends answers still waiting for the server for the student playing now, and takes the
  * server's verified state back. Safe to call any time; does nothing when signed out or
- * before a child is chosen. `pull` asks for the child's state even with nothing to send.
+ * before a student is chosen. `pull` asks for the student's state even with nothing to send.
  */
 export async function syncNow(options: { pull?: boolean } = {}): Promise<boolean> {
   if (syncing) return false;
@@ -63,21 +63,21 @@ export async function syncNow(options: { pull?: boolean } = {}): Promise<boolean
   } catch {
     return false;
   }
-  const child = readActiveChild();
+  const student = readActiveStudent();
   const pending = loadLocalGameState().pendingSyncAttempts;
-  if (!token || !child || (!pending.length && !options.pull)) return false;
+  if (!token || !student || (!pending.length && !options.pull)) return false;
 
   syncing = true;
   try {
     const response = await fetch('/api/progress/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ childId: child.id, attempts: pending }),
+      body: JSON.stringify({ studentId: student.id, attempts: pending }),
     });
     if (!response.ok) return false;
     const data = await response.json();
-    if (data.gameState && readActiveChild()?.id === child.id) {
-      // Re-read: the child may have answered again while the request was in flight.
+    if (data.gameState && readActiveStudent()?.id === student.id) {
+      // Re-read: the student may have answered again while the request was in flight.
       const merged = reconcileSyncedState(loadLocalGameState(), data.gameState, data.syncedAttemptIds || [], Boolean(data.isPremiumEntitled));
       saveLocalGameState(merged);
     }
@@ -108,7 +108,7 @@ function record(attempt: AttemptRecord): number {
   return nextState.stars;
 }
 
-/** A generated "new numbers" exercise. Returns the child's star total. */
+/** A generated "new numbers" exercise. Returns the student's star total. */
 export function recordPracticeAnswer(input: {
   skill: string;
   seed: number;

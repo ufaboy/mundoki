@@ -28,19 +28,19 @@ const call = (handler: Function, req: Request, action?: string) => handler({ req
 const db = store.loadDb();
 db.users.push({ id: 'u1', email: 'audit@example.invalid', name: 'Audit', emailVerified: true } as any);
 db.sessions.push({ token: 'test-session', userId: 'u1', expiresAt: '2099-01-01T00:00:00Z' });
-db.children = [{ id: 'c1', userId: 'u1', name: 'Audit kid', grade: 'grade-1', hero: 'tomi', skin: 'light', createdAt: '2026', updatedAt: '2026' }];
+db.students = [{ id: 'c1', userId: 'u1', name: 'Audit kid', grade: 'grade-1', hero: 'tomi', skin: 'light', createdAt: '2026', updatedAt: '2026' }];
 store.saveDb(db);
 const exercise = generateMathExercise('addition-subtraction', 1, 424242);
 const attempt = { attemptId: 'one', exerciseId: exercise.id, topicId: exercise.topic, seed: 424242, difficulty: 1,
   userAnswer: validateMathAnswer(exercise, '0').expectedCanonicalAnswer, isCorrect: true,
   timestamp: new Date().toISOString(), syncedToServer: false } as any;
-const first = await (await call(sync, request('/api/progress/sync', { childId: 'c1', attempts: [attempt, attempt] }))).json();
+const first = await (await call(sync, request('/api/progress/sync', { studentId: 'c1', attempts: [attempt, attempt] }))).json();
 assert.equal(first.gameState.totalSolved, 1);
 assert.equal(first.syncedAttemptIds.length, 1);
-const replay = await (await call(sync, request('/api/progress/sync', { childId: 'c1', attempts: [attempt] }))).json();
+const replay = await (await call(sync, request('/api/progress/sync', { studentId: 'c1', attempts: [attempt] }))).json();
 assert.equal(replay.gameState.totalSolved, 1);
 const attempts = Array.from({ length: 51 }, (_, i) => ({ ...attempt, attemptId: `batch-${i}` }));
-const batch = await (await call(sync, request('/api/progress/sync', { childId: 'c1', attempts }))).json();
+const batch = await (await call(sync, request('/api/progress/sync', { studentId: 'c1', attempts }))).json();
 assert.equal(batch.syncedAttemptIds.length, 50);
 let local = first.gameState;
 for (const item of attempts) local = applyExerciseOutcome(local, item, false).nextState;
@@ -263,9 +263,9 @@ console.log('PASS [Checkout regression] concurrent request rejected, failed requ
 
 // SQLite-backed D1 adapter exercises actual Drizzle statements, constraints and batch rollback.
 const sqlite = new DatabaseSync(':memory:');
-for (const migration of ['0000_initial.sql', '0001_child_profiles.sql']) sqlite.exec(readFileSync(path.join(root, 'drizzle', migration), 'utf8'));
+for (const migration of ['0000_initial.sql']) sqlite.exec(readFileSync(path.join(root, 'drizzle', migration), 'utf8'));
 sqlite.exec("INSERT INTO users(id,email,name,created_at,updated_at) VALUES('u1','sql@example.invalid','SQL','2026','2026')");
-sqlite.exec("INSERT INTO children(id,user_id,name,grade,hero,skin,created_at,updated_at) VALUES('c1','u1','SQL kid','grade-1','tomi','light','2026','2026')");
+sqlite.exec("INSERT INTO students(id,user_id,name,grade,hero,skin,created_at,updated_at) VALUES('c1','u1','SQL kid','grade-1','tomi','light','2026','2026')");
 class Statement {
   constructor(private query: string, private params: any[] = []) {}
   bind(...params: any[]) { return new Statement(this.query, params); }

@@ -20,20 +20,20 @@ const { generateSkillChallenge } = await import('../math/arcade/skillGames');
 const db = store.loadDb();
 db.users.push({ id: 'u1', email: 'u1@example.invalid', name: 'u1', emailVerified: true } as any);
 db.sessions.push({ token: 'session-u1', userId: 'u1', expiresAt: '2099-01-01T00:00:00Z' });
-db.children = [{ id: 'kid', userId: 'u1', name: 'Kid', grade: 'grade-2', hero: 'lola', skin: 'dark', createdAt: '2026', updatedAt: '2026' }];
+db.students = [{ id: 'kid', userId: 'u1', name: 'Kid', grade: 'grade-2', hero: 'lola', skin: 'dark', createdAt: '2026', updatedAt: '2026' }];
 store.saveDb(db);
 const post = async (attempts: unknown[]) => {
   const response = (await sync({
     request: new Request('http://localhost:3333/api/progress/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', authorization: 'Bearer session-u1' },
-      body: JSON.stringify({ childId: 'kid', attempts }),
+      body: JSON.stringify({ studentId: 'kid', attempts }),
     }),
   } as any)) as Response;
   assert.equal(response.status, 200);
   return response.json();
 };
-const logged = () => store.listChildAttemptsInStore('kid', {});
+const logged = () => store.listStudentAttemptsInStore('kid', {});
 
 // ---------- Training-game rounds: checked, logged, never change the game state ----------
 const round = generateSkillChallenge('addition', 1, 99);
@@ -78,7 +78,7 @@ assert.ok(log.some((a) => a.lessonId === g2 && a.checkIndex === 0 && !a.correct)
 console.log('PASS [Report logging] mission misses logged only, Grade 2 and Grade 4 versions rebuilt from their seed');
 
 // ---------- Report ----------
-const child = { id: 'kid', name: 'Kid', grade: 'grade-2', hero: 'lola', skin: 'dark' };
+const student = { id: 'kid', name: 'Kid', grade: 'grade-2', hero: 'lola', skin: 'dark' };
 const at = (iso: string, lessonId: string | null, checkIndex: number | null, correct: boolean, source = 'mission', difficulty = 1) =>
   ({ topicId: 'addition-subtraction', source, lessonId, checkIndex, difficulty, correct, createdAt: iso });
 const attempts = [
@@ -94,7 +94,7 @@ const attempts = [
   at('2026-11-12T20:00:00.000Z', 'game:division', null, true, 'game', 2),
   at('2026-11-12T20:01:00.000Z', 'game:division', null, false, 'game', 3),
 ];
-const free = buildFamilyReport(child, attempts, false, 'en-US');
+const free = buildFamilyReport(student, attempts, false, 'en-US');
 assert.deepEqual(free.grades.map((g) => g.gradeId), ['grade-2', 'grade-3', 'grade-4'], 'profile grade first, then graded with answers');
 const g2Report = free.grades[0];
 assert.equal(g2Report.chapters[0].missions[0].done, true, 'a mission is done when every check was solved (practice counts)');
@@ -102,7 +102,7 @@ assert.equal(g2Report.chapters[0].missions[1].done, false, 'one of two checks is
 assert.equal(g2Report.chapters[0].status, 'progress');
 assert.equal(g2Report.chapters[0].locked, false, 'the first chapter is free');
 assert.equal(g2Report.chapters[1].locked, true, 'later chapters are locked without Premium');
-assert.equal(buildFamilyReport(child, attempts, true, 'en-US').grades[0].chapters[1].locked, false, 'Premium opens them');
+assert.equal(buildFamilyReport(student, attempts, true, 'en-US').grades[0].chapters[1].locked, false, 'Premium opens them');
 assert.equal(free.summary.missionsDone, 1);
 assert.deepEqual(free.weakSpots.map((w) => w.chapterId), ['G03-02'], `a weak spot needs ≥${WEAK_MIN_ANSWERS} answers and <70% right`);
 assert.match(free.weakSpots[0].url, /\/grade-3\/g03-02-l01\/$/);
@@ -112,7 +112,7 @@ assert.equal(free.summary.lastDay, '2026-11-13');
 const division = free.training.find((g) => g.id === 'division')!;
 assert.deepEqual([division.rounds, division.accuracy, division.bestLevel], [2, 0.5, 2], 'best level counts only rounds won');
 assert.equal(free.training.find((g) => g.id === 'addition')!.bestLevel, null);
-const empty = buildFamilyReport({ ...child, grade: 'grade-8' }, [], false, 'es-AR');
+const empty = buildFamilyReport({ ...student, grade: 'grade-8' }, [], false, 'es-AR');
 assert.deepEqual(empty.grades.map((g) => [g.gradeId, g.secondary]), [['grade-8', true]], 'an empty report still shows the profile grade');
 assert.equal(empty.summary.accuracy, null);
 assert.equal(empty.weakSpots.length, 0);

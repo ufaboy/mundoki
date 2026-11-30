@@ -67,7 +67,7 @@ export const GET: APIRoute = async ({ request }) => {
           requiresTwoFactor: false,
           token: authUser.sessionToken,
           user: bundle.user,
-          children: bundle.children,
+          students: bundle.students,
           subscription: bundle.subscription,
           isPremiumEntitled: bundle.isPremiumEntitled,
         });
@@ -174,7 +174,7 @@ export const GET: APIRoute = async ({ request }) => {
         requiresTwoFactor: false,
         token: sessionToken,
         user: bundle.user,
-        children: bundle.children,
+        students: bundle.students,
         subscription: bundle.subscription,
         isPremiumEntitled: bundle.isPremiumEntitled,
         provider,

@@ -52,7 +52,7 @@ export function applyNewNumbers(question: HTMLElement, parts: QuestionParts, loc
 }
 
 /**
- * Counts an answer towards the child's results. Returns the new star total, or
+ * Counts an answer towards the student's results. Returns the new star total, or
  * null when nothing was counted (a repeat of something already counted).
  */
 export function recordAnswer(

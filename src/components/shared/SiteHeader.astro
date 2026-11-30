@@ -1,6 +1,6 @@
 ---
 // The one site header + menu, shared by every page (new and legacy layouts).
-// Children get three destinations; everything for adults sits behind "Familia".
+// Students get three destinations; everything for adults sits behind "Familia".
 // On phones the menu docks to the bottom of the screen; from tablet up it is a
 // row inside the header.
 import type { Locale } from '../../math/core/types';
@@ -53,7 +53,7 @@ const items = [
     fill: true,
   },
 ];
-// Premium, the account and the children's report live in the Familia hub (adults only).
+// Premium, the account and the students's report live in the Familia hub (adults only).
 const familyCurrent = activeNav === 'account' || activeNav === 'family' || activeNav === 'premium';
 ---
 
@@ -77,11 +77,11 @@ const familyCurrent = activeNav === 'account' || activeNav === 'family' || activ
   </nav>
 
   <div class="mk-topbar__actions">
-    <!-- The child playing on this device; shown and filled by scripts/childGate.ts. -->
-    <button type="button" class="mk-btn mk-child-chip" id="mk-child-switch" aria-haspopup="dialog" aria-controls="mk-child-gate" hidden>
-      <span class="mk-child-chip__face" aria-hidden="true"><HeroCharacter /></span>
-      <span class="mk-topbar__label" id="mk-child-name"></span>
-      <span class="mk-child-chip__sr">{es ? '· cambiar de chico' : '· switch child'}</span>
+    <!-- The student playing on this device; shown and filled by scripts/studentGate.ts. -->
+    <button type="button" class="mk-btn mk-student-chip" id="mk-student-switch" aria-haspopup="dialog" aria-controls="mk-student-gate" hidden>
+      <span class="mk-student-chip__face" aria-hidden="true"><HeroCharacter /></span>
+      <span class="mk-topbar__label" id="mk-student-name"></span>
+      <span class="mk-student-chip__sr">{es ? '· cambiar de estudiante' : '· switch student'}</span>
     </button>
     <a class:list={['mk-btn', { 'is-current': familyCurrent }]} href={buildFamilyUrl(locale)} aria-current={familyCurrent ? 'page' : undefined}>
       <svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg>
@@ -261,10 +261,10 @@ const familyCurrent = activeNav === 'account' || activeNav === 'family' || activ
     color: var(--mk-sky-deep);
     border-color: var(--mk-sky);
   }
-  .mk-child-chip { gap: var(--mk-s2); padding-inline: var(--mk-s2) var(--mk-s3); }
-  .mk-child-chip__face { display: block; width: 30px; height: 30px; overflow: hidden; border-radius: var(--mk-radius-pill); background: var(--mk-sky-tint); }
-  .mk-child-chip__face :global(.hero-art) { display: block; width: 46px; height: auto; margin: -2px 0 0 -8px; }
-  .mk-child-chip__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mk-student-chip { gap: var(--mk-s2); padding-inline: var(--mk-s2) var(--mk-s3); }
+  .mk-student-chip__face { display: block; width: 30px; height: 30px; overflow: hidden; border-radius: var(--mk-radius-pill); background: var(--mk-sky-tint); }
+  .mk-student-chip__face :global(.hero-art) { display: block; width: 46px; height: auto; margin: -2px 0 0 -8px; }
+  .mk-student-chip__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 
 <script is:inline>

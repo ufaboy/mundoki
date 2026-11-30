@@ -1,5 +1,5 @@
 import { Locale } from '../math/core/types';
-import { clearActiveChild } from './activeChild';
+import { clearActiveStudent } from './activeStudent';
 
 type AuthMode = 'signin' | 'signup';
 type BannerKind = 'ok' | 'error' | 'info';
@@ -182,7 +182,7 @@ export function initLoginPage(): void {
       window.localStorage.setItem('mundoki_token', String(data.token));
       window.localStorage.setItem('mundoki_user', JSON.stringify(data.user));
       window.localStorage.setItem('mundoki_premium', data.isPremiumEntitled ? 'true' : 'false');
-      // Progress belongs to a child: the child gate picks (or creates) one after this page loads.
+      // Progress belongs to a student: the student gate picks (or creates) one after this page loads.
       updateHeaderName(String(data.user.name || ''));
       window.location.assign(returnPath || accountUrl);
     }
@@ -476,7 +476,7 @@ export function initAccountPage(): void {
       } else if (data && !data.authenticated) {
         window.localStorage.removeItem('mundoki_token');
         window.localStorage.removeItem('mundoki_user');
-        clearActiveChild();
+        clearActiveStudent();
         window.localStorage.removeItem('mundoki_premium');
         window.location.replace(loginUrl);
       }
@@ -574,7 +574,7 @@ export function initAccountPage(): void {
       }).catch(() => {});
       window.localStorage.removeItem('mundoki_token');
       window.localStorage.removeItem('mundoki_user');
-      clearActiveChild();
+      clearActiveStudent();
       window.localStorage.removeItem('mundoki_premium');
       updateHeaderName(L('Familia', 'Parents'));
       window.location.assign(loginUrl);

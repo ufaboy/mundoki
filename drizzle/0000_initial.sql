@@ -1,5 +1,6 @@
 -- Migration 0000_initial.sql for Cloudflare D1 (SQLite)
--- Consolidated Mundoki schema (Better Auth, 2FA, curriculum metadata, progress, subscriptions, promos)
+-- Consolidated Mundoki schema (Better Auth, 2FA, curriculum metadata, students and their progress, subscriptions, promos).
+-- The app is still in development: this single file is edited in place instead of adding migrations.
 
 PRAGMA foreign_keys = ON;
 
@@ -118,30 +119,47 @@ CREATE TABLE IF NOT EXISTS topics (
   entitlement_level TEXT NOT NULL CHECK (entitlement_level IN ('free', 'premium'))
 );
 
+-- Students of a family account (up to 4). All progress below belongs to a student.
+CREATE TABLE IF NOT EXISTS students (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  grade TEXT NOT NULL,
+  hero TEXT NOT NULL,
+  skin TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_students_user ON students(user_id);
+
 CREATE TABLE IF NOT EXISTS exercise_attempts (
   attempt_id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
   topic_id TEXT NOT NULL REFERENCES topics(id),
   seed INTEGER NOT NULL,
   difficulty INTEGER NOT NULL,
   submitted_answer TEXT NOT NULL,
   server_verified_correct INTEGER NOT NULL,
+  source TEXT NOT NULL DEFAULT 'trainer',
+  lesson_id TEXT,
+  check_index INTEGER,
   created_at TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_attempts_user_topic ON exercise_attempts(user_id, topic_id);
+CREATE INDEX IF NOT EXISTS idx_attempts_student_topic ON exercise_attempts(student_id, topic_id);
+CREATE INDEX IF NOT EXISTS idx_attempts_student_lesson ON exercise_attempts(student_id, lesson_id);
 
-CREATE TABLE IF NOT EXISTS user_progress (
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS student_progress (
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
   topic_id TEXT NOT NULL REFERENCES topics(id),
   solved_count INTEGER NOT NULL DEFAULT 0,
   attempt_count INTEGER NOT NULL DEFAULT 0,
   guardian_defeated INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL,
-  PRIMARY KEY (user_id, topic_id)
+  PRIMARY KEY (student_id, topic_id)
 );
 
-CREATE TABLE IF NOT EXISTS user_game_state (
-  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS student_game_state (
+  student_id TEXT PRIMARY KEY REFERENCES students(id) ON DELETE CASCADE,
   energy INTEGER NOT NULL DEFAULT 20,
   stars INTEGER NOT NULL DEFAULT 1,
   current_planet_id TEXT NOT NULL DEFAULT 'planet-suma',
@@ -152,12 +170,12 @@ CREATE TABLE IF NOT EXISTS user_game_state (
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS unlocked_rewards (
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS student_rewards (
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
   reward_type TEXT NOT NULL CHECK (reward_type IN ('cosmetic', 'planet', 'vehicle')),
   reward_id TEXT NOT NULL,
   unlocked_at TEXT NOT NULL,
-  PRIMARY KEY (user_id, reward_type, reward_id)
+  PRIMARY KEY (student_id, reward_type, reward_id)
 );
 
 CREATE TABLE IF NOT EXISTS subscriptions (

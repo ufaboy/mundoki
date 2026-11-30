@@ -42,7 +42,7 @@ const topicId=GRADES_CATALOG.find(grade=>grade.id==='grade-3')!.primaryTopicId;
 const placeLabels=es?['Palés de 1.000','Pilas de 100','Paquetes de 10','Sueltos']:['Pallets of 1,000','Stacks of 100','Packs of 10','Loose'];
 ---
 <article class="city-adventure city-lesson house-adventure" data-city-root data-city-lesson data-city-index={index} data-locale={locale} data-lesson-id={lesson.id} data-topic-id={topicId}>
- <nav class="city-top"><a href={`${buildGradeUrl(locale,'grade-3')}#${chapter.id}`}>← {es?'Mapa de la obra':'Building-site map'}</a><h1>{mission.title[locale]}</h1><span>{es?'MISIÓN':'MISSION'} {index+1} / {HOUSE_MISSIONS.length}</span></nav>
+ <nav class="city-top"><a class="city-back" href={`${buildGradeUrl(locale,'grade-3')}#${chapter.id}`}>← {es?'Mapa de la obra':'Building-site map'}</a><h1>{mission.title[locale]}</h1><span>{es?'MISIÓN':'MISSION'} {index+1} / {HOUSE_MISSIONS.length}</span></nav>
  <header class="city-heading"><p><HeroText text={mission.introduction[locale]} /></p></header>
  <div class="city-scene-frame">
   <div class="city-scene-top"><span data-city-name-display>{es?'Nuestra casa':'Our house'}</span><span class="house-count" aria-label={es?'Piezas de la casa':'House pieces'}>🧱 <span data-house-count>{index*2}</span> / {HOUSE_PIECES}</span><div aria-label={es?'Pasos de esta misión':'Mission steps'}><span data-city-badge="0">1</span><span aria-hidden="true">—</span><span data-city-badge="1">2</span></div></div>

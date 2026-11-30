@@ -1,6 +1,6 @@
-// The family report for one child (Familia hub), built on the server from the
-// child's checked answers. Decisions (2026-11-30): all time; progress per grade
-// the child has answers in (profile grade first); locked chapters shown without
+// The family report for one student (Familia hub), built on the server from the
+// student's checked answers. Decisions (2026-11-30): all time; progress per grade
+// the student has answers in (profile grade first); locked chapters shown without
 // numbers; weak spot = a chapter with ≥5 answers and <70% right; regularity in
 // days only (no minutes); training games reported separately.
 import type { GradeId, Locale } from '../../math/core/types';
@@ -10,7 +10,7 @@ import { SECONDARY_COURSES, lessonItems } from '../../content/secondary';
 import { isFreeLesson } from '../../content/premiumAccess';
 import { SKILL_GAMES_META } from '../../math/arcade/skillGames';
 import { buildSchoolLessonUrl } from '../../i18n/routes';
-import type { ChildProfile, StoredAttempt } from '../db/d1Store';
+import type { StudentProfile, StoredAttempt } from '../db/d1Store';
 
 export const WEAK_MIN_ANSWERS = 5;
 export const WEAK_MAX_ACCURACY = 0.7;
@@ -39,7 +39,7 @@ export interface GradeReport {
 export interface WeakSpot { chapterId: string; title: string; gradeLabel: string; accuracy: number; answers: number; url: string }
 export interface GameReport { id: string; title: string; rounds: number; accuracy: number | null; bestLevel: number | null }
 export interface FamilyReport {
-  child: ChildProfile;
+  student: StudentProfile;
   summary: {
     missionsDone: number;
     answers: number;
@@ -58,7 +58,7 @@ interface CatalogLesson { id: string; title: string; checks: number }
 interface CatalogChapter { id: string; title: string; lessons: CatalogLesson[] }
 interface CatalogGrade { gradeId: GradeId; secondary: boolean; chapters: CatalogChapter[] }
 
-/** Every grade's chapters and missions, in the child's language. */
+/** Every grade's chapters and missions, in the student's language. */
 function catalog(locale: Locale): CatalogGrade[] {
   const primary = SCHOOL_COURSES.map((course) => {
     const lessons = course.lessons as readonly { id: string; packageId: string; title: Record<Locale, string>; checks: readonly unknown[] }[];
@@ -106,7 +106,7 @@ function bestStreak(days: string[]): number {
 
 const ratio = (right: number, total: number) => (total ? right / total : null);
 
-export function buildFamilyReport(child: ChildProfile, attempts: StoredAttempt[], isPremium: boolean, locale: Locale): FamilyReport {
+export function buildFamilyReport(student: StudentProfile, attempts: StoredAttempt[], isPremium: boolean, locale: Locale): FamilyReport {
   const grades = catalog(locale);
   const gradeLabel = (gradeId: string) => GRADES_CATALOG.find((grade) => grade.id === gradeId)?.labelShort[locale].replace('.°', '.º') ?? gradeId;
 
@@ -120,7 +120,7 @@ export function buildFamilyReport(child: ChildProfile, attempts: StoredAttempt[]
   const gradeReports: GradeReport[] = [];
   for (const grade of grades) {
     const touched = grade.chapters.some((chapter) => chapter.lessons.some((lesson) => lessonsWithAnswers.has(lesson.id)));
-    const isProfileGrade = grade.gradeId === child.grade;
+    const isProfileGrade = grade.gradeId === student.grade;
     if (!touched && !isProfileGrade) continue;
     const chapters = grade.chapters.map((chapter): ChapterReport => {
       const missions = chapter.lessons.map((lesson) => ({
@@ -192,7 +192,7 @@ export function buildFamilyReport(child: ChildProfile, attempts: StoredAttempt[]
   const days = [...new Set(attempts.map((a) => localDay(a.createdAt)).filter((day): day is string => day !== null))].sort();
   const rightAnswers = attempts.filter((a) => a.correct).length;
   return {
-    child,
+    student,
     summary: {
       missionsDone: gradeReports.reduce((sum, grade) => sum + grade.missionsDone, 0),
       answers: attempts.length,
@@ -208,9 +208,9 @@ export function buildFamilyReport(child: ChildProfile, attempts: StoredAttempt[]
   };
 }
 
-/** A made-up child and answers for the signed-out preview of the report (never stored). */
+/** A made-up student and answers for the signed-out preview of the report (never stored). */
 export function sampleFamilyReport(locale: Locale): FamilyReport {
-  const child: ChildProfile = { id: 'sample', name: locale === 'es-AR' ? 'Lola' : 'Lola', grade: 'grade-3', hero: 'lola', skin: 'brown' };
+  const student: StudentProfile = { id: 'sample', name: locale === 'es-AR' ? 'Lola' : 'Lola', grade: 'grade-3', hero: 'lola', skin: 'brown' };
   const course = SCHOOL_COURSES.find((item) => item.gradeId === 'grade-3')!;
   const lessons = course.lessons as readonly { id: string; packageId: string; checks: readonly unknown[] }[];
   const attempts: StoredAttempt[] = [];
@@ -222,5 +222,5 @@ export function sampleFamilyReport(locale: Locale): FamilyReport {
   for (let i = 0; i < 4; i++) attempts.push({ topicId: 'multiplication-division', source: 'mission', lessonId: lessons[3].id, checkIndex: 0, difficulty: 1, correct: false, createdAt: day(3) });
   for (let i = 0; i < 12; i++) attempts.push({ topicId: 'addition-subtraction', source: 'game', lessonId: 'game:addition', checkIndex: null, difficulty: 1, correct: i % 4 !== 0, createdAt: day(6 + (i % 3)) });
   for (let i = 0; i < 5; i++) attempts.push({ topicId: 'multiplication-division', source: 'game', lessonId: 'game:multiplication', checkIndex: null, difficulty: 1, correct: i % 2 === 0, createdAt: day(9) });
-  return buildFamilyReport(child, attempts, false, locale);
+  return buildFamilyReport(student, attempts, false, locale);
 }

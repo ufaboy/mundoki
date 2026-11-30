@@ -3,6 +3,14 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.10.1] - 2026-11-30
+
+### Changed
+- Profiles in a family account are called students everywhere ("Sumar un estudiante" / "Add a student"), in the picker, the Familia hub and the header.
+- The "back to the map" link on Grade 2–7 mission pages is now a full-size button, the scene header keeps the team emblem next to its name with the step badges on the right, and scenes fill their frame edge to edge.
+- Removed the small "challenge data are below" line under mission scenes.
+- Behind the scenes, the database schema is now a single file and every part of the code uses the student naming; progress and accounts are kept.
+
 ## [2.10.0] - 2026-11-30
 
 ### Added

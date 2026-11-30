@@ -19,7 +19,7 @@ const db = store.loadDb();
 for (const id of ['u1', 'u2']) {
   db.users.push({ id, email: `${id}@example.invalid`, name: id, emailVerified: true } as any);
   db.sessions.push({ token: `session-${id}`, userId: id, expiresAt: '2099-01-01T00:00:00Z' });
-  db.children = [...(db.children || []), { id: `child-${id}`, userId: id, name: id, grade: 'grade-3', hero: 'tomi', skin: 'light', createdAt: '2026', updatedAt: '2026' }];
+  db.students = [...(db.students || []), { id: `student-${id}`, userId: id, name: id, grade: 'grade-3', hero: 'tomi', skin: 'light', createdAt: '2026', updatedAt: '2026' }];
 }
 store.saveDb(db);
 
@@ -28,7 +28,7 @@ const post = async (attempts: unknown[], user = 'u1') => {
     request: new Request('http://localhost:3333/api/progress/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', authorization: `Bearer session-${user}` },
-      body: JSON.stringify({ attempts, childId: `child-${user}` }),
+      body: JSON.stringify({ attempts, studentId: `student-${user}` }),
     }),
   } as any)) as Response;
   assert.equal(response.status, 200);
@@ -74,7 +74,7 @@ result = await post([
 assert.equal(result.gameState.totalSolved, 2);
 assert.deepEqual(result.syncedAttemptIds, []);
 
-// The mission's own question: checked against the answer key, counted once per child.
+// The mission's own question: checked against the answer key, counted once per student.
 const lessonId = 'G03-01-L02'; // first chapter: free
 const key = findMissionCheck(lessonId, 0);
 assert.ok(key, 'grade 3 mission must be in the answer key');
@@ -90,9 +90,9 @@ assert.equal(result.gameState.totalSolved, 3);
 result = await post([mission('m-repeat', key.answer)]);
 assert.equal(result.gameState.totalSolved, 3, 'the same mission question counts once');
 
-// Credit is per child: another child solving the same exercises gets their own.
+// Credit is per student: another student solving the same exercises gets their own.
 result = await post([practice('p-right', exercise.answerIndex), mission('m-right-u2', key.answer)], 'u2');
-assert.equal(result.gameState.totalSolved, 2, 'another child earns their own credit for the same exercises');
+assert.equal(result.gameState.totalSolved, 2, 'another student earns their own credit for the same exercises');
 result = await post([practice('p-u2', exercise.answerIndex)], 'u2');
 assert.equal(result.gameState.totalSolved, 2, 'and only once each');
 
@@ -115,7 +115,7 @@ result = await post([locked('locked-premium')]);
 assert.equal(result.gameState.totalSolved, 4, 'with Premium the same mission counts');
 
 // Ids in the server's own credit namespace are refused from a client, so nobody
-// can pre-register another child's credit.
+// can pre-register another student's credit.
 result = await post([{ attemptId: `mission:u1:G03-03-L01:0`, topicId: 'addition-subtraction', seed: 5, difficulty: 1, userAnswer: '0' }], 'u2');
 assert.deepEqual(result.syncedAttemptIds, []);
 
@@ -145,4 +145,4 @@ assert.equal(result.gameState.totalSolved, beforeG4, 'a wrong or malformed Grade
 result = await post([g4('g4-right', '700.000')], 'u2');
 assert.equal(result.gameState.totalSolved, beforeG4 + 1, 'a Grade 4 answer written with a thousands separator counts');
 
-console.log('PASS [Mission progress] forged flag rejected, generated, authored, Grade 3 version and Grade 4 exact answers verified on the server, one credit per exercise per child, malformed payloads ignored');
+console.log('PASS [Mission progress] forged flag rejected, generated, authored, Grade 3 version and Grade 4 exact answers verified on the server, one credit per exercise per student, malformed payloads ignored');

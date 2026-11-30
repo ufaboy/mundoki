@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { applyExerciseOutcome, AttemptRecord } from '../../../game/core/gameState';
 import {
   getAuthenticatedSessionUser,
-  getChildInStore,
+  getStudentInStore,
   getGameStateFromStore,
   getGameStateRevision,
   getSubscriptionFromStore,
@@ -29,8 +29,8 @@ export const prerender = false;
  * - Enforces deduplication via `attemptId`.
  * - Answers given inside a mission (`source: "practice" | "mission"`) are checked the same
  *   way: a generated exercise is re-created from `(skill, seed)`, an authored question is
- *   looked up in the answer key. Each such exercise earns credit once per child.
- * - Progress belongs to a child: `childId` must name a child of the signed-in family.
+ *   looked up in the answer key. Each such exercise earns credit once per student.
+ * - Progress belongs to a student: `studentId` must name a student of the signed-in family.
  * - Wrong mission answers and training-game rounds (`source: "game"`) are checked too and
  *   kept for the family report only: they never change stars or the game state.
  */
@@ -49,13 +49,13 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   if (!body || typeof body !== 'object') return jsonResponse({ error: 'Invalid body' }, 400);
-  const child = await getChildInStore(user.id, String(body.childId ?? ''), env);
-  if (!child) return jsonResponse({ error: 'Unknown child for this family.' }, 404);
-  const revision = await getGameStateRevision(child.id, env);
+  const student = await getStudentInStore(user.id, String(body.studentId ?? ''), env);
+  if (!student) return jsonResponse({ error: 'Unknown student for this family.' }, 404);
+  const revision = await getGameStateRevision(student.id, env);
   const incomingAttempts = Array.isArray(body.attempts) ? body.attempts : [];
   const [subscription, initialState] = await Promise.all([
     getSubscriptionFromStore(user.id, env),
-    getGameStateFromStore(child.id, env),
+    getGameStateFromStore(student.id, env),
   ]);
   const isPremium = isSubscriptionActive(subscription);
   let currentState = initialState;
@@ -104,7 +104,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     if (item.source === 'practice' || item.source === 'mission') {
-      const resolved = resolveMissionAttempt(item, child.id);
+      const resolved = resolveMissionAttempt(item, student.id);
       if (!resolved) continue;
       // Secundaria lessons have no trainer topic: access is decided per lesson below.
       if (!isSecondaryLessonId(resolved.lessonId)) {
@@ -198,7 +198,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
-    await saveGameStateInStore(child.id, currentState, env, [...verifiedAttempts, ...loggedAttempts], revision);
+    await saveGameStateInStore(student.id, currentState, env, [...verifiedAttempts, ...loggedAttempts], revision);
   } catch {
     return jsonResponse({ error: 'Progress changed. Retry synchronization.' }, 409);
   }

@@ -1,23 +1,23 @@
-// Checks what a family sends about a child (POST/PATCH /api/children). Only a
-// first name or nickname, a grade and a hero are kept — nothing else about a child.
+// Checks what a family sends about a student (POST/PATCH /api/students). Only a
+// first name or nickname, a grade and a hero are kept — nothing else about a student.
 import { isHeroId, isHeroSkin } from '../../content/heroes';
 import { GRADES_CATALOG } from '../../math/curriculum';
 
-export interface ChildInput {
+export interface StudentInput {
   name: string;
   grade: string;
   hero: string;
   skin: string;
 }
 
-export const CHILD_NAME_MAX = 24;
+export const STUDENT_NAME_MAX = 24;
 const GRADE_IDS = new Set<string>(GRADES_CATALOG.map((grade) => grade.id));
 
 /** A clean name: trimmed, inner spaces collapsed, no control characters, 1–24 characters. Null when unusable. */
-export function cleanChildName(value: unknown): string | null {
+export function cleanStudentName(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const name = value.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
-  if (!name || [...name].length > CHILD_NAME_MAX) return null;
+  if (!name || [...name].length > STUDENT_NAME_MAX) return null;
   return name;
 }
 
@@ -25,21 +25,21 @@ export function isGradeId(value: unknown): value is string {
   return typeof value === 'string' && GRADE_IDS.has(value);
 }
 
-/** All four fields for a new child, or the name of the first invalid field. */
-export function parseNewChild(body: Record<string, unknown>): { child: ChildInput } | { invalid: keyof ChildInput } {
-  const name = cleanChildName(body.name);
+/** All four fields for a new student, or the name of the first invalid field. */
+export function parseNewStudent(body: Record<string, unknown>): { student: StudentInput } | { invalid: keyof StudentInput } {
+  const name = cleanStudentName(body.name);
   if (!name) return { invalid: 'name' };
   if (!isGradeId(body.grade)) return { invalid: 'grade' };
   if (!isHeroId(body.hero)) return { invalid: 'hero' };
   if (!isHeroSkin(body.skin)) return { invalid: 'skin' };
-  return { child: { name, grade: body.grade, hero: body.hero, skin: body.skin } };
+  return { student: { name, grade: body.grade, hero: body.hero, skin: body.skin } };
 }
 
 /** Only the fields present in the body, each checked; or the name of the first invalid field. */
-export function parseChildChanges(body: Record<string, unknown>): { changes: Partial<ChildInput> } | { invalid: keyof ChildInput } {
-  const changes: Partial<ChildInput> = {};
+export function parseStudentChanges(body: Record<string, unknown>): { changes: Partial<StudentInput> } | { invalid: keyof StudentInput } {
+  const changes: Partial<StudentInput> = {};
   if ('name' in body) {
-    const name = cleanChildName(body.name);
+    const name = cleanStudentName(body.name);
     if (!name) return { invalid: 'name' };
     changes.name = name;
   }
@@ -58,8 +58,8 @@ export function parseChildChanges(body: Record<string, unknown>): { changes: Par
   return { changes };
 }
 
-/** Deleting a child is confirmed by typing its name (case and outer spaces ignored). */
-export function confirmsChildName(typed: unknown, name: string): boolean {
-  const clean = cleanChildName(typed);
+/** Deleting a student is confirmed by typing its name (case and outer spaces ignored). */
+export function confirmsStudentName(typed: unknown, name: string): boolean {
+  const clean = cleanStudentName(typed);
   return Boolean(clean) && clean!.toLocaleLowerCase('es') === name.toLocaleLowerCase('es');
 }

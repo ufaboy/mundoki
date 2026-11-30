@@ -4,7 +4,7 @@ import '../styles/global.css';
 import 'katex/dist/katex.min.css';
 import DesignHead from '../components/shared/DesignHead.astro';
 import SiteHeader from '../components/shared/SiteHeader.astro';
-import ChildGate from '../components/shared/ChildGate.astro';
+import StudentGate from '../components/shared/StudentGate.astro';
 import SiteFooter from '../components/shared/SiteFooter.astro';
 import type { Locale } from '../math/core/types';
 import { t } from '../i18n/translations';
@@ -53,7 +53,7 @@ const useSystemMain = system || !legacyContent;
   <body class="mk-body mk-ui">
     <a href="#main-content" class="mk-skip">{t(locale, 'skipToContent')}</a>
     <SiteHeader locale={locale} activeNav={activeNav} />
-    <ChildGate locale={locale} />
+    <StudentGate locale={locale} />
     <main id="main-content" class={useSystemMain ? 'mk-page' : 'main-container'}>
       <slot />
     </main>

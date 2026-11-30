@@ -129,7 +129,7 @@ const { POST: sync } = await import('../pages/api/progress/sync');
 const db = store.loadDb();
 db.users.push({ id: 's1', email: 's1@example.invalid', name: 's1', emailVerified: true } as any);
 db.sessions.push({ token: 'session-s1', userId: 's1', expiresAt: '2099-01-01T00:00:00Z' });
-db.children = [{ id: 'child-s1', userId: 's1', name: 'Sec', grade: 'grade-8', hero: 'tomi', skin: 'light', createdAt: '2026', updatedAt: '2026' }];
+db.students = [{ id: 'student-s1', userId: 's1', name: 'Sec', grade: 'grade-8', hero: 'tomi', skin: 'light', createdAt: '2026', updatedAt: '2026' }];
 store.saveDb(db);
 
 const post = async (attempts: unknown[]) => {
@@ -137,7 +137,7 @@ const post = async (attempts: unknown[]) => {
     request: new Request('http://localhost:3333/api/progress/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', authorization: 'Bearer session-s1' },
-      body: JSON.stringify({ attempts, childId: 'child-s1' }),
+      body: JSON.stringify({ attempts, studentId: 'student-s1' }),
     }),
   } as any)) as Response;
   assert.equal(response.status, 200);
@@ -197,7 +197,7 @@ assert.equal(result.gameState.topicMastery['linear-equations'].guardianDefeated,
 assert.ok(!result.gameState.unlockedCosmetics.includes('acc-math-visor'), 'no topic cosmetic for secundaria');
 
 // No world rewards for secundaria: an answer that would unlock a planet, an outfit and a
-// new ship for a Grade 1–7 child unlocks none of them for a secundaria student.
+// new ship for a Grade 1–7 student unlocks none of them for a secundaria student.
 {
   const planet = PLANET_DESTINATIONS.find((p) => p.requiredSolvedCount > 0)!;
   const tier = VEHICLE_TIERS.find((t) => t.requiredEnergy > 0)!;
@@ -205,7 +205,7 @@ assert.ok(!result.gameState.unlockedCosmetics.includes('acc-math-visor'), 'no to
   const base: AttemptRecord = { attemptId: 'w', exerciseId: 'w', topicId: 'linear-equations', seed: 0, difficulty: 1, userAnswer: '1', isCorrect: true, timestamp: '', syncedToServer: true, source: 'mission', checkIndex: 0 };
   const kinds = (lessonId: string) => applyExerciseOutcome(edge, { ...base, lessonId }, true).events.map((e) => e.type);
   const kid = kinds('G03-02-L01');
-  assert.ok(kid.includes('PLANET_UNLOCKED') && kid.includes('OUTFIT_UNLOCKED') && kid.includes('VEHICLE_UPGRADED'), 'the edge state does unlock world rewards for a child');
+  assert.ok(kid.includes('PLANET_UNLOCKED') && kid.includes('OUTFIT_UNLOCKED') && kid.includes('VEHICLE_UPGRADED'), 'the edge state does unlock world rewards for a student');
   const teen = kinds('G08-07-L01');
   assert.deepEqual(teen.filter((t) => t !== 'ENERGY_EARNED'), [], 'secundaria earns no planet, outfit, ship or guardian');
   assert.equal(applyExerciseOutcome(edge, { ...base, lessonId: 'G08-07-L01' }, true).nextState.stars, 1000, 'but still earns a star');

@@ -1,7 +1,7 @@
 ---
-// Server side of the Familia hub: who is signed in, the family's children and
-// the report of the chosen child (?child=…, first child by default). Signed
-// out, a preview report on a made-up child. Never cached: it is private.
+// Server side of the Familia hub: who is signed in, the family's students and
+// the report of the chosen student (?student=…, first student by default). Signed
+// out, a preview report on a made-up student. Never cached: it is private.
 import AppLayout from '../../layouts/AppLayout.astro';
 import FamilyHub from './FamilyHub.astro';
 import { buildFamilyUrl, normalizeUrlLocale } from '../../i18n/routes';
@@ -9,9 +9,9 @@ import {
   getAuthenticatedSessionUser,
   getSubscriptionFromStore,
   isSubscriptionActive,
-  listChildAttemptsInStore,
-  listChildrenInStore,
-  MAX_CHILDREN,
+  listStudentAttemptsInStore,
+  listStudentsInStore,
+  MAX_STUDENTS,
 } from '../../lib/db/d1Store';
 import { getRuntimeEnv } from '../../lib/server/runtimeEnv';
 import { buildFamilyReport, sampleFamilyReport } from '../../lib/server/familyReport';
@@ -22,15 +22,15 @@ const env = await getRuntimeEnv();
 const user = await getAuthenticatedSessionUser(Astro.request, env);
 
 let isPremium = false;
-let children: Awaited<ReturnType<typeof listChildrenInStore>> = [];
+let students: Awaited<ReturnType<typeof listStudentsInStore>> = [];
 let report = null;
 if (user) {
-  const [subscription, list] = await Promise.all([getSubscriptionFromStore(user.id, env), listChildrenInStore(user.id, env)]);
+  const [subscription, list] = await Promise.all([getSubscriptionFromStore(user.id, env), listStudentsInStore(user.id, env)]);
   isPremium = isSubscriptionActive(subscription);
-  children = list;
-  const wanted = Astro.url.searchParams.get('child');
-  const child = children.find((item) => item.id === wanted) ?? children[0];
-  if (child) report = buildFamilyReport(child, await listChildAttemptsInStore(child.id, env), isPremium, locale);
+  students = list;
+  const wanted = Astro.url.searchParams.get('student');
+  const student = students.find((item) => item.id === wanted) ?? students[0];
+  if (student) report = buildFamilyReport(student, await listStudentAttemptsInStore(student.id, env), isPremium, locale);
 } else {
   report = sampleFamilyReport(locale);
 }
@@ -39,10 +39,10 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 <AppLayout
   title={locale === 'es-AR' ? 'Familia' : 'Family'}
-  description={locale === 'es-AR' ? 'El avance de cada chico, sus perfiles, la suscripción y la cuenta.' : 'Each child’s progress, their profiles, the subscription and the account.'}
+  description={locale === 'es-AR' ? 'El avance de cada estudiante, sus perfiles, la suscripción y la cuenta.' : 'Each student’s progress, their profiles, the subscription and the account.'}
   locale={locale}
   activeNav="family"
   switchLocaleHref={buildFamilyUrl(otherLocale)}
 >
-  <FamilyHub locale={locale} signedIn={Boolean(user)} isPremium={isPremium} children={children} report={report} maxChildren={MAX_CHILDREN} />
+  <FamilyHub locale={locale} signedIn={Boolean(user)} isPremium={isPremium} students={students} report={report} maxStudents={MAX_STUDENTS} />
 </AppLayout>
