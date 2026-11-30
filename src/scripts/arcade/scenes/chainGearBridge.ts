@@ -145,23 +145,10 @@ export class ChainGearBridgeScene implements SkillScene {
   }
 
   render(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    // Deep twilight workshop sky
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#1E1B4B');
-    bg.addColorStop(0.65, '#3B2F63');
-    bg.addColorStop(1, '#1E293B');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle stars
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-    for (let i = 0; i < 18; i++) {
-      const sx = ((i * 173) % (w - 40)) + 20;
-      const sy = ((i * 79) % 140) + 20;
-      ctx.beginPath();
-      ctx.arc(sx, sy, (i % 2) + 1, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    const deckY = 330;
+    this.drawTwilight(ctx, w, h);
+    this.drawChasm(ctx, w, h, deckY);
+    this.drawMachineFrame(ctx, deckY);
 
     // 3 Interlocking Gears above the chasm
     const gears = [
@@ -184,20 +171,62 @@ export class ChainGearBridgeScene implements SkillScene {
       );
     });
 
-    // Left & Right Stone Platforms
-    const deckY = 330;
-    ctx.fillStyle = '#475569';
-    drawRoundedRect(ctx, 20, deckY, 190, h - deckY, 10);
+    // Left & Right rocky cliffs with stone caps
+    this.drawCliff(ctx, -4, 210, deckY, h);
+    this.drawCliff(ctx, 630, w + 4, deckY, h);
+
+    // Glowing portal gate on the right cliff
+    const won = this.phase === 'won';
+    const portalColor = won ? '#22C55E' : '#A855F7';
+    const glow = ctx.createRadialGradient(735, deckY - 30, 4, 735, deckY - 30, 52);
+    glow.addColorStop(0, portalColor + 'AA');
+    glow.addColorStop(1, portalColor + '00');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(735, deckY - 30, 52, 0, Math.PI * 2);
     ctx.fill();
-    drawRoundedRect(ctx, 630, deckY, 190, h - deckY, 10);
+    ctx.fillStyle = '#64748B';
+    ctx.beginPath();
+    ctx.moveTo(688, deckY);
+    ctx.lineTo(688, deckY - 44);
+    ctx.arc(735, deckY - 44, 47, Math.PI, 0);
+    ctx.lineTo(782, deckY);
+    ctx.lineTo(768, deckY);
+    ctx.lineTo(768, deckY - 44);
+    ctx.arc(735, deckY - 44, 33, 0, Math.PI, true);
+    ctx.lineTo(702, deckY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = portalColor + '66';
+    ctx.beginPath();
+    ctx.moveTo(702, deckY);
+    ctx.lineTo(702, deckY - 44);
+    ctx.arc(735, deckY - 44, 33, Math.PI, 0);
+    ctx.lineTo(768, deckY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = portalColor;
+    ctx.beginPath();
+    ctx.arc(735, deckY - 91, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Portal Arch on Right Platform
-    ctx.strokeStyle = this.phase === 'won' ? '#22C55E' : '#A855F7';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(730, deckY, 44, Math.PI, 0);
-    ctx.stroke();
+    // Bridge anchor posts
+    for (const ax of [200, 632]) {
+      ctx.fillStyle = '#94A3B8';
+      drawRoundedRect(ctx, ax, deckY - 22, 10, 26, 3);
+      ctx.fill();
+      ctx.strokeStyle = '#1C2443';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = this.bridgeAlpha > 0 ? '#38BDF8' : '#475569';
+      ctx.beginPath();
+      ctx.arc(ax + 5, deckY - 24, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     // Energy Bridge across the chasm
     if (this.bridgeAlpha > 0) {
@@ -260,16 +289,16 @@ export class ChainGearBridgeScene implements SkillScene {
     // Status tag
     if (this.statusTag) {
       ctx.save();
-      ctx.font = '800 18px Nunito, sans-serif';
-      const tw = ctx.measureText(this.statusTag).width + 32;
+      ctx.font = '800 22px Nunito, sans-serif';
+      const tw = ctx.measureText(this.statusTag).width + 40;
       ctx.fillStyle =
         this.phase === 'crossing' || this.phase === 'won' ? '#15803D' : '#C2410C';
-      drawRoundedRect(ctx, w / 2 - tw / 2, 18, tw, 36, 18);
+      drawRoundedRect(ctx, w / 2 - tw / 2, 18, tw, 44, 22);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(this.statusTag, w / 2, 36);
+      ctx.fillText(this.statusTag, w / 2, 40);
       ctx.restore();
     }
   }
@@ -304,11 +333,146 @@ export class ChainGearBridgeScene implements SkillScene {
     ctx.lineWidth = 3;
     ctx.stroke();
 
+    // Spoke cut-outs
+    ctx.fillStyle = 'rgba(28, 36, 67, 0.35)';
+    for (let i = 0; i < 4; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 2 + Math.PI / 4);
+      ctx.beginPath();
+      ctx.ellipse(r * 0.6, 0, r * 0.2, r * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.fillStyle = lit ? '#FFFFFF' : '#334155';
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+    ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#1C2443';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.1, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
   }
+
+  private drawTwilight(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#1E1B4B');
+    bg.addColorStop(0.6, '#4C3A7A');
+    bg.addColorStop(1, '#7C4D8A');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Stars
+    for (let i = 0; i < 24; i++) {
+      const sx = ((i * 173) % (w - 40)) + 20;
+      const sy = ((i * 79) % 150) + 14;
+      const tw = 0.35 + 0.25 * Math.sin(this.time * 2 + i);
+      ctx.fillStyle = `rgba(255, 255, 255, ${tw})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, (i % 2) + 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Moon
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.2)';
+    ctx.beginPath();
+    ctx.arc(110, 72, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FEF3C7';
+    ctx.beginPath();
+    ctx.arc(110, 72, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(203, 181, 120, 0.45)';
+    ctx.beginPath();
+    ctx.arc(102, 66, 5, 0, Math.PI * 2);
+    ctx.arc(118, 80, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant mountains
+    ctx.fillStyle = '#3B2F63';
+    ctx.beginPath();
+    ctx.moveTo(0, 300);
+    const peaks = [[90, 220], [170, 270], [260, 200], [360, 260], [470, 210], [560, 265], [660, 205], [760, 255], [w, 225]];
+    for (const [x, y] of peaks) ctx.lineTo(x, y);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  private drawChasm(ctx: CanvasRenderingContext2D, w: number, h: number, deckY: number): void {
+    const depth = ctx.createLinearGradient(0, deckY, 0, h);
+    depth.addColorStop(0, '#2A2152');
+    depth.addColorStop(1, '#0B0A1F');
+    ctx.fillStyle = depth;
+    ctx.fillRect(180, deckY + 10, 480, h - deckY);
+    // Mist drifting in the chasm
+    for (let i = 0; i < 3; i++) {
+      const mx = 240 + i * 150 + Math.sin(this.time * 0.6 + i * 2) * 20;
+      ctx.fillStyle = 'rgba(196, 181, 253, 0.07)';
+      ctx.beginPath();
+      ctx.ellipse(mx, h - 40 + i * 6, 90, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  private drawMachineFrame(ctx: CanvasRenderingContext2D, deckY: number): void {
+    // Struts from the cliffs up to the gear plate
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(190, deckY);
+    ctx.lineTo(262, 228);
+    ctx.moveTo(650, deckY);
+    ctx.lineTo(578, 228);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    // Back plate holding the gears
+    ctx.fillStyle = '#1E293B';
+    drawRoundedRect(ctx, 236, 92, 368, 140, 18);
+    ctx.fill();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#64748B';
+    for (const [rx, ry] of [[252, 108], [588, 108], [252, 216], [588, 216]]) {
+      ctx.beginPath();
+      ctx.arc(rx, ry, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  private drawCliff(ctx: CanvasRenderingContext2D, x0: number, x1: number, topY: number, h: number): void {
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(x0, topY + 12, x1 - x0, h - topY);
+    // Rock texture
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+    for (let i = 0; i < 8; i++) {
+      const rx = x0 + 14 + ((i * 47) % (x1 - x0 - 28));
+      const ry = topY + 34 + ((i * 29) % (h - topY - 40));
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, 10 + (i % 3) * 4, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Stone cap blocks
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillRect(x0, topY, x1 - x0, 14);
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x0, topY, x1 - x0, 14);
+    for (let bx = x0 + 36; bx < x1; bx += 36) {
+      ctx.beginPath();
+      ctx.moveTo(bx, topY);
+      ctx.lineTo(bx, topY + 14);
+      ctx.stroke();
+    }
+  }
+
 }

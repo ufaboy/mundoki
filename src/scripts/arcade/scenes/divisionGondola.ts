@@ -216,67 +216,9 @@ export class DivisionGondolaScene implements SkillScene {
   }
 
   render(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    // Cavern / crystal mine background
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#1E1B4B');
-    bg.addColorStop(0.6, '#312E81');
-    bg.addColorStop(1, '#1E293B');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle cavern arches
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-    ctx.beginPath();
-    ctx.arc(210, 420, 220, Math.PI, 0);
-    ctx.arc(620, 420, 240, Math.PI, 0);
-    ctx.fill();
-
-    // Ground & Track
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(0, 362, w, h - 362);
-    ctx.fillStyle = '#94A3B8';
-    ctx.fillRect(0, 356, w, 6);
-
-    // Railroad ties
-    ctx.fillStyle = '#64748B';
-    for (let tx = 20; tx < w; tx += 36) {
-      ctx.fillRect(tx, 362, 18, 6);
-    }
-
-    // Exit Gate on the right
-    const gateOpen = this.phase === 'rolling' || this.phase === 'won';
-    ctx.fillStyle = '#475569';
-    drawRoundedRect(ctx, 735, 225, 90, 132, 14);
-    ctx.fill();
-    ctx.fillStyle = gateOpen ? '#22C55E' : '#C2410C';
-    ctx.beginPath();
-    ctx.arc(780, 248, 10, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Gem Hopper at top-center
-    ctx.save();
-    ctx.fillStyle = '#475569';
-    ctx.beginPath();
-    ctx.moveTo(355, 42);
-    ctx.lineTo(485, 42);
-    ctx.lineTo(450, 118);
-    ctx.lineTo(390, 118);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#94A3B8';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    // Hopper gem count
-    ctx.fillStyle = '#A855F7';
-    drawStarPath(ctx, 396, 80, 6, 11, 6);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 20px Nunito, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(`${this.hopperRemaining}`, 414, 81);
-    ctx.restore();
+    this.drawMine(ctx, w, h);
+    this.drawTunnelGate(ctx);
+    this.drawHopper(ctx);
 
     // Train (Minecarts + Hero locomotive)
     ctx.save();
@@ -297,26 +239,51 @@ export class DivisionGondolaScene implements SkillScene {
     carts.forEach((cart, idx) => {
       const count = this.cartCounts[idx] ?? 0;
       const isOk = this.phase === 'rolling' || this.phase === 'won';
+      const left = cart.x - cart.w / 2;
+      const top = cart.y - 36;
+      // Tapered metal tub
       ctx.fillStyle = isOk ? '#15803D' : '#0B79C4';
-      drawRoundedRect(ctx, cart.x - cart.w / 2, cart.y - 34, cart.w, 34, 7);
-      ctx.fill();
-      ctx.strokeStyle = '#E2E8F0';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Wheels
-      ctx.fillStyle = '#0F172A';
       ctx.beginPath();
-      ctx.arc(cart.x - cart.w * 0.28, cart.y + 8, 8, 0, Math.PI * 2);
-      ctx.arc(cart.x + cart.w * 0.28, cart.y + 8, 8, 0, Math.PI * 2);
+      ctx.moveTo(left, top);
+      ctx.lineTo(left + cart.w, top);
+      ctx.lineTo(left + cart.w - 6, cart.y);
+      ctx.lineTo(left + 6, cart.y);
+      ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = '#1C2443';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      // Rim
+      ctx.fillStyle = '#94A3B8';
+      drawRoundedRect(ctx, left - 3, top - 4, cart.w + 6, 7, 3);
+      ctx.fill();
+      ctx.stroke();
+      // Rivets
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      for (const rx of [left + 9, left + cart.w - 9]) {
+        ctx.beginPath();
+        ctx.arc(rx, cart.y - 7, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Wheels with hubs
+      for (const wx of [cart.x - cart.w * 0.28, cart.x + cart.w * 0.28]) {
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.arc(wx, cart.y + 8, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#94A3B8';
+        ctx.beginPath();
+        ctx.arc(wx, cart.y + 8, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Gem count inside cart
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 16px Nunito, sans-serif';
+      ctx.font = '800 22px Nunito, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${count}`, cart.x, cart.y - 17);
+      ctx.fillText(`${count}`, cart.x, cart.y - 16);
     });
 
     // Lead Hero Locomotive at the right end of carts
@@ -335,17 +302,34 @@ export class DivisionGondolaScene implements SkillScene {
       time: this.time,
       facing: 1,
     });
+    // Locomotive body, chimney and headlight
     ctx.fillStyle = '#FFC933';
-    drawRoundedRect(ctx, locoX - 28, 302, 56, 36, 8);
+    drawRoundedRect(ctx, locoX - 30, 302, 60, 36, 8);
     ctx.fill();
     ctx.strokeStyle = '#1C2443';
     ctx.lineWidth = 2.5;
     ctx.stroke();
-    ctx.fillStyle = '#0F172A';
-    ctx.beginPath();
-    ctx.arc(locoX - 15, 344, 9, 0, Math.PI * 2);
-    ctx.arc(locoX + 15, 344, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#C2410C';
+    ctx.fillRect(locoX - 30, 322, 60, 6);
+    ctx.fillStyle = '#334155';
+    drawRoundedRect(ctx, locoX + 14, 284, 12, 20, 3);
     ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FEF08A';
+    ctx.beginPath();
+    ctx.arc(locoX + 30, 314, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    for (const wx of [locoX - 15, locoX + 15]) {
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(wx, 344, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#C2410C';
+      ctx.beginPath();
+      ctx.arc(wx, 344, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
 
@@ -375,16 +359,224 @@ export class DivisionGondolaScene implements SkillScene {
     // Status tag
     if (this.statusTag) {
       ctx.save();
-      ctx.font = '800 18px Nunito, sans-serif';
-      const tw = ctx.measureText(this.statusTag).width + 32;
+      ctx.font = '800 22px Nunito, sans-serif';
+      const tw = ctx.measureText(this.statusTag).width + 40;
       ctx.fillStyle = this.phase === 'rolling' || this.phase === 'won' ? '#15803D' : '#C2410C';
-      drawRoundedRect(ctx, w / 2 - tw / 2, 16, tw, 36, 18);
+      drawRoundedRect(ctx, w / 2 - tw / 2, 16, tw, 44, 22);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(this.statusTag, w / 2, 34);
+      ctx.fillText(this.statusTag, w / 2, 38);
       ctx.restore();
     }
   }
+
+  private drawMine(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#1E1B4B');
+    bg.addColorStop(1, '#3B3470');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Back rock wall layers
+    ctx.fillStyle = '#2A2560';
+    ctx.beginPath();
+    ctx.moveTo(0, 150);
+    const ridge = [[70, 120], [140, 160], [230, 130], [300, 170], [560, 160], [630, 120], [720, 150], [790, 118], [w, 140]];
+    for (const [x, y] of ridge) ctx.lineTo(x, y);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Jagged ceiling
+    ctx.fillStyle = '#16133A';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w, 0);
+    for (let x = w; x >= 0; x -= 40) {
+      const y = 18 + ((x * 7) % 23) + (x % 80 === 0 ? 14 : 0);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x - 20, y - 10);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing crystal clusters on the walls
+    const crystals: [number, number, string][] = [
+      [70, 210, '#C084FC'],
+      [250, 190, '#38BDF8'],
+      [600, 200, '#C084FC'],
+      [690, 170, '#38BDF8'],
+    ];
+    for (const [cx, cy, color] of crystals) {
+      const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34);
+      glow.addColorStop(0, color + '66');
+      glow.addColorStop(1, color + '00');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = color;
+      for (const [dx, hgt, wid] of [[-9, 22, 7], [0, 30, 8], [9, 18, 6]]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + dx - wid, cy + 10);
+        ctx.lineTo(cx + dx, cy + 10 - hgt);
+        ctx.lineTo(cx + dx + wid, cy + 10);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Timber support frames
+    for (const fx of [40, 560]) {
+      ctx.fillStyle = '#6B4F35';
+      ctx.fillRect(fx, 150, 14, 206);
+      ctx.fillRect(fx + 130, 150, 14, 206);
+      ctx.fillRect(fx - 8, 142, 160, 14);
+      ctx.strokeStyle = '#1C2443';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(fx, 150, 14, 206);
+      ctx.strokeRect(fx + 130, 150, 14, 206);
+      ctx.strokeRect(fx - 8, 142, 160, 14);
+    }
+
+    // Lanterns on a wire
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 40);
+    ctx.quadraticCurveTo(170, 80, 340, 44);
+    ctx.moveTo(500, 44);
+    ctx.quadraticCurveTo(670, 80, w, 40);
+    ctx.stroke();
+    for (const [lx, ly] of [[170, 62], [670, 62]]) {
+      const flick = 0.85 + Math.sin(this.time * 6 + lx) * 0.08;
+      const glow = ctx.createRadialGradient(lx, ly + 10, 2, lx, ly + 10, 46);
+      glow.addColorStop(0, `rgba(255, 201, 51, ${0.45 * flick})`);
+      glow.addColorStop(1, 'rgba(255, 201, 51, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(lx, ly + 10, 46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(lx - 7, ly, 14, 4);
+      ctx.fillStyle = '#FFD966';
+      drawRoundedRect(ctx, lx - 6, ly + 4, 12, 16, 4);
+      ctx.fill();
+    }
+
+    // Floor with ballast
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(0, 358, w, h - 358);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+    for (let i = 0; i < 40; i++) {
+      const px = (i * 97) % w;
+      const py = 372 + ((i * 31) % 60);
+      ctx.beginPath();
+      ctx.arc(px, py, 2 + (i % 3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Sleepers and rail
+    ctx.fillStyle = '#6B4F35';
+    for (let tx = 8; tx < w; tx += 34) {
+      ctx.fillRect(tx, 356, 22, 9);
+    }
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillRect(0, 352, w, 5);
+    ctx.fillStyle = '#64748B';
+    ctx.fillRect(0, 357, w, 2);
+  }
+
+  private drawTunnelGate(ctx: CanvasRenderingContext2D): void {
+    const gateOpen = this.phase === 'rolling' || this.phase === 'won';
+    // Dark tunnel mouth in a timber arch
+    ctx.fillStyle = '#0B0A1F';
+    ctx.beginPath();
+    ctx.moveTo(742, 352);
+    ctx.lineTo(742, 250);
+    ctx.quadraticCurveTo(785, 214, 828, 250);
+    ctx.lineTo(828, 352);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#6B4F35';
+    ctx.lineWidth = 12;
+    ctx.stroke();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Gate bars slide up when the track unlocks
+    if (!gateOpen) {
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 5;
+      for (let gx = 756; gx <= 816; gx += 15) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 246);
+        ctx.lineTo(gx, 350);
+        ctx.stroke();
+      }
+    }
+
+    // Signal light on a post
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(712, 262, 6, 90);
+    drawRoundedRect(ctx, 703, 232, 24, 34, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = gateOpen ? '#22C55E' : '#EF4444';
+    ctx.beginPath();
+    ctx.arc(715, 249, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  private drawHopper(ctx: CanvasRenderingContext2D): void {
+    // Chains from the ceiling
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    ctx.moveTo(370, 0);
+    ctx.lineTo(370, 44);
+    ctx.moveTo(470, 0);
+    ctx.lineTo(470, 44);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Metal hopper body
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.moveTo(352, 42);
+    ctx.lineTo(488, 42);
+    ctx.lineTo(452, 110);
+    ctx.lineTo(388, 110);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#94A3B8';
+    drawRoundedRect(ctx, 346, 36, 148, 10, 4);
+    ctx.fill();
+    ctx.stroke();
+    // Chute
+    ctx.fillStyle = '#334155';
+    drawRoundedRect(ctx, 404, 108, 32, 12, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Gem count
+    ctx.fillStyle = '#C084FC';
+    drawStarPath(ctx, 396, 76, 6, 11, 6);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 26px Nunito, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${this.hopperRemaining}`, 414, 77);
+  }
+
 }

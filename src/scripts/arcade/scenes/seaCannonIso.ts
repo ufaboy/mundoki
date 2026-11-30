@@ -51,7 +51,7 @@ export class SeaCannonIsoScene implements SkillScene {
     const tileW = this.gridSize <= 8 ? 72 : this.gridSize <= 10 ? 58 : 48;
     const tileH = tileW * 0.52;
     const originX = 465;
-    const originY = 58;
+    const originY = 92;
     return {
       x: originX + (gx - gy) * (tileW * 0.5),
       y: originY + (gx + gy) * (tileH * 0.5),
@@ -208,10 +208,34 @@ export class SeaCannonIsoScene implements SkillScene {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
+    // Sun on the horizon
+    ctx.fillStyle = 'rgba(255, 201, 51, 0.3)';
+    ctx.beginPath();
+    ctx.arc(770, 44, 30, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#FFD966';
+    ctx.beginPath();
+    ctx.arc(770, 44, 20, Math.PI, 0);
+    ctx.fill();
+
     // Clouds
     const drift = (this.time * 12) % (w + 180);
     drawCloud(ctx, drift - 90, 32, 0.62, 0.75);
     drawCloud(ctx, ((drift + 420) % (w + 180)) - 90, 40, 0.48, 0.6);
+
+    // Wave glints on the open sea
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 14; i++) {
+      const gx = ((i * 131) % (w - 40)) + 20 + Math.sin(this.time * 1.4 + i) * 6;
+      const gy = 90 + ((i * 59) % 330);
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.quadraticCurveTo(gx + 8, gy - 4, gx + 16, gy);
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
 
     // Isometric Sea Grid
     const n = this.gridSize;
@@ -229,6 +253,9 @@ export class SeaCannonIsoScene implements SkillScene {
     ctx.lineTo(pLeft.x, pLeft.y);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
 
     // Grid lines
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
@@ -264,38 +291,50 @@ export class SeaCannonIsoScene implements SkillScene {
     ctx.fill();
 
     // Axis labels (X along top-right in sky-blue, Y along top-left in coral)
-    ctx.font = '800 13px Nunito, sans-serif';
+    ctx.font = '800 18px Nunito, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (let i = 0; i < n; i++) {
       const xp = this.isoToScreen(i + 0.5, -0.55);
-      ctx.fillStyle = '#075A94';
-      drawRoundedRect(ctx, xp.x - 11, xp.y - 10, 22, 20, 6);
+      ctx.fillStyle = '#0B2F5B';
+      drawRoundedRect(ctx, xp.x - 14, xp.y - 13, 28, 26, 7);
       ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.stroke();
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText(String(i), xp.x, xp.y + 0.5);
 
       const yp = this.isoToScreen(-0.55, i + 0.5);
       ctx.fillStyle = '#C2410C';
-      drawRoundedRect(ctx, yp.x - 11, yp.y - 10, 22, 20, 6);
+      drawRoundedRect(ctx, yp.x - 14, yp.y - 13, 28, 26, 7);
       ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.stroke();
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText(String(i), yp.x, yp.y + 0.5);
     }
 
     // Axis titles
-    ctx.font = '900 15px Nunito, sans-serif';
-    const xTitlePos = this.isoToScreen(n * 0.5, -1.45);
-    ctx.fillStyle = '#075A94';
-    drawRoundedRect(ctx, xTitlePos.x - 24, xTitlePos.y - 12, 48, 24, 8);
+    ctx.font = '900 20px Nunito, sans-serif';
+    const xTitlePos = this.isoToScreen(n * 0.5, -2.2);
+    ctx.fillStyle = '#0B2F5B';
+    drawRoundedRect(ctx, xTitlePos.x - 31, xTitlePos.y - 15, 62, 30, 9);
     ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText('X →', xTitlePos.x, xTitlePos.y + 0.5);
 
-    const yTitlePos = this.isoToScreen(-1.45, n * 0.5);
+    const yTitlePos = this.isoToScreen(-2.2, n * 0.5);
     ctx.fillStyle = '#C2410C';
-    drawRoundedRect(ctx, yTitlePos.x - 24, yTitlePos.y - 12, 48, 24, 8);
+    drawRoundedRect(ctx, yTitlePos.x - 31, yTitlePos.y - 15, 62, 30, 9);
     ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText('← Y', yTitlePos.x, yTitlePos.y + 0.5);
 
@@ -314,14 +353,58 @@ export class SeaCannonIsoScene implements SkillScene {
     const shipPos = this.isoToScreen(this.targetX + 0.5, this.targetY + 0.5);
     this.drawShip(ctx, shipPos.x, shipPos.y);
 
-    // Coastal Fort & Cannon on bottom-left island
+    // Island: sand beach, grass top, palm tree and a stone turret for the cannon
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(98, 382, 100, 40, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FDE68A';
+    ctx.beginPath();
+    ctx.ellipse(98, 378, 92, 36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = '#22C55E';
     ctx.beginPath();
-    ctx.ellipse(98, 372, 84, 34, 0, 0, Math.PI * 2);
+    ctx.ellipse(94, 368, 72, 24, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#15803D';
+    ctx.stroke();
+
+    // Palm tree
+    ctx.strokeStyle = '#92400E';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(30, 366);
+    ctx.quadraticCurveTo(22, 330, 34, 300);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+    ctx.fillStyle = '#16A34A';
+    for (const [dx, dy, rot] of [[-20, 4, -0.5], [20, 4, 0.5], [-10, -8, -1.2], [12, -8, 1.2]]) {
+      ctx.save();
+      ctx.translate(34 + dx * 0.5, 300 + dy * 0.5);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.ellipse(0, -12, 7, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Stone turret under the cannon
     ctx.fillStyle = '#64748B';
-    drawRoundedRect(ctx, 70, 332, 86, 36, 10);
+    ctx.beginPath();
+    ctx.ellipse(118, 362, 28, 11, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillRect(90, 348, 56, 14);
+    ctx.fillStyle = '#94A3B8';
+    ctx.beginPath();
+    ctx.ellipse(118, 348, 28, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
     const mood: HeroMood =
       this.phase === 'won' ? 'happy' : this.phase === 'missed' ? 'oops' : 'idle';
@@ -392,15 +475,15 @@ export class SeaCannonIsoScene implements SkillScene {
     // Status tag
     if (this.statusTag) {
       ctx.save();
-      ctx.font = '800 18px Nunito, sans-serif';
-      const tw = ctx.measureText(this.statusTag).width + 32;
+      ctx.font = '800 22px Nunito, sans-serif';
+      const tw = ctx.measureText(this.statusTag).width + 40;
       ctx.fillStyle = this.phase === 'won' ? '#15803D' : '#C2410C';
-      drawRoundedRect(ctx, w / 2 - tw / 2, 16, tw, 36, 18);
+      drawRoundedRect(ctx, w / 2 - tw / 2, 16, tw, 44, 22);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(this.statusTag, w / 2, 34);
+      ctx.fillText(this.statusTag, w / 2, 38);
       ctx.restore();
     }
   }
