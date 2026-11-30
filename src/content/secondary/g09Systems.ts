@@ -89,7 +89,7 @@ const solving: SecondaryLesson = {
 const howMany: SecondaryLesson = {
   id: 'G09-06-L03', packageId: 'G09-06', order: 3,
   title: tx('Una, ninguna o infinitas soluciones|One, none, or infinitely many solutions'),
-  objective: tx('Reconocer cuántas soluciones tiene un sistema y relacionarlo con las rectas.|Recognise how many solutions a system has and relate it to the lines.'),
+  objective: tx('Reconocer cuántas soluciones tiene un sistema y relacionarlo con las rectas.|Recognize how many solutions a system has and relate it to the lines.'),
   ready: pick('A', '¿Qué pendiente tiene esta recta?|What is the slope of this line?', 'y = -2x + 5',
     ['−2|−2', '5|5', '2|2', '−5|−5'],
     'En y = mx + b, la pendiente es m.|In y = mx + b, the slope is m.'),

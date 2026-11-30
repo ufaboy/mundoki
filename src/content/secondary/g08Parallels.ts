@@ -6,11 +6,11 @@ import { ask, num, pick, tx, worked, type SecondaryLesson, type SecondaryPackage
 const transversal: SecondaryLesson = {
   id: 'G08-08-L01', packageId: 'G08-08', order: 1,
   title: tx('Paralelas y secante|Parallel lines and a transversal'),
-  objective: tx('Reconocer ángulos adyacentes, opuestos por el vértice y correspondientes cuando una secante corta dos paralelas.|Recognise adjacent, vertical, and corresponding angles when a transversal cuts two parallel lines.'),
+  objective: tx('Reconocer ángulos adyacentes, opuestos por el vértice y correspondientes cuando una secante corta dos paralelas.|Recognize adjacent, vertical, and corresponding angles when a transversal cuts two parallel lines.'),
   ready: num('B', 'Dos ángulos adyacentes forman un ángulo llano. Si uno mide 130°, ¿cuánto mide el otro?|Two adjacent angles form a straight angle. If one measures 130°, what does the other measure?', undefined, '50',
     'Un ángulo llano mide 180°.|A straight angle measures 180°.',
     [['130', 'Juntos forman 180°: no son iguales.|Together they make 180°: they are not equal.']]),
-  situation: tx('En el plano de un barrio, dos calles paralelas son cortadas por una avenida en diagonal. En cada esquina se forman cuatro ángulos. Como las calles son paralelas, la avenida las corta con la misma inclinación: los ángulos de una esquina se repiten en la otra.|On a neighbourhood map, two parallel streets are cut by a diagonal avenue. At each corner four angles form. Because the streets are parallel, the avenue crosses both at the same tilt: the angles at one corner repeat at the other.'),
+  situation: tx('En el plano de un barrio, dos calles paralelas son cortadas por una avenida en diagonal. En cada esquina se forman cuatro ángulos. Como las calles son paralelas, la avenida las corta con la misma inclinación: los ángulos de una esquina se repiten en la otra.|On a neighborhood map, two parallel streets are cut by a diagonal avenue. At each corner four angles form. Because the streets are parallel, the avenue crosses both at the same tilt: the angles at one corner repeat at the other.'),
   explorer: { kind: 'parallels', start: 60, pair: 'corresponding' },
   explorerNote: tx('Mové la secante y mirá los ángulos de los dos cruces. Elegí un par para resaltarlo.|Move the transversal and watch the angles at both crossings. Choose a pair to highlight it.'),
   worked: worked('Los ocho ángulos a partir de uno|All eight angles from just one', [

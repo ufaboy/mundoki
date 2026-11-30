@@ -1,4 +1,4 @@
-// Chapter 7 — Moving day (G03-11, G03-12): metres and centimetres, units,
+// Chapter 7 — Moving day (G03-11, G03-12): meters and centimeters, units,
 // estimating then measuring, comparing measures written differently, clock
 // hands, durations across the hour, and the fridge calendar.
 import { T, choose, typed, L, oneOf, type Generator } from './kit';
@@ -16,11 +16,11 @@ export const moving: Record<string, [Generator, Generator]> = {
       const m = r.int(2, 9), extra = r.pick([0, 0, r.int(1, 9) * 10 + r.int(0, 9)]), cm = m * 100 + extra;
       return typed(
         extra
-          ? T(`El pasillo mide ${m} m y ${extra} cm de largo. El vendedor de alfombras pregunta la medida en centímetros. ¿Cuántos centímetros son?`, `The hall is ${m} m and ${extra} cm long. The carpet seller asks for the length in centimetres. How many centimetres is that?`)
-          : T(`El pasillo mide ${m} m de largo. El vendedor de alfombras pregunta la medida en centímetros. ¿Cuántos centímetros son?`, `The hall is ${m} m long. The carpet seller asks for the length in centimetres. How many centimetres is that?`),
+          ? T(`El pasillo mide ${m} m y ${extra} cm de largo. El vendedor de alfombras pregunta la medida en centímetros. ¿Cuántos centímetros son?`, `The hall is ${m} m and ${extra} cm long. The carpet seller asks for the length in centimeters. How many centimeters is that?`)
+          : T(`El pasillo mide ${m} m de largo. El vendedor de alfombras pregunta la medida en centímetros. ¿Cuántos centímetros son?`, `The hall is ${m} m long. The carpet seller asks for the length in centimeters. How many centimeters is that?`),
         cm,
-        T(`Cada metro tiene 100 cm: ${m} × 100 = ${m * 100}${extra ? `, y ${m * 100} + ${extra} = ${cm}` : ''} cm.`, `Each metre has 100 cm: ${m} × 100 = ${m * 100}${extra ? `, and ${m * 100} + ${extra} = ${cm}` : ''} cm.`),
-        T(`Cada metro tiene 100 centímetros. Contá ${m} grupos de 100${extra ? ' y sumá los centímetros sueltos' : ''}.`, `Each metre has 100 centimetres. Count ${m} groups of 100${extra ? ' and add the extra centimetres' : ''}.`),
+        T(`Cada metro tiene 100 cm: ${m} × 100 = ${m * 100}${extra ? `, y ${m * 100} + ${extra} = ${cm}` : ''} cm.`, `Each meter has 100 cm: ${m} × 100 = ${m * 100}${extra ? `, and ${m * 100} + ${extra} = ${cm}` : ''} cm.`),
+        T(`Cada metro tiene 100 centímetros. Contá ${m} grupos de 100${extra ? ' y sumá los centímetros sueltos' : ''}.`, `Each meter has 100 centimeters. Count ${m} groups of 100${extra ? ' and add the extra centimeters' : ''}.`),
         { unit: T('cm', 'cm'), reward: T(`La alfombra de ${cm} cm entra justo en el pasillo.`, `The ${cm} cm carpet fits the hall.`) },
       );
     },
@@ -40,7 +40,7 @@ export const moving: Record<string, [Generator, Generator]> = {
     r => {
       const est = r.int(3, 9) * 10, off = r.pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]), real = est + off, diff = Math.abs(off);
       return typed(
-        T(`Para el lavarropas estimaste un hueco de ${est} cm. La cinta muestra ${real} cm. ¿Por cuántos centímetros se equivocó la estimación?`, `For the washing machine you estimated a gap of ${est} cm. The tape shows ${real} cm. By how many centimetres was the estimate off?`),
+        T(`Para el lavarropas estimaste un hueco de ${est} cm. La cinta muestra ${real} cm. ¿Por cuántos centímetros se equivocó la estimación?`, `For the washing machine you estimated a gap of ${est} cm. The tape shows ${real} cm. By how many centimeters was the estimate off?`),
         diff,
         T(`${Math.max(est, real)} − ${Math.min(est, real)} = ${diff} cm. Al plano va la medida real: ${real} cm.`, `${Math.max(est, real)} − ${Math.min(est, real)} = ${diff} cm. The real measure goes on the plan: ${real} cm.`),
         T(`Desde ${Math.min(est, real)} cm, contá cuánto falta para llegar a ${Math.max(est, real)} cm.`, `From ${Math.min(est, real)} cm, count how much is missing to reach ${Math.max(est, real)} cm.`),
@@ -73,7 +73,7 @@ export const moving: Record<string, [Generator, Generator]> = {
         T(`La cama mide ${bedText['es-AR']} de largo. Una pared tiene ${wall} cm libres. ¿Qué es más largo?`, `The bed is ${bedText['en-US']} long. One wall has ${wall} cm free. Which is longer?`),
         right, [BED, WALL, SAME].filter(o => o !== right),
         T(`${bedText['es-AR']} = ${bed} cm. Comparamos ${bed} cm con ${wall} cm.`, `${bedText['en-US']} = ${bed} cm. We compare ${bed} cm with ${wall} cm.`),
-        T(`Pasá los ${m} m a centímetros antes de comparar.`, `Change the ${m} m into centimetres before comparing.`));
+        T(`Pasá los ${m} m a centímetros antes de comparar.`, `Change the ${m} m into centimeters before comparing.`));
     },
     r => {
       const m = r.int(2, 9), same = r.int(0, 1) === 0, cm = same ? m * 100 : r.pick([m * 10, m * 100 + 50, m * 100 - 50]);
@@ -84,7 +84,7 @@ export const moving: Record<string, [Generator, Generator]> = {
         T(`La cinta dice ${cm} cm y Rosa dice ${m} m. ¿Tienen razón las dos?`, `The tape says ${cm} cm and Rosa says ${m} m. Are both right?`),
         same ? SAME : DIFF, same ? [DIFF, ANY] : [SAME, ANY],
         T(`100 cm = 1 m, así que ${m} m = ${m * 100} cm.`, `100 cm = 1 m, so ${m} m = ${m * 100} cm.`),
-        T('Mirá cuántos centímetros tiene 1 metro.', 'Look at how many centimetres are in 1 metre.'));
+        T('Mirá cuántos centímetros tiene 1 metro.', 'Look at how many centimeters are in 1 meter.'));
     },
   ],
   'G03-12-L01': [

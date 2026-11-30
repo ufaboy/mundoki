@@ -55,9 +55,9 @@ const chapterSources: [icon: string, title: string, stage: string, missions: Mis
       'Entran 422 baldes. ¡La hormigonera gira!|422 buckets go in. The mixer turns!',
       'El hormigón está listo y cae en la zanja.|The concrete is ready and pours into the trench.'],
     ['G03-02-L03', '¿Alcanza el agua?|Is there enough water?',
-      'El tanque de la obra tiene 1.000 litros. La hormigonera usa mucha agua. {name} piensa si alcanza para todo el día.|The site tank holds 1,000 litres. The mixer uses a lot of water. {name} thinks about whether it is enough for the whole day.',
-      'Unos 800 litros: el tanque alcanza para hoy.|About 800 litres: the tank is enough for today.',
-      'Rosa anota el total exacto: 799 litros.|Rosa writes the exact total: 799 litres.'],
+      'El tanque de la obra tiene 1.000 litros. La hormigonera usa mucha agua. {name} piensa si alcanza para todo el día.|The site tank holds 1,000 liters. The mixer uses a lot of water. {name} thinks about whether it is enough for the whole day.',
+      'Unos 800 litros: el tanque alcanza para hoy.|About 800 liters: the tank is enough for today.',
+      'Rosa anota el total exacto: 799 litros.|Rosa writes the exact total: 799 liters.'],
     ['G03-03-L01', 'Los hierros|The iron rods',
       'Dentro del hormigón van hierros. Sobran algunos. {name} cuenta cuántos quedan para las columnas.|Iron rods go inside the concrete. Some are left over. {name} counts how many are left for the columns.',
       'Quedan 26 hierros para las columnas.|26 rods are left for the columns.',
@@ -111,7 +111,7 @@ const chapterSources: [icon: string, title: string, stage: string, missions: Mis
       'Las 4 tejas que sobran techan la cucha de Canela.|The 4 extra tiles cover Canela’s dog house.',
       '¡El techo se cierra justo cuando empieza a llover! La familia mira la lluvia desde adentro, seca.|The roof closes just as the rain starts! The family watches the rain from inside, dry.'],
   ]],
-  ['💡', 'Agua, luz y color|Water, light, and colour', 'La casa tiene agua, luz, azulejos y estantes.|The house has water, light, tiles, and shelves.', [
+  ['💡', 'Agua, luz y color|Water, light, and color', 'La casa tiene agua, luz, azulejos y estantes.|The house has water, light, tiles, and shelves.', [
     ['G03-07-L01', 'Cables para la luz|Cables for the lights',
       'Adentro todavía está oscuro. {name} ayuda a medir los cables con cálculos rápidos.|It is still dark inside. {name} helps measure the cables with quick calculations.',
       'El cable de 126 m queda cortado a medida.|The 126 m cable is cut to size.',
@@ -122,7 +122,7 @@ const chapterSources: [icon: string, title: string, stage: string, missions: Mis
       'Hacen falta menos de 300 m. ¡Un rollo alcanza!|Less than 300 m is needed. One roll is enough!'],
     ['G03-07-L03', 'Agua para el baño|Water for the bathroom',
       'El baño recibe agua y azulejos. La abuela Tita tiene sus trucos para calcular. {name} los prueba.|The bathroom gets water and tiles. Abuela Tita has her own calculation tricks. {name} tries them.',
-      '¡El agua corre! Quedan 301 litros en el tanque.|The water runs! 301 litres are left in the tank.',
+      '¡El agua corre! Quedan 301 litros en el tanque.|The water runs! 301 liters are left in the tank.',
       'La pared del baño queda cubierta de azulejos.|The bathroom wall is covered in tiles.'],
     ['G03-08-L01', 'Las cajas de azulejos|The tile boxes',
       'Ahora la cocina. Los azulejos vienen en cajas. {name} elige la cuenta que responde cada pregunta.|Now the kitchen. The tiles come in boxes. {name} chooses the calculation that answers each question.',
@@ -226,7 +226,7 @@ export const HOUSE_CHAPTERS: HouseChapter[] = chapterSources.map(([icon, title, 
 });
 export const HOUSE_MISSIONS: HouseMission[] = HOUSE_CHAPTERS.flatMap(chapter => chapter.missions);
 
-export const HOUSE_EPILOGUE = text('La familia, Rosa, los vecinos y los parientes miran la casa terminada. El limonero de la abuela Tita está en el jardín. Las huellas de Canela siguen en el piso. La libreta de obra tiene sus 82 tildes. {name} abre la puerta: «¡Bienvenidos a casa!».|The family, Rosa, the neighbours, and the relatives look at the finished house. Abuela Tita’s lemon tree is in the garden. Canela’s paw prints are still in the floor. The site notebook has all 82 ticks. {name} opens the door: “Welcome home!”');
+export const HOUSE_EPILOGUE = text('La familia, Rosa, los vecinos y los parientes miran la casa terminada. El limonero de la abuela Tita está en el jardín. Las huellas de Canela siguen en el piso. La libreta de obra tiene sus 82 tildes. {name} abre la puerta: «¡Bienvenidos a casa!».|The family, Rosa, the neighbors, and the relatives look at the finished house. Abuela Tita’s lemon tree is in the garden. Canela’s paw prints are still in the floor. The site notebook has all 82 ticks. {name} opens the door: “Welcome home!”');
 
 export const HOUSE_PIECES = HOUSE_MISSIONS.length * 2;
 

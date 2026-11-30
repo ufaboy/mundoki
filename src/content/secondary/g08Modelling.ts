@@ -1,4 +1,4 @@
-// G08-12 · Modelling a situation (1.º año secundaria CABA).
+// G08-12 · Modeling a situation (1.º año secundaria CABA).
 // Plan: comparing plans → tables, graphs, formulas → the limits of a conclusion.
 // Builds on G08-05 (formulas) and G08-07 (equations): a fixed charge plus a rate is not
 // direct proportion, and a model holds only under its assumptions.
@@ -91,7 +91,7 @@ const views: SecondaryLesson = {
 const limits: SecondaryLesson = {
   id: 'G08-12-L03', packageId: 'G08-12', order: 3,
   title: tx('Los límites de un modelo|The limits of a model'),
-  objective: tx('Reconocer qué supone un modelo y hasta dónde vale su conclusión.|Recognise what a model assumes and how far its conclusion holds.'),
+  objective: tx('Reconocer qué supone un modelo y hasta dónde vale su conclusión.|Recognize what a model assumes and how far its conclusion holds.'),
   ready: ask('C', num('B', 'Un plan cuesta C = 600g. ¿Cuánto cuesta con 0 GB?|A plan costs C = 600g. How much does it cost with 0 GB?', 'C = 600g', '0',
     'Reemplazá g por 0.|Replace g with 0.',
     [['600', '600 es el precio por GB; con 0 GB no se paga nada.|600 is the price per GB; with 0 GB you pay nothing.']])),
@@ -111,7 +111,7 @@ const limits: SecondaryLesson = {
     pick('A', '¿Qué supone el modelo C = 800g?|What does the model C = 800g assume?', undefined,
       ['Que cada GB cuesta siempre $800|That every GB always costs $800', 'Que el plan tiene un costo fijo|That the plan has a fixed cost', 'Que el precio baja con más GB|That the price goes down with more GB', 'Que se pueden usar GB negativos|That negative GB can be used'],
       '¿Qué número multiplica a g?|Which number multiplies g?'),
-    ask('k', num('B', 'Un remís cobra C = 1500 + 400k, con k en kilómetros. ¿Cuántos kilómetros podés hacer con $5500?|A car service charges C = 1500 + 400k, with k in kilometres. How many kilometres can you travel with $5500?', 'C = 1500 + 400k', '10',
+    ask('k', num('B', 'Un remís cobra C = 1500 + 400k, con k en kilómetros. ¿Cuántos kilómetros podés hacer con $5500?|A car service charges C = 1500 + 400k, with k in kilometers. How many kilometers can you travel with $5500?', 'C = 1500 + 400k', '10',
       'Reemplazá C por 5500 y despejá k.|Replace C with 5500 and solve for k.',
       [['55/4', 'Te olvidaste de restar el monto fijo.|You forgot to subtract the fixed charge.']])),
     pick('B', 'Con C = 5000 + 300g, alguien calcula el costo para g = −4 y obtiene $3800. ¿Qué pasa?|Using C = 5000 + 300g, someone works out the cost for g = −4 and gets $3800. What is going on?', undefined,
@@ -131,7 +131,7 @@ const limits: SecondaryLesson = {
 
 export const G08_MODELLING: SecondaryPackage = {
   id: 'G08-12',
-  title: tx('Modelizar una situación|Modelling a situation'),
-  goal: tx('Comparar opciones con fórmulas, tablas y gráficos, y reconocer hasta dónde vale la conclusión de un modelo.|Compare options with formulas, tables, and graphs, and recognise how far a model’s conclusion holds.'),
+  title: tx('Modelizar una situación|Modeling a situation'),
+  goal: tx('Comparar opciones con fórmulas, tablas y gráficos, y reconocer hasta dónde vale la conclusión de un modelo.|Compare options with formulas, tables, and graphs, and recognize how far a model’s conclusion holds.'),
   lessons: [plans, views, limits],
 };

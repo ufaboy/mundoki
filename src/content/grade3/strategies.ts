@@ -2,17 +2,17 @@ import { createLessonFactory } from '../lessonModel';
 import { choice as c, entry as e } from './checks';
 const l = createLessonFactory(3);
 
-// Story world: water, light, and colour for the new house (G03-07, G03-08).
+// Story world: water, light, and color for the new house (G03-07, G03-08).
 export const strategyLessons = [
   l(7, 1, 'Cálculo mental exacto|Exact mental calculation',
     'Elegir descomposición o compensación sin alterar el resultado.|Choose decomposition or compensation without changing the result.',
     '¿Cuánto falta de 99 a 100?|How far is 99 from 100?',
     'El living necesita 199 m de cable y la cocina 45 m. Calculamos de manera sencilla.|The living room needs 199 m of cable and the kitchen 45 m. We calculate the easy way.',
     ['Pasamos 1 m de 45 a 199 para llegar a 200.|We move 1 m from 45 to 199 to reach 200.', 'Para no cambiar el total, 45 queda en 44.|So the total does not change, 45 becomes 44.', '200 + 44 = 244 m. También sirve 199 + 40 + 5.|200 + 44 = 244 m. 199 + 40 + 5 works too.'],
-    ['199 + 45 = 200 + 44','244'], 'El metro cambia de parte; no se agrega al total.|The metre moves to the other part; it is not added to the total.',
+    ['199 + 45 = 200 + 44','244'], 'El metro cambia de parte; no se agrega al total.|The meter moves to the other part; it is not added to the total.',
     '200 + 45 es 1 m más que la cuenta original.|200 + 45 is 1 m more than the original calculation.',
     'Resolvé 298 + 36 sin cuenta vertical y justificá tu estrategia.|Solve 298 + 36 without a column calculation and justify your strategy.',
-    [e('Una habitación necesita 99 m de cable y la siguiente 27 m. ¿Cuántos metros son en total?|One room needs 99 m of cable and the next 27 m. How many metres is that in all?',126,'99 + 1 = 100 y 27 − 1 = 26: 100 + 26 = 126 m.|99 + 1 = 100 and 27 − 1 = 26: 100 + 26 = 126 m.','m|m'),
+    [e('Una habitación necesita 99 m de cable y la siguiente 27 m. ¿Cuántos metros son en total?|One room needs 99 m of cable and the next 27 m. How many meters is that in all?',126,'99 + 1 = 100 y 27 − 1 = 26: 100 + 26 = 126 m.|99 + 1 = 100 and 27 − 1 = 26: 100 + 26 = 126 m.','m|m'),
      c('Rosa calcula 398 m + 25 m como 400 m + 23 m. ¿Por qué da lo mismo?|Rosa calculates 398 m + 25 m as 400 m + 23 m. Why is it the same?','Pasan 2 m de una parte a la otra|2 m move from one part to the other',['Se agregan 2 m al total|2 m are added to the total','Se quitan 2 m del total|2 m are taken away from the total'],'398 gana 2 y 25 pierde 2: el total sigue igual, 423 m.|398 gains 2 and 25 loses 2: the total stays the same, 423 m.')]),
   l(7, 2, 'Una respuesta aproximada|An approximate answer',
     'Elegir números cercanos para anticipar el tamaño del resultado.|Choose nearby numbers to anticipate the result’s size.',
@@ -32,7 +32,7 @@ export const strategyLessons = [
     ['300 − 98 = 300 − 100 + 2','202 + 98 = 300'], 'Elegí una manera fácil para vos y que puedas explicar paso a paso.|Choose a way that is easy for you and that you can explain step by step.',
     '300 − 100 − 2 quitaría todavía más: hay que devolver lo que se quitó de más.|300 − 100 − 2 would take away even more: we must give back what was taken in excess.',
     'Compará dos métodos para 602 − 299 y explicá cuál elegirías.|Compare two methods for 602 − 299 and explain which you would choose.',
-    [e('El tanque tiene 400 litros. El primer baño usa 99. Calculá 400 − 99 con el truco de restar 100. ¿Cuántos litros quedan?|The tank has 400 litres. The first bath uses 99. Work out 400 − 99 with the take-away-100 trick. How many litres are left?',301,'400 − 100 = 300. Quitamos 1 de más, así que lo devolvemos: 301 litros.|400 − 100 = 300. We took 1 too many, so we give it back: 301 litres.','litros|litres'),
+    [e('El tanque tiene 400 litros. El primer baño usa 99. Calculá 400 − 99 con el truco de restar 100. ¿Cuántos litros quedan?|The tank has 400 liters. The first bath uses 99. Work out 400 − 99 with the take-away-100 trick. How many liters are left?',301,'400 − 100 = 300. Quitamos 1 de más, así que lo devolvemos: 301 litros.|400 − 100 = 300. We took 1 too many, so we give it back: 301 liters.','litros|liters'),
      c('Había 500 azulejos y 198 ya están en la pared. La abuela Tita calcula 500 − 200 + 2. ¿Por qué sirve?|There were 500 tiles and 198 are already on the wall. Abuela Tita calculates 500 − 200 + 2. Why does it work?','Quita 2 de más y después los devuelve|She takes 2 too many and then gives them back',['Se puede cambiar cualquier número para terminar antes|Any number can be changed to finish faster','Porque 500 − 200 ya da 302|Because 500 − 200 already makes 302'],'200 es 2 más que 198. Devolver 2 deja la cuenta justa: 302 azulejos.|200 is 2 more than 198. Giving 2 back keeps it exact: 302 tiles.')]),
   l(8, 1, 'Qué operación necesitamos|Which operation do we need',
     'Elegir una operación a partir de las relaciones de la situación.|Choose an operation from the relationships in a situation.',
@@ -63,5 +63,5 @@ export const strategyLessons = [
     'Una caja más agrega 6 cerámicos, no 1.|One more box adds 6 tiles, not 1.',
     'Armá una tabla para paquetes de seis: cero, tres, seis y nueve paquetes.|Build a table for packs of six: zero, three, six, and nine packs.',
     [e('Cada caja trae 9 azulejos para el pasillo. 4 cajas traen 36. ¿Cuántos azulejos traen 8 cajas?|Each box holds 9 tiles for the hall. 4 boxes hold 36. How many tiles do 8 boxes hold?',72,'8 cajas son el doble de 4 cajas: 36 + 36 = 72 azulejos.|8 boxes are double 4 boxes: 36 + 36 = 72 tiles.','azulejos|tiles'),
-     c('¿Cuándo podemos sumar dos filas de la tabla para obtener otra fila?|When can we add two rows of the table to get another row?','Cuando todas las cajas traen la misma cantidad|When every box holds the same number',['Aunque las cajas traigan cantidades distintas|Even if the boxes hold different numbers','Solo cuando las cajas son del mismo color|Only when the boxes are the same colour'],'Si cada caja trae 9, juntar cajas es juntar sus azulejos.|If every box holds 9, putting boxes together puts their tiles together.')]),
+     c('¿Cuándo podemos sumar dos filas de la tabla para obtener otra fila?|When can we add two rows of the table to get another row?','Cuando todas las cajas traen la misma cantidad|When every box holds the same number',['Aunque las cajas traigan cantidades distintas|Even if the boxes hold different numbers','Solo cuando las cajas son del mismo color|Only when the boxes are the same color'],'Si cada caja trae 9, juntar cajas es juntar sus azulejos.|If every box holds 9, putting boxes together puts their tiles together.')]),
 ];

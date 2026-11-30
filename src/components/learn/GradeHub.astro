@@ -2,11 +2,11 @@
 // The one frame for every grade page: back link, world card (picture, title,
 // one main button), optional "make it yours" block, the list of missions or
 // topics, optional finale, and a closed block for the family.
-// A world keeps its own picture (slot "art") and one accent colour.
+// A world keeps its own picture (slot "art") and one accent color.
 //
 // Slots:
 //   art          the world's picture
-//   style        "make it yours" controls (name, colour) — optional
+//   style        "make it yours" controls (name, color) — optional
 //   list-title   heading of the list (defaults to "Topics")
 //   (default)    list content when `chapters` is not used
 //   families     notes for adults, inside a closed <details>
@@ -32,7 +32,7 @@ interface Props {
   locale: Locale;
   gradeId: GradeId;
   gradeLabel: string;
-  /** The world's own colour (any CSS colour). */
+  /** The world's own color (any CSS color). */
   accent: string;
   title: string;
   intro: string;

@@ -1,4 +1,4 @@
-// Chapter 5 — Water, light, and colour (G03-07, G03-08): cables and water with
+// Chapter 5 — Water, light, and color (G03-07, G03-08): cables and water with
 // mental strategies (round and compensate), estimates of products, choosing the
 // operation, multi-step plans, and a table of equal boxes.
 import { T, choose, chooseNumber, typed, L, oneOf, type Generator } from './kit';
@@ -8,7 +8,7 @@ export const services: Record<string, [Generator, Generator]> = {
     r => {
       const d = r.int(1, 2), round = r.pick([r.int(3, 9) * 10, r.int(1, 4) * 100]), a = round - d, b = r.int(12, 68), sum = a + b;
       return typed(
-        T(`Una habitación necesita ${a} m de cable y la siguiente ${b} m. ¿Cuántos metros son en total?`, `One room needs ${a} m of cable and the next ${b} m. How many metres is that in all?`),
+        T(`Una habitación necesita ${a} m de cable y la siguiente ${b} m. ¿Cuántos metros son en total?`, `One room needs ${a} m of cable and the next ${b} m. How many meters is that in all?`),
         sum,
         T(`${a} + ${d} = ${round} y ${b} − ${d} = ${b - d}: ${round} + ${b - d} = ${sum} m.`, `${a} + ${d} = ${round} and ${b} − ${d} = ${b - d}: ${round} + ${b - d} = ${sum} m.`),
         T(`Pasá ${d} m de ${b} a ${a} para llegar a ${round}.`, `Move ${d} m from ${b} to ${a} to reach ${round}.`),
@@ -58,11 +58,11 @@ export const services: Record<string, [Generator, Generator]> = {
     r => {
       const d = r.int(1, 3), hundreds = r.int(1, 3), used = hundreds * 100 - d, tank = r.int(hundreds + 1, 9) * 100, left = tank - used;
       return typed(
-        T(`El tanque tiene ${tank} litros. El baño usa ${used}. Calculá ${tank} − ${used} con el truco de restar ${hundreds * 100}. ¿Cuántos litros quedan?`, `The tank has ${tank} litres. The bathroom uses ${used}. Work out ${tank} − ${used} with the take-away-${hundreds * 100} trick. How many litres are left?`),
+        T(`El tanque tiene ${tank} litros. El baño usa ${used}. Calculá ${tank} − ${used} con el truco de restar ${hundreds * 100}. ¿Cuántos litros quedan?`, `The tank has ${tank} liters. The bathroom uses ${used}. Work out ${tank} − ${used} with the take-away-${hundreds * 100} trick. How many liters are left?`),
         left,
-        T(`${tank} − ${hundreds * 100} = ${tank - hundreds * 100}. Quitamos ${d} de más, así que los devolvemos: ${left} litros.`, `${tank} − ${hundreds * 100} = ${tank - hundreds * 100}. We took ${d} too many, so we give them back: ${left} litres.`),
-        T(`Sacá ${hundreds * 100} litros de ${tank}. ¿Cuánto sacaste de más?`, `Take ${hundreds * 100} litres away from ${tank}. How much did you take too many?`),
-        { unit: T('litros', 'litres'), reward: T(`¡El agua corre! Quedan ${left} litros en el tanque.`, `The water runs! ${left} litres are left in the tank.`) },
+        T(`${tank} − ${hundreds * 100} = ${tank - hundreds * 100}. Quitamos ${d} de más, así que los devolvemos: ${left} litros.`, `${tank} − ${hundreds * 100} = ${tank - hundreds * 100}. We took ${d} too many, so we give them back: ${left} liters.`),
+        T(`Sacá ${hundreds * 100} litros de ${tank}. ¿Cuánto sacaste de más?`, `Take ${hundreds * 100} liters away from ${tank}. How much did you take too many?`),
+        { unit: T('litros', 'liters'), reward: T(`¡El agua corre! Quedan ${left} litros en el tanque.`, `The water runs! ${left} liters are left in the tank.`) },
       );
     },
     r => {

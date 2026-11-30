@@ -95,8 +95,8 @@ export const party: Record<string, [Generator, Generator]> = {
       const ALL = L('Sí: un grupo habla por todos|Yes: one group speaks for everyone');
       const tree = r.pick(TREES.slice(0, 2));
       return oneOf(r, [
-        () => choose(r, T(`Votó la familia, ${total} personas: limonero ${lemon}, naranjo ${orange}. ¿Podemos decir que los vecinos también quieren un ${tree[0]}?`, `The family voted, ${total} people: lemon tree ${lemon}, orange tree ${orange}. Can we say the neighbours want a ${tree[1]} too?`),
-          NO, [YES, ALL], T(`Los datos son de las ${total} personas que votaron, no de los vecinos.`, `The data come from the ${total} people who voted, not from the neighbours.`), L('Pensá de quiénes tenemos respuestas y de quiénes no.|Think about whose answers we have and whose we do not.')),
+        () => choose(r, T(`Votó la familia, ${total} personas: limonero ${lemon}, naranjo ${orange}. ¿Podemos decir que los vecinos también quieren un ${tree[0]}?`, `The family voted, ${total} people: lemon tree ${lemon}, orange tree ${orange}. Can we say the neighbors want a ${tree[1]} too?`),
+          NO, [YES, ALL], T(`Los datos son de las ${total} personas que votaron, no de los vecinos.`, `The data come from the ${total} people who voted, not from the neighbors.`), L('Pensá de quiénes tenemos respuestas y de quiénes no.|Think about whose answers we have and whose we do not.')),
         () => choose(r, T(`Votó la familia, ${total} personas: limonero ${lemon}, naranjo ${orange}. ¿Podemos decir que en la familia el limonero tuvo más votos que el naranjo?`, `The family voted, ${total} people: lemon tree ${lemon}, orange tree ${orange}. Can we say the lemon tree got more votes than the orange tree in the family?`),
           YES, [NO, ALL], T(`En la familia, ${lemon} votos son más que ${orange}: eso sí lo dicen los datos.`, `In the family, ${lemon} votes are more than ${orange}: the data do say that.`), L('Pensá de quiénes tenemos respuestas y qué dicen esas respuestas.|Think about whose answers we have and what those answers say.')),
       ]);

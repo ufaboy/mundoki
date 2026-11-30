@@ -124,7 +124,7 @@ const STORY: Record<string, MissionDefinition> = {
   rewards: [['pit', 'Se arman 8 kits, uno para cada mecánico.|8 kits are made, one for each mechanic.'], ['pit', 'Cada kit tiene 2 botellas y 3 barras. ¡Las paradas son más rápidas!|Each kit has 2 bottles and 3 bars. The stops get faster!']] },
  'G06-03-L03': { title: 'Rebufo en la vuelta 24|Slipstream on lap 24',
   introduction: 'Últimas vueltas. Chispa persigue al auto azul de Nico. Para pasarlo, la batería y el sensor de rebufo tienen que estar listos a la vez.|Final laps. Chispa chases Nico’s blue car. To pass it, the battery and the slipstream sensor must be ready at the same time.',
-  rewards: [['slipstream', 'Vuelta 24: Chispa se pega detrás de Nico y dispara el turbo.|Lap 24: Chispa tucks in behind Nico and fires the turbo.'], ['points', '¡Bandera a cuadros! {name} termina en el puesto 2, justo detrás de Nico.|Chequered flag! {name} finishes in position 2, just behind Nico.']] },
+  rewards: [['slipstream', 'Vuelta 24: Chispa se pega detrás de Nico y dispara el turbo.|Lap 24: Chispa tucks in behind Nico and fires the turbo.'], ['points', '¡Bandera a cuadros! {name} termina en el puesto 2, justo detrás de Nico.|Checkered flag! {name} finishes in position 2, just behind Nico.']] },
  // Chapter 3 — Andes Grand Prix.
  'G06-04-L01': { title: 'Energía para la subida|Energy for the climb',
   introduction: 'Segunda carrera: los Andes. La subida al paso de montaña es larga. Marga avisa por radio: «Acá decide la batería».|Second race: the Andes. The climb to the mountain pass is long. Marga says over the radio: “Here the battery decides.”',
@@ -146,11 +146,11 @@ const STORY: Record<string, MissionDefinition> = {
   rewards: [['boost', 'Los frenos recuperan energía en cada curva de la bajada.|The brakes recover energy at every bend of the descent.'], ['points', '¡Cuatro ráfagas de turbo! {name} gana por una nariz.|Four turbo bursts! {name} wins by a nose.']] },
  // Chapter 4 — Sierras Grand Prix.
  'G06-06-L01': { title: 'Aletas para el alerón|Fins for the wing',
-  introduction: 'Tercera carrera: las sierras de Córdoba. Después de los Andes, Chispa necesita piezas nuevas. Marga abre el catálogo de repuestos.|Third race: the hills of Córdoba. After the Andes, Chispa needs new parts. Marga opens the parts catalogue.',
+  introduction: 'Tercera carrera: las sierras de Córdoba. Después de los Andes, Chispa necesita piezas nuevas. Marga abre el catálogo de repuestos.|Third race: the hills of Córdoba. After the Andes, Chispa needs new parts. Marga opens the parts catalog.',
   rewards: [['upgrade', 'Alerón nuevo: Chispa dobla más rápido.|New wing: Chispa corners faster.', 'wing'], ['upgrade', 'Marga compra en la primera tienda, sin envío fijo.|Marga buys from the first shop, with no fixed delivery.']] },
  'G06-06-L02': { title: 'Frenos nuevos|New brakes',
   introduction: 'Al final de cada recta larga hay que frenar fuerte. El equipo compra frenos y cinta para la carrocería.|At the end of each long straight, hard braking is needed. The team buys brakes and bodywork tape.',
-  rewards: [['upgrade', 'Frenos nuevos: {name} puede frenar más tarde.|New brakes: {name} can brake later.', 'brakes'], ['upgrade', 'El catálogo muestra el precio correcto: 4 créditos por metro.|The catalogue shows the right price: 4 credits per meter.']] },
+  rewards: [['upgrade', 'Frenos nuevos: {name} puede frenar más tarde.|New brakes: {name} can brake later.', 'brakes'], ['upgrade', 'El catálogo muestra el precio correcto: 4 créditos por metro.|The catalog shows the right price: 4 credits per meter.']] },
  'G06-06-L03': { title: 'El gráfico de energía|The energy graph',
   introduction: 'Para la clasificación, Marga dibuja cuánta energía gasta Chispa según los kilómetros.|For qualifying, Marga graphs how much energy Chispa uses by kilometer.',
   rewards: [['telemetry', 'El gráfico de energía aparece en el muro de boxes.|The energy graph appears on the pit wall.'], ['boost', 'El gráfico es confiable: {name} usa la energía que sobra en un acelerón.|The graph is reliable: {name} uses the spare energy for a boost.']] },

@@ -2,7 +2,7 @@
 //   free     the first chapter (package) of every grade, training games on level 1
 //   Premium  every other mission of grades 1–7, game levels 2 and 3,
 //            every secundaria package after the first one of its year (content/secondary)
-// Server-only: it reads the course catalogue, which must never reach client bundles.
+// Server-only: it reads the course catalog, which must never reach client bundles.
 // Client code uses LOCKED_LESSON_PATH in src/lib/access/lockedLessonPath.ts instead;
 // premiumAccessSuite.ts keeps the two in step.
 import { SCHOOL_COURSES } from './schoolCourses';

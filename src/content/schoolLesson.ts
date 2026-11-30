@@ -1,5 +1,5 @@
 // Loads a Grade 1–7 mission (story course) for the mission page route, with what its
-// template needs: neighbours in the course, package position and scene layout flags.
+// template needs: neighbors in the course, package position and scene layout flags.
 import { getCollection } from 'astro:content';
 import type { Locale } from '../math/core/types';
 import { getGradeSlug } from '../i18n/routes';

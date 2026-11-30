@@ -43,7 +43,7 @@ export const POST: APIRoute = async ({ request }) => {
     const existing = await getSubscriptionFromStore(user.id, env);
     const resumable = existing?.status === 'pending' && existing.providerSubscriptionId.startsWith('checkout:');
     if (existing && ['active', 'pending'].includes(existing.status) && !resumable) {
-      return jsonResponse({ error: 'An existing subscription must be cancelled first.' }, 409);
+      return jsonResponse({ error: 'An existing subscription must be canceled first.' }, 409);
     }
     // Keep this reservation after ambiguous provider failures. A retry uses the same key and price.
     const id = randomUUID();

@@ -6,7 +6,7 @@
 import type { DayPlace } from '../../content/grade1/day';
 interface Props { place: DayPlace['id'] }
 const { place } = Astro.props;
-// [sky top, sky bottom, sun x, sun y, sun colour] for each part of the day.
+// [sky top, sky bottom, sun x, sun y, sun color] for each part of the day.
 const skies: Record<string, [string, string, number, number, string]> = {
  home: ['#bfe3f2', '#fdf3df', 140, 70, '#f8d66b'],
  friends: ['#a9d9ef', '#eef7f0', 300, 52, '#f6d36e'],

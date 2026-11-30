@@ -1,10 +1,10 @@
 ---
 // A single-seater racing car in side view, nose to the right, drawn in a
-// 0–128 × 0–46 box with the tyres on the ground at y ≈ 46. Used for Chispa
-// (team colour) and Nico (blue) on the track and in the last-lap duel.
+// 0–128 × 0–46 box with the tires on the ground at y ≈ 46. Used for Chispa
+// (team color) and Nico (blue) on the track and in the last-lap duel.
 interface Props {
   fill: string;
-  /** Helmet colour. */
+  /** Helmet color. */
   helmet?: string;
   number?: string;
 }
@@ -30,6 +30,6 @@ const ink = '#22262b';
 <!-- Front wing. -->
 <path d="M106 36H128V40H104Z" fill={ink}/>
 <rect x="122" y="30" width="5" height="10" rx="1.5" fill={fill} stroke={ink} stroke-width="1"/>
-<!-- Tyres: wide rear, narrower front, with rims. -->
+<!-- Tires: wide rear, narrower front, with rims. -->
 <circle cx="24" cy="34" r="12" fill={ink}/><circle cx="24" cy="34" r="5.5" fill="#9aa1a8"/><path d="M17 27a10 10 0 0 1 8-3" stroke="#5c6168" stroke-width="2" fill="none"/>
 <circle cx="102" cy="35" r="11" fill={ink}/><circle cx="102" cy="35" r="5" fill="#9aa1a8"/><path d="M95 28a9 9 0 0 1 7-3" stroke="#5c6168" stroke-width="2" fill="none"/>

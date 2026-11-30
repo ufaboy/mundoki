@@ -195,7 +195,7 @@ export const iguazu: Record<string, [Generator, Generator]> = {
         right, wrong,
         T(`Son ${h} cuadraditos de 100: ${h}/100.`, `It is ${h} small squares out of 100: ${h}/100.`),
         T(`Mirá qué cifra está en los décimos y cuál en los centésimos.`, `Look at which digit is in the tenths and which in the hundredths.`),
-        { model: { strips: [[h, 100]] }, reward: T(`Los ${h} cuadraditos rojos quedan anotados en la receta de colores.`, `The ${h} red squares are written in the colour recipe.`) });
+        { model: { strips: [[h, 100]] }, reward: T(`Los ${h} cuadraditos rojos quedan anotados en la receta de colores.`, `The ${h} red squares are written in the color recipe.`) });
     },
   ],
   'G04-08-L02': [

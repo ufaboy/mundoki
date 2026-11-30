@@ -130,7 +130,7 @@ const results = [
       </section>
 
       <section class="mk-stack" aria-labelledby="ds-colors">
-        <h2 class="mk-title" id="ds-colors">{L('Colores', 'Colours')}</h2>
+        <h2 class="mk-title" id="ds-colors">{L('Colores', 'Colors')}</h2>
         <div class="mk-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));">
           {colors.map((color) => (
             <div class="ds-swatch" style={`background:${color.bg};color:${color.fg};`}>
@@ -253,7 +253,7 @@ const results = [
               </button>
             ))}
           </div>
-          <div class="mk-row" role="group" aria-label={L('Color de piel', 'Skin colour')}>
+          <div class="mk-row" role="group" aria-label={L('Color de piel', 'Skin color')}>
             {HERO_SKINS.map((skin) => (
               <button type="button" class="mk-swatch" data-hero-skin={skin} data-skin-pick={skin} aria-label={skinLabels[skin]} aria-pressed={skin === DEFAULT_HERO.skin ? 'true' : 'false'}></button>
             ))}

@@ -53,7 +53,7 @@ const messages = {
   promo_ended_without_transition: ['Terminó el descuento sin confirmar la renovación', 'Discount ended without confirmed renewal'],
   checkout_failed_review_required: ['Revisar el checkout antes de reintentar', 'Review checkout before retrying'],
   issued: ['Sin activar', 'Unused'], checkout: ['Checkout pendiente', 'Checkout pending'], active: ['Descuento activo', 'Discount active'],
-  standard: ['Renovación a precio completo programada', 'Full-price renewal scheduled'], cancelled: ['Cancelada', 'Cancelled'],
+  standard: ['Renovación a precio completo programada', 'Full-price renewal scheduled'], cancelled: ['Cancelada', 'Canceled'],
   revoked: ['Revocada', 'Revoked'], attention: ['Requiere revisión', 'Needs review'],
   previewOnly: ['El cobro real de promociones está deshabilitado. Las invitaciones se pueden preparar, pero no cobrar hasta completar la configuración.', 'Live promo billing is disabled. Invitations can be prepared, but cannot be billed until setup is complete.'],
   terms: ['El descuento empieza al aceptar la oferta y no se extiende al repetir el checkout. No se combina con otros códigos. El código no se envía automáticamente por correo.', 'The discount starts when you accept the offer and is not extended by retrying checkout. It cannot be combined with other codes. The invitation is not emailed automatically.'],

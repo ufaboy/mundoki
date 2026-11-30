@@ -48,7 +48,7 @@ const negatives: SecondaryLesson = {
 const opposites: SecondaryLesson = {
   id: 'G08-01-L02', packageId: 'G08-01', order: 2,
   title: tx('Opuestos y módulo|Opposites and absolute value'),
-  objective: tx('Reconocer números opuestos y usar el módulo como distancia al 0.|Recognise opposite numbers and use absolute value as the distance from 0.'),
+  objective: tx('Reconocer números opuestos y usar el módulo como distancia al 0.|Recognize opposite numbers and use absolute value as the distance from 0.'),
   ready: num('B', '¿Qué distancia hay entre 0 y −6 en la recta numérica?|What is the distance between 0 and −6 on the number line?', undefined, '6',
     'Una distancia nunca es negativa.|A distance is never negative.',
     [['-6', 'Una distancia se mide en unidades: es positiva.|A distance is measured in units: it is positive.']]),

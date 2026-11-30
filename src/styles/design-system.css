@@ -29,13 +29,13 @@
  *   - Anything you can tap is at least 44px tall and wide (56px for main actions).
  *   - No text below --mk-text-label. There is no "caption" or "small" size.
  *   - One primary button per screen.
- *   - State is never shown by colour alone: always colour + icon (+ word).
+ *   - State is never shown by color alone: always color + icon (+ word).
  */
 
 :root {
   --mk-rem: 1rem;
 
-  /* ---------- Colour: surfaces & ink ---------- */
+  /* ---------- Color: surfaces & ink ---------- */
   --mk-canvas: #FFF8EC;
   --mk-surface: #FFFFFF;
   --mk-sunk: #FBEFD9;
@@ -44,7 +44,7 @@
   --mk-line: #EADFCB;
   --mk-line-strong: #878DA6;
 
-  /* ---------- Colour: brand hues (base / pressed edge / tint) ---------- */
+  /* ---------- Color: brand hues (base / pressed edge / tint) ---------- */
   --mk-sky: #0B79C4;
   --mk-sky-deep: #075A94;
   --mk-sky-tint: #E1F2FF;
@@ -68,7 +68,7 @@
 
   --mk-danger: #C92A2A;
 
-  /* ---------- Colour: meaning (use these in components) ---------- */
+  /* ---------- Color: meaning (use these in components) ---------- */
   --mk-action: var(--mk-sky);          /* the one main thing to press */
   --mk-success: var(--mk-leaf);        /* correct, done */
   --mk-retry: var(--mk-coral);         /* "try again" — never red, never "wrong" */
@@ -338,7 +338,7 @@ html.mk-root {
   --_fg: var(--mk-ink);
   --_edge: var(--mk-line-strong);
   --_line: var(--mk-line-strong);
-  /* Hover look of the plain (white) button; coloured variants reset these. */
+  /* Hover look of the plain (white) button; colored variants reset these. */
   --_bg-h: var(--mk-sky-tint);
   --_edge-h: var(--mk-sky);
   --_line-h: var(--mk-sky);
@@ -880,7 +880,7 @@ a.mk-tile:active {
   display: grid;
 }
 
-/* Round colour choice (skin tone) */
+/* Round color choice (skin tone) */
 .mk-swatch {
   width: var(--mk-control);
   height: var(--mk-control);
@@ -1381,7 +1381,7 @@ body:has(.mk-nav--dock) {
 /* ==========================================================================
    Grade page — one frame for all twelve grades
    ==========================================================================
-   Each world sets its own colour in --world (see GradeHub.astro). */
+   Each world sets its own color in --world (see GradeHub.astro). */
 
 /* World card: picture first on a phone, beside the words from tablet up */
 .mk-world {
@@ -1813,7 +1813,7 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   font-size: calc(0.9 * var(--mk-rem));
 }
 
-/* Marked while counting: colour + tick (never colour alone). */
+/* Marked while counting: color + tick (never color alone). */
 .mk-scene__item[aria-pressed='true'] {
   border-color: var(--mk-leaf);
   background: var(--mk-leaf-tint);
@@ -2171,7 +2171,7 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   gap: var(--mk-gap);
 }
 
-/* Sign-in card: one narrow column, centred on wide screens */
+/* Sign-in card: one narrow column, centered on wide screens */
 .mk-account__auth,
 .mk-account > .mk-feedback {
   width: 100%;
@@ -2239,7 +2239,7 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   text-wrap: balance;
 }
 
-/* No lonely last word on a line: centred hints are balanced, the rest avoids orphans */
+/* No lonely last word on a line: centered hints are balanced, the rest avoids orphans */
 .mk-account :where(p, label, li) {
   text-wrap: pretty;
 }

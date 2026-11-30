@@ -37,12 +37,12 @@ export const south: Record<string, [Generator, Generator]> = {
   ],
   'G04-09-L02': [
     r => {
-      const [litres, cup] = r.pick([[1, 250], [1, 200], [1, 500], [2, 250], [2, 500], [3, 500], [2, 200], [3, 250]] as const), cups = litres * 1000 / cup;
+      const [liters, cup] = r.pick([[1, 250], [1, 200], [1, 500], [2, 250], [2, 500], [3, 500], [2, 200], [3, 250]] as const), cups = liters * 1000 / cup;
       return typed(
-        T(`¿Cuántos vasos de ${cup} mL se llenan con una botella de ${litres} L?`, `How many ${cup} mL cups can be filled from a ${litres} L bottle?`),
+        T(`¿Cuántos vasos de ${cup} mL se llenan con una botella de ${liters} L?`, `How many ${cup} mL cups can be filled from a ${liters} L bottle?`),
         cups,
-        T(`${litres} L = ${es(litres * 1000)} mL, y ${cups} vasos de ${cup} mL son ${es(litres * 1000)} mL.`, `${litres} L = ${en(litres * 1000)} mL, and ${cups} cups of ${cup} mL are ${en(litres * 1000)} mL.`),
-        T(`Pasá ${litres} L a mililitros y contá de ${cup} en ${cup}.`, `Change ${litres} L into milliliters and count in ${cup}s.`),
+        T(`${liters} L = ${es(liters * 1000)} mL, y ${cups} vasos de ${cup} mL son ${es(liters * 1000)} mL.`, `${liters} L = ${en(liters * 1000)} mL, and ${cups} cups of ${cup} mL are ${en(liters * 1000)} mL.`),
+        T(`Pasá ${liters} L a mililitros y contá de ${cup} en ${cup}.`, `Change ${liters} L into milliliters and count in ${cup}s.`),
         { unit: T('vasos', 'cups'), reward: T(`La botella llena ${cups} vasos de ${cup} mL para el viaje.`, `The bottle fills ${cups} cups of ${cup} mL for the trip.`) },
       );
     },
@@ -184,7 +184,7 @@ export const south: Record<string, [Generator, Generator]> = {
           : kind === 'isosceles' ? T('Tiene dos lados iguales: es isósceles.', 'It has two equal sides: it is isosceles.')
             : T('Los tres lados son distintos: es escaleno.', 'All three sides are different: it is scalene.'),
         L('Compará los largos de los tres lados. ¿Cuántos son iguales?|Compare the lengths of the three sides. How many are equal?'),
-        { reward: T(`El dibujo queda rotulado: ${right['es-AR'].toLowerCase()}.`, `The drawing is labelled: ${right['en-US'].toLowerCase()}.`) });
+        { reward: T(`El dibujo queda rotulado: ${right['es-AR'].toLowerCase()}.`, `The drawing is labeled: ${right['en-US'].toLowerCase()}.`) });
     },
     r => {
       const ACUTE = L('Acutángulo|Acute'), RIGHT = L('Rectángulo|Right-angled'), OBTUSE = L('Obtusángulo|Obtuse');
@@ -271,7 +271,7 @@ export const south: Record<string, [Generator, Generator]> = {
     },
     r => {
       const a = r.int(4, 9), b = r.int(2, a - 1);
-      const ANGLES = L('Información sobre sus ángulos|Information about its angles'), NOTHING = L('Nada más: con eso alcanza|Nothing more: that is enough'), COLOUR = L('Su color|Its colour');
+      const ANGLES = L('Información sobre sus ángulos|Information about its angles'), NOTHING = L('Nada más: con eso alcanza|Nothing more: that is enough'), COLOR = L('Su color|Its color');
       const shape = r.pick([
         { es: `un paralelogramo de lados ${a} cm y ${b} cm`, en: `a parallelogram with sides of ${a} cm and ${b} cm`, right: ANGLES, why: L('Los largos solos no fijan cuánto se inclina: hacen falta los ángulos.|Lengths alone do not fix how much it slants: the angles are needed.') },
         { es: `un rectángulo de ${a} cm por ${b} cm`, en: `a rectangle ${a} cm by ${b} cm`, right: NOTHING, why: L('Un rectángulo ya tiene cuatro ángulos rectos: alcanza con el largo y el ancho.|A rectangle already has four right angles: its length and width are enough.') },
@@ -280,7 +280,7 @@ export const south: Record<string, [Generator, Generator]> = {
       ]);
       return choose(r,
         T(`El parche es ${shape.es}. ¿Qué más necesitamos para copiar su forma?`, `The patch is ${shape.en}. What else do we need to copy its shape?`),
-        shape.right, [ANGLES, NOTHING, COLOUR].filter(o => o !== shape.right), shape.why,
+        shape.right, [ANGLES, NOTHING, COLOR].filter(o => o !== shape.right), shape.why,
         L('Pensá si con los largos ya se sabe cuánto se inclina la figura.|Think whether the lengths already tell how much the shape slants.'),
         { reward: L('Con los datos justos, el parche encaja en el ala.|With the right information, the patch fits the wing.') });
     },

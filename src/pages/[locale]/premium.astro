@@ -1,5 +1,5 @@
 ---
-// Premium: tells parents why maths practice matters, how Mundoki helps, what is
+// Premium: tells parents why math practice matters, how Mundoki helps, what is
 // free and what Premium adds, then lets an adult subscribe through Mercado Pago.
 // Checkout, cancellation and invitation codes are handled by premiumClient.ts
 // and promoClient.ts; the element ids below are their contract.
@@ -21,7 +21,7 @@ const locale = normalizeUrlLocale(Astro.params.locale);
 const otherLocale = locale === 'es-AR' ? 'en-US' : 'es-AR';
 const L = (es: string, en: string) => (locale === 'es-AR' ? es : en);
 
-// Real numbers from the catalogue, so the page never promises more than exists.
+// Real numbers from the catalog, so the page never promises more than exists.
 const totalMissions = SCHOOL_COURSES.reduce((sum, course) => sum + course.lessons.length, 0);
 const freeMissions = Math.min(
   ...SCHOOL_COURSES.map((course) => course.lessons.filter((lesson) => lesson.packageId === course.packages[0].id).length)
@@ -66,10 +66,10 @@ const benefits = [
   },
   {
     icon: icons.cart,
-    title: L('Matemática de todos los días', 'Everyday maths'),
+    title: L('Matemática de todos los días', 'Everyday math'),
     text: L(
       'Contar el vuelto, repartir en partes iguales, leer la hora o medir una receta: la matemática está en la vida real.',
-      'Counting change, sharing equally, telling the time or measuring a recipe: maths is part of real life.'
+      'Counting change, sharing equally, telling the time or measuring a recipe: math is part of real life.'
     ),
   },
   {
@@ -96,7 +96,7 @@ const helps = [
     title: L('Ver antes de calcular', 'Seeing before calculating'),
     text: L(
       'Los problemas se muestran con dibujos, grupos y medidas que se pueden mirar y mover, para entender la idea y no solo memorizar.',
-      'Problems come with pictures, groups and measures to look at and move, so children understand the idea instead of just memorising.'
+      'Problems come with pictures, groups and measures to look at and move, so children understand the idea instead of just memorizing.'
     ),
   },
   {
@@ -166,7 +166,7 @@ const faq = [
     q: L('¿Sigue lo que ven en la escuela?', 'Does it follow what they learn at school?'),
     a: L(
       'Las misiones están ordenadas por grado según la escuela primaria de la Ciudad de Buenos Aires. Mundoki acompaña lo que se ve en clase; no reemplaza a la escuela.',
-      'Missions are organised by grade following primary school in the City of Buenos Aires. Mundoki supports what is taught in class; it does not replace school.'
+      'Missions are organized by grade following primary school in the City of Buenos Aires. Mundoki supports what is taught in class; it does not replace school.'
     ),
   },
   {
@@ -190,7 +190,7 @@ const faq = [
   title={L('Mundoki Premium', 'Mundoki Premium')}
   description={L(
     'Matemática con historias para primaria: todas las misiones de 1.º a 7.º grado y todos los niveles de juego. Sin publicidad. Cancelás cuando quieras.',
-    'Story-based maths for primary school: every mission from Grade 1 to Grade 7 and every game level. No ads. Cancel any time.'
+    'Story-based math for primary school: every mission from Grade 1 to Grade 7 and every game level. No ads. Cancel any time.'
   )}
   locale={locale}
   activeNav="premium"
@@ -202,11 +202,11 @@ const faq = [
       <div class="mk-hello__art"><HeroCharacter /></div>
       <div class="mk-hello__body">
         <span class="mk-chip mk-chip--grape mk-premium__badge" id="premium-current-state">Mundoki Premium</span>
-        <h1 class="mk-display" id="premium-title">{L('Que la matemática sea su aventura favorita', 'Make maths their favourite adventure')}</h1>
+        <h1 class="mk-display" id="premium-title">{L('Que la matemática sea su aventura favorita', 'Make math their favorite adventure')}</h1>
         <p class="mk-text">
           {L(
             'Historias, dibujos y desafíos cortos para que su hijo entienda, practique y gane confianza de 1.º a 7.º grado.',
-            'Stories, pictures and short challenges so your child understands, practises and gains confidence from Grade 1 to Grade 7.'
+            'Stories, pictures and short challenges so your child understands, practices and gains confidence from Grade 1 to Grade 7.'
           )}
         </p>
         <div class="mk-row">
@@ -221,10 +221,10 @@ const faq = [
       <span class="mk-feedback__text"></span>
     </div>
 
-    <!-- 2. Why maths matters -->
+    <!-- 2. Why math matters -->
     <section class="mk-stack" aria-labelledby="premium-why">
       <div class="mk-stack mk-stack--tight">
-        <h2 class="mk-title" id="premium-why">{L('Por qué vale la pena practicar matemática', 'Why maths practice is worth it')}</h2>
+        <h2 class="mk-title" id="premium-why">{L('Por qué vale la pena practicar matemática', 'Why math practice is worth it')}</h2>
         <p class="mk-text">{L('Lo que se gana va mucho más allá de las cuentas.', 'What children gain goes far beyond sums.')}</p>
       </div>
       <div class="mk-grid">

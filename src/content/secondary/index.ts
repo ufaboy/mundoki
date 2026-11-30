@@ -41,7 +41,7 @@ export const SECONDARY_COURSES: SecondaryCourse[] = [
       ['G08-09', 'Lugares geométricos|Geometric loci'],
       ['G08-10', 'Frecuencias|Frequencies'],
       ['G08-11', 'Probabilidad por experimentos|Probability through experiments'],
-      ['G08-12', 'Modelizar una situación|Modelling a situation'],
+      ['G08-12', 'Modelizar una situación|Modeling a situation'],
     ]),
   },
   {

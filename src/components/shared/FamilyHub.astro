@@ -83,7 +83,7 @@ const levelLabel = (level: number | null) => (level === null ? '—' : L(`Nivel 
           <div class="mk-stat"><span class="mk-stat__value">{report.summary.missionsDone}</span><span class="mk-label">{L('Misiones completas', 'Missions finished')}</span></div>
           <div class="mk-stat"><span class="mk-stat__value">{report.summary.rightAnswers}</span><span class="mk-label">{L('Respuestas correctas', 'Right answers')}</span></div>
           <div class="mk-stat"><span class="mk-stat__value">{percent(report.summary.accuracy)}</span><span class="mk-label">{L('Aciertos', 'Accuracy')}</span></div>
-          <div class="mk-stat"><span class="mk-stat__value">{report.summary.daysPractised}</span><span class="mk-label">{L('Días de práctica', 'Days practised')}</span></div>
+          <div class="mk-stat"><span class="mk-stat__value">{report.summary.daysPractised}</span><span class="mk-label">{L('Días de práctica', 'Days practiced')}</span></div>
           <div class="mk-stat"><span class="mk-stat__value">{report.summary.bestStreak}</span><span class="mk-label">{L('Mejor racha (días seguidos)', 'Best streak (days in a row)')}</span></div>
           <div class="mk-stat"><span class="mk-stat__value mk-family__date">{dateLabel(report.summary.lastDay)}</span><span class="mk-label">{L('Última vez', 'Last practice')}</span></div>
         </div>

@@ -8,7 +8,7 @@ const travel = [tx('Colectivo|Bus'), tx('Caminando|Walking'), tx('Subte|Undergro
 const collecting: SecondaryLesson = {
   id: 'G08-10-L01', packageId: 'G08-10', order: 1,
   title: tx('Recolectar y contar datos|Collecting and counting data'),
-  objective: tx('Organizar observaciones en una tabla de frecuencias y comprobar que la suma coincide con el total.|Organise observations in a frequency table and check that the sum matches the total.'),
+  objective: tx('Organizar observaciones en una tabla de frecuencias y comprobar que la suma coincide con el total.|Organize observations in a frequency table and check that the sum matches the total.'),
   ready: num('B', 'Contá: ¿cuántas veces aparece la letra «a» en la palabra «banana»?|Count: how many times does the letter “a” appear in the word “banana”?', undefined, '3',
     'Recorré la palabra letra por letra.|Go through the word letter by letter.',
     [['2', 'Revisá el final de la palabra.|Check the end of the word.']]),
@@ -36,7 +36,7 @@ const collecting: SecondaryLesson = {
       'Todas las frecuencias juntas dan el total.|All the frequencies together give the total.',
       [['25', 'Esa es la suma de las tres conocidas; falta restarla del total.|That is the sum of the three known ones; you still need to subtract it from the total.']]),
     num('C', 'En un kiosco anotan qué alfajores se venden: chocolate 18, dulce de leche 14, blanco 9 y fruta ☐. Ese día vendieron 50 alfajores. ¿Cuántos de fruta se vendieron?|At a kiosk they record which alfajores sell: chocolate 18, dulce de leche 14, white 9, and fruit ☐. That day they sold 50 alfajores. How many fruit ones were sold?', undefined, '9',
-      'Sumá los gustos conocidos.|Add up the known flavours.',
+      'Sumá los gustos conocidos.|Add up the known flavors.',
       [['41', 'Esa es la suma de los otros tres; falta compararla con 50.|That is the sum of the other three; you still need to compare it with 50.']]),
     pick('D', 'Una encuesta tiene 40 respuestas, pero la tabla suma 38. ¿Qué es lo más probable?|A survey has 40 answers, but the table adds up to 38. What is most likely?', undefined,
       ['Se contó mal o faltan 2 respuestas en la tabla|Something was miscounted or 2 answers are missing from the table', 'Está bien: la tabla no tiene que sumar el total|It is fine: the table does not need to add up to the total', 'Hay 2 respuestas repetidas|There are 2 repeated answers', 'Hay que borrar 2 respuestas|2 answers must be deleted'],
@@ -137,6 +137,6 @@ const charts: SecondaryLesson = {
 export const G08_FREQUENCIES: SecondaryPackage = {
   id: 'G08-10',
   title: tx('Frecuencias|Frequencies'),
-  goal: tx('Organizar datos en tablas, calcular frecuencias absolutas y relativas, y leer gráficos sin dejarse engañar.|Organise data in tables, compute absolute and relative frequencies, and read charts without being misled.'),
+  goal: tx('Organizar datos en tablas, calcular frecuencias absolutas y relativas, y leer gráficos sin dejarse engañar.|Organize data in tables, compute absolute and relative frequencies, and read charts without being misled.'),
   lessons: [collecting, relative, charts],
 };

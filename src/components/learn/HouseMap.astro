@@ -1,6 +1,6 @@
 ---
 // Grade 3 world: "Build a house for your family". Uses the shared grade frame
-// (GradeHub); the house script (houseAdventure) drives the name and colour.
+// (GradeHub); the house script (houseAdventure) drives the name and color.
 // Eight chapters = eight building stages (src/content/grade3/houseStory.ts).
 import type { Locale } from '../../math/core/types';
 import { HOUSE_CHAPTERS, HOUSE_MISSIONS, HOUSE_PIECES } from '../../content/grade3/houseStory';
@@ -24,7 +24,7 @@ const chapters = HOUSE_CHAPTERS.map((chapter) => ({
   })),
 }));
 
-const colours = [
+const colors = [
   { id: 'terracotta', label: es ? 'Terracota' : 'Terracotta', paint: '#ce9879' },
   { id: 'sage', label: es ? 'Verde' : 'Green', paint: '#a4b58a' },
   { id: 'blue', label: es ? 'Azul' : 'Blue', paint: '#8eb1bb' },
@@ -59,11 +59,11 @@ const colours = [
         <label for="house-name">{es ? 'Nombre de la casa' : 'House name'}</label>
         <input class="mk-input" id="house-name" type="text" maxlength="24" data-city-name placeholder={es ? 'Nuestra casa' : 'Our house'} autocomplete="off" />
       </div>
-      <div class="mk-tabs" role="group" aria-label={es ? 'Color de las paredes' : 'Wall colour'}>
-        {colours.map((colour) => (
-          <button type="button" data-city-color={colour.id} aria-pressed={colour.id === 'terracotta' ? 'true' : 'false'}>
-            <span class="mk-dot" style={`background:${colour.paint};`} aria-hidden="true"></span>
-            {colour.label}
+      <div class="mk-tabs" role="group" aria-label={es ? 'Color de las paredes' : 'Wall color'}>
+        {colors.map((color) => (
+          <button type="button" data-city-color={color.id} aria-pressed={color.id === 'terracotta' ? 'true' : 'false'}>
+            <span class="mk-dot" style={`background:${color.paint};`} aria-hidden="true"></span>
+            {color.label}
           </button>
         ))}
       </div>
@@ -76,7 +76,7 @@ const colours = [
     <summary>{t(locale, 'homeFamilyTitle')}</summary>
     <div class="mk-card mk-stack">
       <p class="mk-text">{es ? '41 misiones con dos desafíos cada una. El chico o la chica ayuda a construir la casa de su familia: cada respuesta correcta pone una pieza, 82 en total. Practicamos números hasta diez mil, las cuatro operaciones, planos, figuras, medidas, tiempo y datos.' : '41 missions with two challenges each. Your child helps build the family’s house: each correct answer adds a piece, 82 in all. Practice numbers up to ten thousand, the four operations, plans, shapes, measurement, time, and data.'}</p>
-      <p class="mk-text">{es ? 'Podés abrir cualquier misión. Solo el nombre de la casa y el color se recuerdan en este navegador. Al final de cada unidad hay cinco preguntas adicionales.' : 'Open any mission. Only the house name and colour are remembered in this browser. Each unit ends with five additional questions.'}</p>
+      <p class="mk-text">{es ? 'Podés abrir cualquier misión. Solo el nombre de la casa y el color se recuerdan en este navegador. Al final de cada unidad hay cinco preguntas adicionales.' : 'Open any mission. Only the house name and color are remembered in this browser. Each unit ends with five additional questions.'}</p>
       <ul class="mk-list">
         {HOUSE_CHAPTERS.map((chapter) => (
           <li><a href={buildSchoolLessonUrl(locale, 'grade-3', chapter.missions[0].id)}>{chapter.number}. {chapter.title[locale]}</a>: {chapter.stage[locale]}</li>

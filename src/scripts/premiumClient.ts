@@ -158,7 +158,7 @@ export function initPremiumPage(): void {
       });
       if (res.ok) {
         updateEntitlementUi(false, 'cancelled');
-        showMessage(L('La suscripción está cancelada. No se harán más cobros.', 'The subscription is cancelled. No more charges will be made.'), 'info');
+        showMessage(L('La suscripción está cancelada. No se harán más cobros.', 'The subscription is canceled. No more charges will be made.'), 'info');
       } else {
         showMessage(L('No pudimos confirmar la cancelación. Probá de nuevo.', 'We could not confirm the cancellation. Please try again.'), 'error');
       }

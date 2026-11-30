@@ -1,4 +1,4 @@
-// Grade 3 house story: house name and wall colour, the two challenges of a
+// Grade 3 house story: house name and wall color, the two challenges of a
 // mission, and the house growing one piece per correct answer.
 // Each challenge has several versions (the authored one plus generated ones with
 // new numbers). A wrong answer pauses the buttons, Rosa writes the problem again

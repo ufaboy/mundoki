@@ -1,7 +1,7 @@
 // Tokens for "done" marks and "continue where you left off" links (see
 // scripts/missionResume.ts). A token is `LESSONID:checks`: a mission is done
 // when every one of its questions is in the student's solved list.
-// Server-side only (it reads the course catalogue); pages put the tokens in
+// Server-side only (it reads the course catalog); pages put the tokens in
 // data attributes:
 //   data-mission="G03-01-L02:2"            a mission link, marked when done
 //   data-resume="G03-01-L01:2 G03-01-L02:2" a link sent to the first unfinished one

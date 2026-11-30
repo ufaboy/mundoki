@@ -77,7 +77,7 @@ const signs: SecondaryLesson = {
     num('B', 'Calculá.|Calculate.', '(-72) : 9', '-8',
       'Signos distintos: el cociente es negativo.|Different signs: the quotient is negative.',
       [['8', 'Signos distintos dan un cociente negativo.|Different signs give a negative quotient.']]),
-    num('C', 'El nivel de un tanque bajó 15 litros por día durante 4 días. ¿Cuál fue el cambio total del nivel? Escribilo con signo.|A tank’s level fell 15 litres a day for 4 days. What was the total change in the level? Write it with its sign.', undefined, '-60',
+    num('C', 'El nivel de un tanque bajó 15 litros por día durante 4 días. ¿Cuál fue el cambio total del nivel? Escribilo con signo.|A tank’s level fell 15 liters a day for 4 days. What was the total change in the level? Write it with its sign.', undefined, '-60',
       'Cada día el cambio es −15.|Each day the change is −15.',
       [['60', 'El nivel bajó: el cambio es negativo.|The level fell: the change is negative.'],
        ['-19', 'Sumaste −15 y −4 en lugar de multiplicar.|You added −15 and −4 instead of multiplying.']]),

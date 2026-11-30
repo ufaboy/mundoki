@@ -101,7 +101,7 @@ const converse: SecondaryLesson = {
   ready: num('B', 'Calculá.|Calculate.', '7^2 + 24^2', '625',
     '7² = 49.|7² = 49.',
     [['961', 'Sumaste antes de elevar: (7 + 24)².|You added before squaring: (7 + 24)².']]),
-  situation: tx('Para marcar una cancha, unos chicos atan nudos en una soga a 3, 4 y 5 metros y forman un triángulo. ¿Saben que el ángulo es recto? Sí: si los lados cumplen a² + b² = c², el triángulo es rectángulo. Es la recíproca del teorema.|To mark out a pitch, some kids tie knots in a rope at 3, 4, and 5 metres and form a triangle. Do they know the angle is a right angle? Yes: if the sides satisfy a² + b² = c², the triangle is right-angled. This is the converse of the theorem.'),
+  situation: tx('Para marcar una cancha, unos chicos atan nudos en una soga a 3, 4 y 5 metros y forman un triángulo. ¿Saben que el ángulo es recto? Sí: si los lados cumplen a² + b² = c², el triángulo es rectángulo. Es la recíproca del teorema.|To mark out a pitch, some kids tie knots in a rope at 3, 4, and 5 meters and form a triangle. Do they know the angle is a right angle? Yes: if the sides satisfy a² + b² = c², the triangle is right-angled. This is the converse of the theorem.'),
   explorer: null,
   worked: worked('La soga con nudos|The knotted rope', [
     ['Tomamos el lado mayor como posible hipotenusa.|Take the longest side as the possible hypotenuse.', 'c = 5'],

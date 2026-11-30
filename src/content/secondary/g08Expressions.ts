@@ -25,7 +25,7 @@ const variables: SecondaryLesson = {
     pick('A', '¿Qué expresión es «el triple de un número, menos 4»?|Which expression is “three times a number, minus 4”?', undefined,
       ['3n − 4|3n − 4', '3(n − 4)|3(n − 4)', 'n³ − 4|n³ − 4', '4 − 3n|4 − 3n'],
       '¿Qué se hace primero: triplicar o restar?|What happens first: tripling or subtracting?'),
-    pick('B', 'Un taxi cobra $1200 al subir y $450 por kilómetro. ¿Qué expresión da el precio de k kilómetros?|A taxi charges $1200 to start and $450 per kilometre. Which expression gives the price for k kilometres?', undefined,
+    pick('B', 'Un taxi cobra $1200 al subir y $450 por kilómetro. ¿Qué expresión da el precio de k kilómetros?|A taxi charges $1200 to start and $450 per kilometer. Which expression gives the price for k kilometers?', undefined,
       ['1200 + 450k|1200 + 450k', '1650k|1650k', '450 + 1200k|450 + 1200k', '(1200 + 450)k|(1200 + 450)k'],
       '¿Qué parte se paga una sola vez?|Which part is paid only once?'),
     num('B', 'Un rectángulo mide x de ancho y x + 3 de largo. Su perímetro es 4x + 6. ¿Cuánto vale el perímetro si x = 5?|A rectangle is x wide and x + 3 long. Its perimeter is 4x + 6. What is the perimeter when x = 5?', '4x + 6', '26',

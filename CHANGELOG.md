@@ -3,6 +3,16 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.10.4] - 2026-11-30
+
+### Fixed
+- Secundaria lessons no longer scroll sideways on phones when a step contains a long formula.
+- Better text contrast (WCAG AA): the main blue and green buttons and links, challenge labels, and the house-style note are darker and easier to read.
+
+### Changed
+- The English version now uses American spelling throughout (liters, meters, color, center, math, and so on), matching the en-US locale.
+- Removed unused interface texts and an unused Grade 1 catalog component.
+
 ## [2.10.3] - 2026-11-30
 
 ### Added

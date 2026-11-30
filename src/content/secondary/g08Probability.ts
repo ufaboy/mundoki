@@ -92,7 +92,7 @@ const repeated: SecondaryLesson = {
 const variation: SecondaryLesson = {
   id: 'G08-11-L03', packageId: 'G08-11', order: 3,
   title: tx('Cuánto varía una estimación|How much an estimate varies'),
-  objective: tx('Reconocer que las frecuencias de series cortas varían mucho y no confundirlas con la probabilidad.|Recognise that the frequencies of short series vary a lot, and do not mistake them for the probability.'),
+  objective: tx('Reconocer que las frecuencias de series cortas varían mucho y no confundirlas con la probabilidad.|Recognize that the frequencies of short series vary a lot, and do not mistake them for the probability.'),
   ready: pick('A', 'Si tirás una moneda 10 veces, ¿cuántas caras van a salir?|If you toss a coin 10 times, how many heads will come up?', undefined,
     ['No se sabe: alrededor de 5, pero puede variar|It is not known: around 5, but it can vary', 'Exactamente 5|Exactly 5', 'Ninguna|None', 'Siempre 10|Always 10'],
     '¿El modelo dio siempre lo mismo?|Did the model always give the same result?'),
@@ -136,6 +136,6 @@ const variation: SecondaryLesson = {
 export const G08_PROBABILITY: SecondaryPackage = {
   id: 'G08-11',
   title: tx('Probabilidad por experimentos|Probability through experiments'),
-  goal: tx('Reconocer experimentos aleatorios, calcular probabilidades simples y estimarlas con frecuencias de muchas repeticiones.|Recognise random experiments, compute simple probabilities, and estimate them with frequencies from many repetitions.'),
+  goal: tx('Reconocer experimentos aleatorios, calcular probabilidades simples y estimarlas con frecuencias de muchas repeticiones.|Recognize random experiments, compute simple probabilities, and estimate them with frequencies from many repetitions.'),
   lessons: [random, repeated, variation],
 };

@@ -14,7 +14,7 @@ import { text } from '../lessonModel';
 
 export { text as tx };
 
-/** Item types of the plan's mastery model: recognise, do, apply, explain / find the error. */
+/** Item types of the plan's mastery model: recognize, do, apply, explain / find the error. */
 export type ItemType = 'A' | 'B' | 'C' | 'D';
 
 export interface SolutionStep {

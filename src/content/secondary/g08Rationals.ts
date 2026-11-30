@@ -36,7 +36,7 @@ const sign: SecondaryLesson = {
     num('C', 'Un buzo baja 15 m en 6 minutos, siempre a la misma velocidad. ¿Cuál es su cambio de altura por minuto? Escribilo con signo.|A diver descends 15 m in 6 minutes at a steady rate. What is their change in height per minute? Write it with its sign.', undefined, '-5/2',
       'Bajar es un cambio negativo.|Going down is a negative change.',
       [['5/2', 'Bajar es un cambio negativo.|Descending is a negative change.'],
-       ['-2/5', 'Dividiste al revés: metros entre minutos.|You divided the wrong way round: metres divided by minutes.']]),
+       ['-2/5', 'Dividiste al revés: metros entre minutos.|You divided the wrong way round: meters divided by minutes.']]),
     pick('D', 'Nico dice: «−1/2 y 1/(−2) son números distintos, porque el signo está en otro lugar». ¿Qué le respondés?|Nico says: “−1/2 and 1/(−2) are different numbers, because the sign is in a different place.” What do you answer?', undefined,
       ['Son iguales: en los dos, 1 dividido 2 con resultado negativo|They are equal: both are 1 divided by 2 with a negative result', 'Tiene razón|That is right', '1/(−2) no existe|1/(−2) does not exist', '1/(−2) es positivo|1/(−2) is positive'],
       '¿Cuánto da cada cociente?|What does each quotient give?'),

@@ -8,7 +8,7 @@ interface Props { kind: DetectiveScene; cards?: number; preview?: boolean }
 const { kind, cards = 2, preview = false } = Astro.props;
 const ink = '#2f3a4a';
 const outdoor = ['alibi', 'gates', 'palermo', 'fair', 'yard'].includes(kind);
-// Wall and floor colours of each place.
+// Wall and floor colors of each place.
 const wall: Record<string, string> = { library: '#efe3cc', cafe: '#f1e4cf', frames: '#f3ede1', printshop: '#e4e6e1', post: '#efe6d2', archive: '#ece4d4' };
 const bookColors = ['#c96f53', '#5f8f8a', '#e2b65c', '#7b6fa8', '#d78c6b', '#4f7aa8'];
 const books = [0, 1, 2].flatMap(s => [0, 1, 2, 3].flatMap(r => [0, 1, 2, 3, 4].map(b => ({ x: 68 + s * 130 + b * 19, y: 82 + r * 55 + ((b + r + s) % 3) * 4, h: 44 - ((b + r + s) % 3) * 4, c: bookColors[(b + r + s) % 6] }))));

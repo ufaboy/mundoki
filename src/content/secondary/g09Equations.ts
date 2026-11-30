@@ -106,7 +106,7 @@ const howMany: SecondaryLesson = {
   ]),
   mistake: {
     wrong: tx('x + 4 = x + 4 no tiene solución porque la x se va.|x + 4 = x + 4 has no solution because the x cancels out.'),
-    right: tx('Que se vaya la x no alcanza: hay que mirar lo que queda. 4 = 4 es cierto para cualquier x, así que todo número es solución.|The x cancelling is not enough: look at what remains. 4 = 4 is true for every x, so every number is a solution.'),
+    right: tx('Que se vaya la x no alcanza: hay que mirar lo que queda. 4 = 4 es cierto para cualquier x, así que todo número es solución.|The x canceling is not enough: look at what remains. 4 = 4 is true for every x, so every number is a solution.'),
   },
   practice: [
     pick('A', '¿Cuántas soluciones tiene 4x − 1 = 4x + 2?|How many solutions does 4x − 1 = 4x + 2 have?', undefined,
@@ -133,6 +133,6 @@ const howMany: SecondaryLesson = {
 export const G09_EQUATIONS: SecondaryPackage = {
   id: 'G09-04',
   title: tx('Ecuaciones lineales|Linear equations'),
-  goal: tx('Resolver ecuaciones con la incógnita en los dos miembros, con paréntesis y fracciones, y reconocer cuántas soluciones tienen.|Solve equations with the unknown on both sides, with brackets and fractions, and recognise how many solutions they have.'),
+  goal: tx('Resolver ecuaciones con la incógnita en los dos miembros, con paréntesis y fracciones, y reconocer cuántas soluciones tienen.|Solve equations with the unknown on both sides, with brackets and fractions, and recognize how many solutions they have.'),
   lessons: [bothSides, brackets, howMany],
 };

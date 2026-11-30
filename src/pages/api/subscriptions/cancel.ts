@@ -23,7 +23,7 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse({ error: 'No subscription found for this account.' }, 404);
   }
   if (sub.providerSubscriptionId.startsWith('checkout:')) {
-    return jsonResponse({ error: 'Resume checkout before cancelling so the provider subscription can be identified.' }, 409);
+    return jsonResponse({ error: 'Resume checkout before canceling so the provider subscription can be identified.' }, 409);
   }
 
   if (!sub.isDevMock) {

@@ -73,12 +73,12 @@ export const G6_MAKERS: Record<GradeSixSkillId, (rng: Rng) => Draft> = {
     });
     const total = Number(digits.join(''));
     const value = digit * 10 ** (4 - place);
-    const neighbours = [place + 1, place - 1, place + 2, place - 2].filter(p => p >= 0 && p <= 4).map(p => withUnit(digit * 10 ** (4 - p), 'créditos', 'credits'));
+    const neighbors = [place + 1, place - 1, place + 2, place - 2].filter(p => p >= 0 && p <= 4).map(p => withUnit(digit * 10 ** (4 - p), 'créditos', 'credits'));
     const t = N(total);
     return {
       prompt: both(`El equipo tiene ${t.es} créditos en fichas de 10.000, 1.000, 100, 10 y 1. ¿Cuánto vale el ${digit}?`, `The team has ${t.en} credits in chips of 10,000, 1,000, 100, 10, and 1. What is the ${digit} worth?`),
       correct: withUnit(value, 'créditos', 'credits'),
-      wrong: neighbours,
+      wrong: neighbors,
       hint: both(`Buscá el ${digit} en ${t.es} y leé el nombre de su columna.`, `Find the ${digit} in ${t.en} and read its column name.`),
       explanation: both(`El ${digit} está en las ${PLACES[place]['es-AR']}: vale ${N(value).es} créditos.`, `The ${digit} is in the ${PLACES[place]['en-US']} place: it is worth ${N(value).en} credits.`),
     };

@@ -79,14 +79,14 @@ export const plan: Record<string, [Generator, Generator]> = {
         T(`Buscá ${symbol} en la leyenda que está al lado del plano.`, `Find ${symbol} in the key next to the plan.`));
     },
     r => {
-      const SHAPES = L('Usar formas distintas, no solo colores|Use different shapes, not only colours');
+      const SHAPES = L('Usar formas distintas, no solo colores|Use different shapes, not only colors');
       const SAME = L('Usar el mismo símbolo para lo mismo en todo el plano|Use the same symbol for the same thing all over the plan');
       const KEY = L('Agregar el símbolo a la leyenda|Add the symbol to the key');
-      const MORE = L('Pintar el plano con más colores|Paint the plan with more colours');
+      const MORE = L('Pintar el plano con más colores|Paint the plan with more colors');
       const hint = L('Imaginá que otra persona lee el plano impreso, sin que nadie se lo explique.|Imagine someone else reading the printed plan, with nobody explaining it.');
       return oneOf(r, [
         () => choose(r, L('La abuela Tita imprime el plano en blanco y negro. Rosa marcó la pintura fresca con ■ rojo y las macetas con ■ verde. ¿Qué conviene hacer?|Abuela Tita prints the plan in black and white. Rosa marked the wet paint with a red ■ and the plant pots with a green ■. What should be done?'),
-          SHAPES, [SAME, KEY, MORE], L('Sin color, los dos ■ se ven iguales. Con formas distintas, el plano se lee igual.|Without colour, both ■ look the same. With different shapes, the plan reads the same.'), hint),
+          SHAPES, [SAME, KEY, MORE], L('Sin color, los dos ■ se ven iguales. Con formas distintas, el plano se lee igual.|Without color, both ■ look the same. With different shapes, the plan reads the same.'), hint),
         () => choose(r, L('En la leyenda, ■ es zona cerrada. Átomo dibujó otra zona cerrada con ●. ¿Qué conviene hacer?|In the key, ■ is a closed area. Átomo drew another closed area with ●. What should be done?'),
           SAME, [SHAPES, KEY, MORE], L('Una misma cosa lleva siempre el mismo símbolo; si no, el plano confunde.|The same thing always gets the same symbol; otherwise the plan is confusing.'), hint),
         () => choose(r, L('Átomo dibujó ▲ para marcar la canilla del jardín, pero ▲ no está en la leyenda. ¿Qué conviene hacer?|Átomo drew ▲ to mark the garden tap, but ▲ is not in the key. What should be done?'),
@@ -194,7 +194,7 @@ export const plan: Record<string, [Generator, Generator]> = {
   ],
   'G03-10-L03': [
     r => {
-      const WIDTH = L('La medida del ancho|The width'), LENGTH = L('La medida del largo|The length'), NOTHING = L('No falta nada: alcanza con eso|Nothing is missing: that is enough'), COLOUR = L('El color del lápiz|The colour of the pencil');
+      const WIDTH = L('La medida del ancho|The width'), LENGTH = L('La medida del largo|The length'), NOTHING = L('No falta nada: alcanza con eso|Nothing is missing: that is enough'), COLOR = L('El color del lápiz|The color of the pencil');
       const a = r.int(2, 9);
       const order = r.pick([
         { text: T(`«un rectángulo de ${a} cm de largo»`, `“a rectangle ${a} cm long”`), right: WIDTH, why: T('Un rectángulo necesita el largo y el ancho.', 'A rectangle needs its length and its width.') },
@@ -203,7 +203,7 @@ export const plan: Record<string, [Generator, Generator]> = {
       ]);
       return choose(r,
         T(`El pedido de la chapita del buzón dice: ${order.text['es-AR']}. ¿Qué dato falta para saber su tamaño?`, `The order for the mailbox plate says: ${order.text['en-US']}. What is missing to know its size?`),
-        order.right, [WIDTH, LENGTH, NOTHING, COLOUR].filter(o => o !== order.right).slice(0, 3),
+        order.right, [WIDTH, LENGTH, NOTHING, COLOR].filter(o => o !== order.right).slice(0, 3),
         order.why,
         L('Dibujá dos chapitas distintas que cumplan el pedido. ¿Se puede?|Draw two different plates that match the order. Is it possible?'),
         { reward: L('El carpintero ya puede cortar la chapita.|The carpenter can now cut the plate.') });

@@ -4,10 +4,6 @@ export const UI_STRINGS = {
   'es-AR': {
     navHome: 'Inicio',
     navLearn: 'Aprender',
-    navProgress: 'Mi Progreso',
-    navPremium: 'Premium',
-    navStartFree: 'Empezar Gratis',
-    navAccount: 'Cuenta',
     navStars: 'Estrellas',
     navFamily: 'Familia',
     navMain: 'Menú principal',
@@ -31,27 +27,14 @@ export const UI_STRINGS = {
     homeYearWord: 'año',
     homeFamilyTitle: 'Para la familia',
     homeFamilyText: 'Cuenta, pagos y resultados.',
-    gradeAllGrades: 'Todos los grados',
     gradeChapter: 'Etapa',
     gradeTopics: 'Temas',
     gradeStart: 'Empezar',
     gradeLearn: 'Aprender',
     gradePractice: 'Practicar',
     practiceNew: 'Otros números',
-    heroKicker: 'Matemática visual y aventura espacial · Sin registro previo',
-    heroTitle: 'Entendé la matemática viendo cómo funciona y viajá por el cosmos',
-    heroSubtitle:
-      'Lecciones ilustradas paso a paso para Primaria y Secundaria, conectadas con desafíos matemáticos reales que impulsan la nave de Átomo.',
-    ctaStartDemo: 'Probar Demo Gratis',
-    ctaExploreLessons: 'Explorar Lecciones Visuales',
     stagePrimary: 'Escuela Primaria',
-    stagePrimaryDesc: 'Objetos concretos, bloques en base 10, grillas visuales y partes iguales.',
     stageMiddle: 'Secundaria',
-    stageMiddleDesc: 'Recta numérica, proporciones en escala 100 y balanza algebraica.',
-    stageHigh: 'Secundaria Superior (Próximamente)',
-    stageHighDesc: 'Funciones, trigonometría y sistemas de ecuaciones en preparación.',
-    actionLearn: 'Leer Lección Visual',
-    badgeFree: 'Acceso Libre',
     badgePremium: 'Premium',
     lessonWhatIsThis: '01. ¿Qué es esto?',
     lessonSeeVisually: '02. Miralo en acción (Interactivo)',
@@ -65,23 +48,19 @@ export const UI_STRINGS = {
   'en-US': {
     navHome: 'Home',
     navLearn: 'Learn',
-    navProgress: 'My Progress',
-    navPremium: 'Premium',
-    navStartFree: 'Start Free',
-    navAccount: 'Account',
     navStars: 'Stars',
     navFamily: 'Parents',
     navMain: 'Main menu',
     skipToContent: 'Skip to content',
     footerNoAds: 'No ads',
-    homeTitle: 'Maths to see and play',
+    homeTitle: 'Math to see and play',
     homeHello: "Hi! I'm {name}.",
     homeInvite: "Let's play with numbers.",
     homePlay: 'Play',
     homeResume: 'Continue',
     homeChangeHero: 'Change character',
     homePickHero: 'Pick your character',
-    homeSkinColour: 'Skin colour',
+    homeSkinColour: 'Skin color',
     homeSkinLight: 'Light skin',
     homeSkinBrown: 'Brown skin',
     homeSkinDark: 'Dark skin',
@@ -92,27 +71,14 @@ export const UI_STRINGS = {
     homeYearWord: 'year',
     homeFamilyTitle: 'For parents',
     homeFamilyText: 'Account, payments and results.',
-    gradeAllGrades: 'All grades',
     gradeChapter: 'Chapter',
     gradeTopics: 'Topics',
     gradeStart: 'Start',
     gradeLearn: 'Learn',
-    gradePractice: 'Practise',
+    gradePractice: 'Practice',
     practiceNew: 'New numbers',
-    heroKicker: 'Visual-first mathematics & space adventure · No sign-up wall',
-    heroTitle: 'Understand mathematics visually and launch across the cosmos',
-    heroSubtitle:
-      'Short illustrated lessons for Primary and Secondary School connected directly to deterministic math challenges that power Átomo’s spacecraft.',
-    ctaStartDemo: 'Start Free Demo',
-    ctaExploreLessons: 'Explore Visual Lessons',
     stagePrimary: 'Primary School',
-    stagePrimaryDesc: 'Concrete counters, base-10 rods, visual arrays, and equal shares.',
     stageMiddle: 'Secondary School',
-    stageMiddleDesc: 'Number lines, 100-scale proportions, and algebraic balance scales.',
-    stageHigh: 'High School (Planned Future Stage)',
-    stageHighDesc: 'Quadratics, functions, and trigonometry in future curriculum phases.',
-    actionLearn: 'Read Visual Lesson',
-    badgeFree: 'Free Demo',
     badgePremium: 'Premium',
     lessonWhatIsThis: '01. What is this?',
     lessonSeeVisually: '02. See it visually (Interactive)',
@@ -129,14 +95,3 @@ export function t(locale: Locale, key: keyof (typeof UI_STRINGS)['es-AR']): stri
   return UI_STRINGS[locale][key] ?? UI_STRINGS['es-AR'][key];
 }
 
-export function detectInitialLocale(): Locale {
-  if (typeof window === 'undefined') return 'es-AR';
-  const path = window.location.pathname.toLowerCase();
-  if (path.startsWith('/en-us')) return 'en-US';
-  if (path.startsWith('/es-ar')) return 'es-AR';
-  const stored = window.localStorage.getItem('mundoki_locale');
-  if (stored === 'en-US' || stored === 'es-AR') return stored;
-  const navLang = (navigator.language || '').toLowerCase();
-  if (navLang.startsWith('en')) return 'en-US';
-  return 'es-AR';
-}

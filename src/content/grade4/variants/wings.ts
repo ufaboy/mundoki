@@ -226,29 +226,29 @@ export const wings: Record<string, [Generator, Generator]> = {
   ],
   'G04-05-L03': [
     r => {
-      const litres = r.int(41, 89), cans = r.int(2, 6), hundred = r.int(0, 1) === 0, typedTimes = hundred ? cans * 100 : cans * 10;
+      const liters = r.int(41, 89), cans = r.int(2, 6), hundred = r.int(0, 1) === 0, typedTimes = hundred ? cans * 100 : cans * 10;
       const TEN = L('Es diez veces mayor|It is ten times larger'), HUNDRED = L('Es cien veces mayor|It is a hundred times larger');
-      const PLUS = T(`Es ${typedTimes - cans} litros más`, `It is ${typedTimes - cans} litres more`);
+      const PLUS = T(`Es ${typedTimes - cans} litros más`, `It is ${typedTimes - cans} liters more`);
       return choose(r,
-        T(`Nina necesita ${cans} bidones de ${litres} L: ${litres} × ${cans}. Átomo tecleó ${litres} × ${typedTimes}. ¿Cómo cambia el resultado?`, `Nina needs ${cans} cans of ${litres} L: ${litres} × ${cans}. Átomo typed ${litres} × ${typedTimes}. How does the result change?`),
+        T(`Nina necesita ${cans} bidones de ${liters} L: ${liters} × ${cans}. Átomo tecleó ${liters} × ${typedTimes}. ¿Cómo cambia el resultado?`, `Nina needs ${cans} cans of ${liters} L: ${liters} × ${cans}. Átomo typed ${liters} × ${typedTimes}. How does the result change?`),
         hundred ? HUNDRED : TEN, [hundred ? TEN : HUNDRED, PLUS],
-        T(`${typedTimes} = ${hundred ? 100 : 10} × ${cans}: ${es(litres * typedTimes)} en vez de ${litres * cans}.`, `${typedTimes} = ${hundred ? 100 : 10} × ${cans}: ${en(litres * typedTimes)} instead of ${litres * cans}.`),
+        T(`${typedTimes} = ${hundred ? 100 : 10} × ${cans}: ${es(liters * typedTimes)} en vez de ${liters * cans}.`, `${typedTimes} = ${hundred ? 100 : 10} × ${cans}: ${en(liters * typedTimes)} instead of ${liters * cans}.`),
         T(`¿Cuántas veces ${cans} es ${typedTimes}?`, `How many times ${cans} is ${typedTimes}?`),
-        { reward: T(`Llegan los ${cans} bidones: ${litres * cans} L de combustible, justo lo pedido.`, `The ${cans} cans arrive: ${litres * cans} L of fuel, exactly what was ordered.`) });
+        { reward: T(`Llegan los ${cans} bidones: ${liters * cans} L de combustible, justo lo pedido.`, `The ${cans} cans arrive: ${liters * cans} L of fuel, exactly what was ordered.`) });
     },
     r => {
-      const litres = r.int(41, 89), cans = r.int(2, 6), est = Math.round(litres / 10) * 10 * cans, odd = r.int(0, 1) === 0;
-      const shown = odd ? litres * cans * 10 : litres * cans;
+      const liters = r.int(41, 89), cans = r.int(2, 6), est = Math.round(liters / 10) * 10 * cans, odd = r.int(0, 1) === 0;
+      const shown = odd ? liters * cans * 10 : liters * cans;
       const CHECK = L('Revisar los datos, la operación y la estimación|Check the data, the operation, and the estimate');
       const FINE = L('Parece razonable: coincide con la estimación|It looks reasonable: it matches the estimate');
       const SCREEN = L('Nada: la pantalla siempre tiene razón|Nothing: the screen is always right');
       return choose(r,
-        T(`Se piden ${cans} bidones de unos ${litres} L. La pantalla muestra ${es(shown)} L. ¿Qué conviene hacer?`, `${cans} cans of about ${litres} L are ordered. The screen shows ${en(shown)} L. What should we do?`),
+        T(`Se piden ${cans} bidones de unos ${liters} L. La pantalla muestra ${es(shown)} L. ¿Qué conviene hacer?`, `${cans} cans of about ${liters} L are ordered. The screen shows ${en(shown)} L. What should we do?`),
         odd ? CHECK : FINE, odd ? [FINE, SCREEN] : [CHECK, SCREEN],
         odd
           ? T(`Esperamos unos ${es(est)} L, y ${es(shown)} es unas diez veces más: algo se tecleó mal.`, `We expect about ${en(est)} L, and ${en(shown)} is about ten times more: something was typed wrong.`)
           : T(`Esperamos unos ${es(est)} L, y ${es(shown)} está cerca: el resultado es razonable.`, `We expect about ${en(est)} L, and ${en(shown)} is close: the result is reasonable.`),
-        T(`Estimá: ${cans} bidones de unos ${Math.round(litres / 10) * 10} L. ¿Cuánto da?`, `Estimate: ${cans} cans of about ${Math.round(litres / 10) * 10} L. What do you get?`));
+        T(`Estimá: ${cans} bidones de unos ${Math.round(liters / 10) * 10} L. ¿Cuánto da?`, `Estimate: ${cans} cans of about ${Math.round(liters / 10) * 10} L. What do you get?`));
     },
   ],
 };

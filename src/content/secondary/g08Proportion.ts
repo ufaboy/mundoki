@@ -5,7 +5,7 @@ import { ask, num, pick, tx, worked, type SecondaryLesson, type SecondaryPackage
 const direct: SecondaryLesson = {
   id: 'G08-06-L01', packageId: 'G08-06', order: 1,
   title: tx('Cociente constante|Constant ratio'),
-  objective: tx('Reconocer la proporcionalidad directa por su cociente constante y usar la constante.|Recognise direct proportion by its constant ratio and use the constant.'),
+  objective: tx('Reconocer la proporcionalidad directa por su cociente constante y usar la constante.|Recognize direct proportion by its constant ratio and use the constant.'),
   ready: num('B', 'Si 3 kg de manzanas cuestan $4500, ¿cuánto cuesta 1 kg?|If 3 kg of apples cost $4500, how much does 1 kg cost?', undefined, '1500',
     'Repartí el precio en partes iguales.|Split the price into equal parts.',
     [['13500', 'Multiplicaste; hay que dividir.|You multiplied; you need to divide.']]),
@@ -32,7 +32,7 @@ const direct: SecondaryLesson = {
     num('B', 'Una impresora imprime 18 páginas en 3 minutos, siempre al mismo ritmo. ¿Cuántas páginas imprime en 7 minutos?|A printer prints 18 pages in 3 minutes at a steady rate. How many pages does it print in 7 minutes?', undefined, '42',
       'Calculá primero cuántas páginas imprime por minuto.|First work out how many pages it prints per minute.',
       [['22', 'Sumaste a las páginas lo mismo que a los minutos: hay que multiplicar.|You added to the pages the same as to the minutes: you need to multiply.']]),
-    num('C', 'Un auto consume 6 litros cada 100 km. ¿Cuántos litros necesita para un viaje de 350 km?|A car uses 6 litres per 100 km. How many litres does it need for a 350 km trip?', undefined, '21',
+    num('C', 'Un auto consume 6 litros cada 100 km. ¿Cuántos litros necesita para un viaje de 350 km?|A car uses 6 liters per 100 km. How many liters does it need for a 350 km trip?', undefined, '21',
       'Pensá cuántas veces entran 100 km en el viaje.|Think about how many times 100 km fits into the trip.',
       [['2100', 'Multiplicaste 6 · 350 sin dividir por 100.|You multiplied 6 · 350 without dividing by 100.']]),
     pick('D', 'Un taxi cobra $1000 al subir y $500 por km. Lu dice que el precio es proporcional a la distancia. ¿Tiene razón?|A taxi charges $1000 to start and $500 per km. Lu says the price is proportional to the distance. Is that right?', undefined,
@@ -47,7 +47,7 @@ const direct: SecondaryLesson = {
 const inverse: SecondaryLesson = {
   id: 'G08-06-L02', packageId: 'G08-06', order: 2,
   title: tx('Producto constante|Constant product'),
-  objective: tx('Reconocer la proporcionalidad inversa por su producto constante y resolver problemas.|Recognise inverse proportion by its constant product and solve problems.'),
+  objective: tx('Reconocer la proporcionalidad inversa por su producto constante y resolver problemas.|Recognize inverse proportion by its constant product and solve problems.'),
   ready: num('B', 'Calculá.|Calculate.', '4 \\cdot 15', '60',
     'Podés pensarlo como 2 · 30.|You can think of it as 2 · 30.',
     [['19', 'Sumaste en vez de multiplicar.|You added instead of multiplying.']]),
@@ -133,6 +133,6 @@ const neither: SecondaryLesson = {
 export const G08_PROPORTION: SecondaryPackage = {
   id: 'G08-06',
   title: tx('Proporcionalidad directa e inversa|Direct and inverse proportion'),
-  goal: tx('Reconocer la proporcionalidad directa y la inversa, usarlas en problemas y detectar cuándo una relación no es proporcional.|Recognise direct and inverse proportion, use them in problems, and spot when a relationship is not proportional.'),
+  goal: tx('Reconocer la proporcionalidad directa y la inversa, usarlas en problemas y detectar cuándo una relación no es proporcional.|Recognize direct and inverse proportion, use them in problems, and spot when a relationship is not proportional.'),
   lessons: [direct, inverse, neither],
 };

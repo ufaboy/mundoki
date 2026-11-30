@@ -31,7 +31,7 @@ const exitIndex = items.length - 1;
 const math = (latex: string, display = true) => renderLatexToHtml(latex, display);
 const typeLabel: Record<SecondaryItem['type'], string> = es
   ? { A: 'Reconocer', B: 'Resolver', C: 'Aplicar', D: 'Explicar' }
-  : { A: 'Recognise', B: 'Solve', C: 'Apply', D: 'Explain' };
+  : { A: 'Recognize', B: 'Solve', C: 'Apply', D: 'Explain' };
 
 // What the browser needs to check answers: the same key the server uses, plus error notes.
 const client = {
@@ -310,9 +310,9 @@ const chainBack = explorer?.kind === 'chain' ? explorer : null;
   .sec-lesson__next { flex-wrap: wrap; gap: var(--mk-s3); }
   .sec-progress__text { margin: 0; font-size: var(--mk-text-label); color: var(--mk-ink-soft); }
   .sec-lesson :global(.sec-math) { overflow-x: auto; padding: var(--mk-s2) 0; font-size: 1.15em; }
-  .sec-lesson :global(.sec-steps) { margin: 0; padding-left: 1.4em; display: grid; gap: var(--mk-s3); }
+  .sec-lesson :global(.sec-steps) { margin: 0; padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mk-s3); }
   .sec-lesson :global(.sec-steps .sec-math) { padding: var(--mk-s1) 0 0; }
-  .sec-lesson :global(.sec-item) { display: grid; gap: var(--mk-s3); }
+  .sec-lesson :global(.sec-item) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mk-s3); }
   .sec-lesson :global(.sec-item.is-solved) { border-color: var(--mk-leaf); }
   .sec-lesson :global(.sec-item__type) { color: var(--mk-ink-soft); }
   .sec-lesson :global(.sec-item__prompt) { margin: 0; font-weight: var(--mk-weight-strong); }

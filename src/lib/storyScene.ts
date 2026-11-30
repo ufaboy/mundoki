@@ -3,7 +3,7 @@
 // days), measured as strips of equal blocks, or crossed as a 3 × 3 map.
 // One renderer for the server page and for "new numbers" in the browser, so a
 // generated question draws exactly like an authored one. Styles: .mk-scene in
-// design-system.css. Behaviour: wireStoryScene().
+// design-system.css. Behavior: wireStoryScene().
 import type { Locale, LocalizedText } from '../math/core/types';
 
 export interface StorySceneRow {

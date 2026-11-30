@@ -83,11 +83,11 @@ export const foundation: Record<string, [Generator, Generator]> = {
         est = nearest100(a) + nearest100(b);
       } while (est > 900 || nearest100(a) === nearest100(b));
       return chooseNumber(r,
-        T(`El tanque tiene 1.000 litros. Hoy la hormigonera usa ${a} litros a la mañana y ${b} a la tarde. ¿Qué estimación conviene?`, `The tank holds 1,000 litres. Today the mixer uses ${a} litres in the morning and ${b} in the afternoon. Which estimate fits?`),
+        T(`El tanque tiene 1.000 litros. Hoy la hormigonera usa ${a} litros a la mañana y ${b} a la tarde. ¿Qué estimación conviene?`, `The tank holds 1,000 liters. Today the mixer uses ${a} liters in the morning and ${b} in the afternoon. Which estimate fits?`),
         est, [nearest100(a) - nearest100(b), est + 200, est - 200],
         T(`${nearest100(a)} + ${nearest100(b)} = ${est}. Menos de 1.000: el tanque alcanza.`, `${nearest100(a)} + ${nearest100(b)} = ${est}. Less than 1,000: the tank is enough.`),
         T(`Buscá las centenas más cercanas a ${a} y a ${b} y sumalas.`, `Find the hundreds closest to ${a} and ${b} and add them.`),
-        { unit: ['litros', 'litres'], reward: T(`Unos ${est} litros: el tanque alcanza para hoy.`, `About ${est} litres: the tank is enough for today.`) });
+        { unit: ['litros', 'liters'], reward: T(`Unos ${est} litros: el tanque alcanza para hoy.`, `About ${est} liters: the tank is enough for today.`) });
     },
     r => {
       const a = r.int(2, 5) * 100 + r.int(1, 9) * 10 + r.int(1, 9), b = r.int(1, 3) * 100 + r.int(1, 9) * 10 + r.int(1, 9);
@@ -98,7 +98,7 @@ export const foundation: Record<string, [Generator, Generator]> = {
       const NEAR = L('Está cerca: para saber si es exacto hay que comprobar|It is close: to know if it is exact we must check');
       const ROUND = L('Está bien porque la estimación siempre es exacta|It is right because an estimate is always exact');
       return choose(r,
-        T(`Átomo sumó ${a} + ${b} litros y anotó ${written}. La estimación da unos ${est}. ¿Qué podés decir?`, `Átomo added ${a} + ${b} litres and wrote ${written}. The estimate is about ${est}. What can you say?`),
+        T(`Átomo sumó ${a} + ${b} litros y anotó ${written}. La estimación da unos ${est}. ¿Qué podés decir?`, `Átomo added ${a} + ${b} liters and wrote ${written}. The estimate is about ${est}. What can you say?`),
         far ? FAR : NEAR, far ? [NEAR, ROUND] : [FAR, ROUND],
         far
           ? T(`${written} está lejos de ${est}: la cuenta tiene un error grande. El total exacto es ${exact}.`, `${written} is far from ${est}: the sum has a big mistake. The exact total is ${exact}.`)
@@ -155,11 +155,11 @@ export const foundation: Record<string, [Generator, Generator]> = {
       const h = r.int(3, 9), used = r.int(1, h - 1) * 100 + r.int(1, 9) * 10 + r.int(1, 9);
       const total = h * 100;
       return choose(r,
-        T(`El tanque tiene ${total} litros. Lavar las herramientas usa ${used}. ¿Qué forma de partir ${total} ayuda a restar?`, `The tank has ${total} litres. Washing the tools uses ${used}. Which way of splitting ${total} helps you subtract?`),
+        T(`El tanque tiene ${total} litros. Lavar las herramientas usa ${used}. ¿Qué forma de partir ${total} ayuda a restar?`, `The tank has ${total} liters. Washing the tools uses ${used}. Which way of splitting ${total} helps you subtract?`),
         T(`${total - 100} + 90 + 10`, `${total - 100} + 90 + 10`),
         [T(`${total - 100} + 100 + 10`, `${total - 100} + 100 + 10`), T(`${total} + 90 + 10`, `${total} + 90 + 10`), T(`${(h - 1) * 10} + 90 + 10`, `${(h - 1) * 10} + 90 + 10`)],
-        T(`${total - 100} + 90 + 10 sigue siendo ${total}, y cada parte alcanza para restar ${used}: quedan ${total - used} litros.`, `${total - 100} + 90 + 10 is still ${total}, and each part is big enough to take away ${used}: ${total - used} litres are left.`),
-        T(`Sumá las partes de cada opción. ¿Cuál sigue dando ${total} litros?`, `Add the parts of each option. Which one still makes ${total} litres?`));
+        T(`${total - 100} + 90 + 10 sigue siendo ${total}, y cada parte alcanza para restar ${used}: quedan ${total - used} litros.`, `${total - 100} + 90 + 10 is still ${total}, and each part is big enough to take away ${used}: ${total - used} liters are left.`),
+        T(`Sumá las partes de cada opción. ¿Cuál sigue dando ${total} litros?`, `Add the parts of each option. Which one still makes ${total} liters?`));
     },
   ],
   'G03-03-L03': [

@@ -63,7 +63,7 @@ const STORY: Record<string, StoryMission> = {
  },
  'G04-01-L02': {
   title:'El motor elegido|Choosing the engine',
-  introduction:'Rulo, el hornero, armó un nido de barro sobre el motor viejo: ese motor no sirve. En el depósito hay motores de repuesto con contadores de kilómetros. {name} ayuda a elegir el que menos voló.|Rulo the hornero built a mud nest on the old engine: that engine is no good. The warehouse has spare engines with kilometre counters. {name} helps choose the one that has flown least.',
+  introduction:'Rulo, el hornero, armó un nido de barro sobre el motor viejo: ese motor no sirve. En el depósito hay motores de repuesto con contadores de kilómetros. {name} ayuda a elegir el que menos voló.|Rulo the hornero built a mud nest on the old engine: that engine is no good. The warehouse has spare engines with kilometer counters. {name} helps choose the one that has flown least.',
   rewards:[
    'El motor de 1.000.000 km va al estante del museo del aeroclub.|The 1,000,000-km engine goes to the aeroclub museum shelf.',
    '¡El motor de 405.900 km queda montado en la nariz de La Golondrina!|The 405,900-km engine is mounted on La Golondrina’s nose!',
@@ -143,7 +143,7 @@ const STORY: Record<string, StoryMission> = {
  },
  'G04-04-L03': {
   title:'Autos para llevar las alas|Cars to carry the wings',
-  introduction:'Las alas están listas en el taller del fondo. Hay que guardar los tornillos de repuesto y llevar las alas al hangar con ayuda de todo el aeroclub. {name} organiza bolsitas y autos.|The wings are ready in the back workshop. The spare screws must be bagged, and the wings carried to the hangar with help from the whole aeroclub. {name} organises bags and cars.',
+  introduction:'Las alas están listas en el taller del fondo. Hay que guardar los tornillos de repuesto y llevar las alas al hangar con ayuda de todo el aeroclub. {name} organiza bolsitas y autos.|The wings are ready in the back workshop. The spare screws must be bagged, and the wings carried to the hangar with help from the whole aeroclub. {name} organizes bags and cars.',
   rewards:[
    'Las 23 bolsitas entran en la caja de herramientas, y sobran 3 tornillos de repuesto.|The 23 bags go into the toolbox, with 3 spare screws left over.',
    '¡Etapa completa! Llegan 4 autos llenos de ayudantes, y las dos alas quedan montadas en La Golondrina.|Stage complete! 4 cars full of helpers arrive, and both wings are mounted on La Golondrina.',
@@ -223,10 +223,10 @@ const STORY: Record<string, StoryMission> = {
  },
  'G04-08-L01': {
   title:'El tapiz de Doña Elva|Doña Elva’s tapestry',
-  introduction:'La Golondrina aterriza en Jujuy. En el mercado de Purmamarca, al pie del Cerro de los Siete Colores, Doña Elva teje un tapiz de 10 filas de 10 cuadraditos. {name} la ayuda a contar los colores.|La Golondrina lands in Jujuy. At the Purmamarca market, at the foot of the Hill of Seven Colours, Doña Elva weaves a tapestry of 10 rows of 10 small squares. {name} helps her count the colours.',
+  introduction:'La Golondrina aterriza en Jujuy. En el mercado de Purmamarca, al pie del Cerro de los Siete Colores, Doña Elva teje un tapiz de 10 filas de 10 cuadraditos. {name} la ayuda a contar los colores.|La Golondrina lands in Jujuy. At the Purmamarca market, at the foot of the Hill of Seven Colors, Doña Elva weaves a tapestry of 10 rows of 10 small squares. {name} helps her count the colors.',
   rewards:[
    'Doña Elva termina la primera fila del tapiz.|Doña Elva finishes the first row of the tapestry.',
-   'Los 7 cuadraditos rojos quedan anotados en la receta de colores.|The 7 red squares are written in the colour recipe.',
+   'Los 7 cuadraditos rojos quedan anotados en la receta de colores.|The 7 red squares are written in the color recipe.',
   ], pieces:2,
  },
  'G04-08-L02': {
@@ -239,7 +239,7 @@ const STORY: Record<string, StoryMission> = {
  },
  'G04-08-L03': {
   title:'Un regalo para la cabina|A gift for the cockpit',
-  introduction:'Antes de despegar, Doña Elva le regala a {name} un tapiz chico para la cabina. Juntos revisan qué parte de cada color tiene.|Before take-off, Doña Elva gives {name} a small tapestry for the cockpit. Together they check how much of each colour it has.',
+  introduction:'Antes de despegar, Doña Elva le regala a {name} un tapiz chico para la cabina. Juntos revisan qué parte de cada color tiene.|Before take-off, Doña Elva gives {name} a small tapestry for the cockpit. Together they check how much of each color it has.',
   rewards:[
    'La mitad roja del tapiz chico queda terminada.|The red half of the small tapestry is finished.',
    '¡Etapa completa! El tapiz chico cuelga en la cabina, y La Golondrina despega hacia Mendoza.|Stage complete! The small tapestry hangs in the cockpit, and La Golondrina takes off for Mendoza.',
@@ -297,8 +297,8 @@ const STORY: Record<string, StoryMission> = {
   title:'Refuerzos para el ala|Braces for the wing',
   introduction:'Sobre el Canal Beagle sopla un viento muy fuerte. Al aterrizar en Ushuaia, Nina encuentra doblado un soporte del ala. Lo va a arreglar con refuerzos triangulares: «Los triángulos no se deforman». {name} ordena los dibujos.|A very strong wind blows over the Beagle Channel. After landing in Ushuaia, Nina finds a bent wing strut. She will fix it with triangular braces: “Triangles keep their shape.” {name} sorts the drawings.',
   rewards:[
-   'El dibujo de tres lados iguales queda rotulado: equilátero.|The drawing with three equal sides is labelled: equilateral.',
-   'El dibujo con el ángulo de 100° queda rotulado: obtusángulo. Los dibujos están ordenados.|The drawing with the 100° angle is labelled: obtuse. The drawings are sorted.',
+   'El dibujo de tres lados iguales queda rotulado: equilátero.|The drawing with three equal sides is labeled: equilateral.',
+   'El dibujo con el ángulo de 100° queda rotulado: obtusángulo. Los dibujos están ordenados.|The drawing with the 100° angle is labeled: obtuse. The drawings are sorted.',
   ], pieces:2,
  },
  'G04-11-L02': {

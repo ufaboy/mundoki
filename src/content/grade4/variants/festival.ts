@@ -20,7 +20,7 @@ export const festival: Record<string, [Generator, Generator]> = {
     r => {
       const n = r.int(10, 30), group = r.pick([
         ['chicos del aeroclub', 'aeroclub kids', 'chicos de la Argentina', 'children in Argentina'],
-        ['vecinos de la cuadra', 'neighbours on the block', 'vecinos de la ciudad', 'people in the town'],
+        ['vecinos de la cuadra', 'neighbors on the block', 'vecinos de la ciudad', 'people in the town'],
         ['pasajeros del vuelo', 'passengers on the flight', 'pasajeros de todos los vuelos', 'passengers on every flight'],
       ]);
       return choose(r,
