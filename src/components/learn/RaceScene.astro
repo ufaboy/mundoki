@@ -4,67 +4,114 @@
 // are solved (data-phase start → building → complete); `step`/`steps` place
 // this mission on the chapter's stretch of track.
 import type { RaceSceneKind } from '../../content/grade6/racingAdventure';
+import RaceCar from './RaceCar.astro';
 const { kind = 'garage', step = 0, steps = 1, preview = false } = Astro.props as { kind?: RaceSceneKind; step?: number; steps?: number; preview?: boolean };
 const span = 560 / steps;
 const from = 40 + span * step, to = from + span, mid = from + span / 2;
-const sky: Record<RaceSceneKind, string> = { garage: '#efe6d8', river: '#cfe7f3', andes: '#d7e8f4', sierras: '#f7e3c0', jungle: '#a9bbb5', wind: '#e2ebef', night: '#1b2540', final: '#d5e9fb' };
+// Sky colours: [top, horizon].
+const sky: Record<RaceSceneKind, [string, string]> = {
+ garage: ['#bfe0ef', '#f3ede2'], river: ['#a9d6ec', '#eef4ee'], andes: ['#8fc3e6', '#e8f1f6'], sierras: ['#f2b98a', '#fbe8c8'],
+ jungle: ['#8fa8a4', '#c9d8d0'], wind: ['#bcd6e2', '#eef1ea'], night: ['#0d1430', '#2a3558'], final: ['#9fcff0', '#eaf4fb'],
+};
 const night = kind === 'night';
+const grass = night ? '#3c4a3e' : kind === 'wind' ? '#cdbb86' : kind === 'sierras' ? '#a9b67a' : kind === 'jungle' ? '#5e8f5a' : '#8fbf6b';
+const stars = Array.from({ length: 40 }, (_, i) => [(i * 131 + 17) % 900, (i * 53) % 170 + 10, i % 3 === 0 ? 2.4 : 1.4]);
+const city = [[70, 120, '#9bb3c4'], [120, 80, '#8ea6b8'], [160, 150, '#a7bccb'], [210, 100, '#93abbd'], [250, 70, '#a1b7c7'], [300, 130, '#8aa2b5'], [620, 110, '#9bb3c4'], [670, 160, '#8ea6b8'], [720, 90, '#a7bccb'], [770, 140, '#93abbd'], [830, 100, '#8aa2b5']] as const;
+const crowd = Array.from({ length: 60 }, (_, i) => [92 + (i % 20) * 36, 112 + Math.floor(i / 20) * 34, ['#e46b5d', '#f2c14e', '#5aa0d8', '#7cc49a', '#f6efe2'][i % 5]] as const);
 ---
 <div class="race-stage" data-race-stage data-kind={kind} data-phase={preview ? 'complete' : 'start'} style={`--race-from:${from}px;--race-mid:${mid}px;--race-to:${to}px`} aria-hidden="true"><svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg">
-<rect width="900" height="380" rx="24" fill={sky[kind]}/>
+<defs>
+ <linearGradient id={`race-sky-${kind}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={sky[kind][0]}/><stop offset="1" stop-color={sky[kind][1]}/></linearGradient>
+ <linearGradient id="race-asphalt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={night ? '#34383f' : '#565b63'}/><stop offset="1" stop-color={night ? '#23262c' : '#3f434a'}/></linearGradient>
+</defs>
+<rect width="900" height="380" rx="24" fill={`url(#race-sky-${kind})`}/>
+
 {kind === 'garage' && <>
- <rect x="60" y="40" width="780" height="200" rx="10" fill="#d8c8af"/>
- <rect x="110" y="70" width="300" height="150" fill="#bfae94"/>{[0,1,2,3,4,5,6].map(i => <path d={`M110 ${82 + i * 20}h300`} stroke="#a89878" stroke-width="5"/>)}
- <rect x="470" y="70" width="170" height="110" rx="8" fill="#6d7d86"/>{[0,1,2].map(i => <path d={`M${500 + i * 50} 95v50m-12 0h24`} stroke="#e3e0d4" stroke-width="7" stroke-linecap="round"/>)}
- {[0,1,2].map(i => <circle cx="720" cy={210 - i * 34} r="20" fill="#2f3237" stroke="#5c6168" stroke-width="7"/>)}
- <text x="560" y="215" text-anchor="middle" font-size="22" font-weight="800" fill="#7a2d24">ESCUDERÍA PAMPA</text>
+ <circle cx="800" cy="58" r="26" fill="#f6d36e"/>
+ <rect x="40" y="58" width="820" height="200" fill="#e8dfd0"/>
+ <rect x="40" y="46" width="820" height="18" fill="#7a2d24"/>
+ <text x="450" y="60" text-anchor="middle" font-size="14" font-weight="800" fill="#fbf3e2" letter-spacing="3" font-family="Nunito, sans-serif">ESCUDERÍA PAMPA · BOXES</text>
+ {[0, 1, 2].map(i => <g><rect x={80 + i * 250} y="96" width="200" height="162" fill="#4f565e"/><rect x={80 + i * 250} y="96" width="200" height="50" fill="#bfae94"/>{[0, 1, 2].map(k => <path d={`M${80 + i * 250} ${106 + k * 14}h200`} stroke="#a89878" stroke-width="4"/>)}<rect x={80 + i * 250} y="146" width="200" height="6" fill="#f6efe2" opacity=".6"/></g>)}
+ <g><rect x="120" y="170" width="110" height="64" rx="4" fill="#6d7d86"/>{[0, 1, 2].map(i => <path d={`M${140 + i * 34} 184v30m-10 0h20`} stroke="#e3e0d4" stroke-width="5" stroke-linecap="round"/>)}</g>
+ {[0, 1, 2, 3].map(i => <g><ellipse cx="420" cy={246 - i * 18} rx="30" ry="10" fill="#2f3237"/><ellipse cx="420" cy={243 - i * 18} rx="18" ry="5" fill="#5c6168"/></g>)}
+ <g><rect x="590" y="172" width="120" height="70" rx="6" fill="#f6efe2"/><path d="M600 196h100M600 214h70" stroke="#a8322a" stroke-width="5" stroke-linecap="round"/><path d="M650 242v16" stroke="#6d7d86" stroke-width="4"/></g>
+ {[180, 450, 720].map(x => <g><path d={`M${x} 64v18`} stroke="#5c6168" stroke-width="2"/><path d={`M${x - 14} 90q14-14 28 0z`} fill="#2f3237"/><circle cx={x} cy="92" r="4" fill="#fff1a8"/></g>)}
 </>}
 {kind === 'river' && <>
- <rect y="200" width="900" height="60" fill="#6fb3cf"/>
- {[80,140,190,260,330,610,680,740,800].map((x, i) => <rect x={x} y={200 - (40 + (i * 37) % 90)} width="46" height={40 + (i * 37) % 90} fill="#9bb3c4"/>)}
- <path d="M380 200q90-80 180 0" fill="none" stroke="#e9eef2" stroke-width="10"/><path d="M380 200h180" stroke="#e9eef2" stroke-width="8"/>
+ {city.map(([x, h, c]) => <g><rect x={x} y={210 - h} width="44" height={h} fill={c}/>{Array.from({ length: Math.floor(h / 22) }, (_, k) => <path d={`M${x + 8} ${220 - h + k * 22}h8M${x + 26} ${220 - h + k * 22}h8`} stroke="#e8f2f6" stroke-width="5"/>)}</g>)}
+ <rect y="200" width="900" height="56" fill="#6fb3cf"/>
+ <path d="M30 222h80M200 236h110M600 226h90M760 240h80" stroke="#bfe2ef" stroke-width="3" stroke-linecap="round"/>
+ <path d="M380 200L500 196L560 200" stroke="#f4f6f8" stroke-width="7" fill="none"/>
+ <path d="M500 196L470 80" stroke="#f4f6f8" stroke-width="9" stroke-linecap="round"/>
+ <g stroke="#f4f6f8" stroke-width="2">{[0, 1, 2, 3, 4, 5].map(i => <path d={`M${474 + i * 1.2} ${96 + i * 16}L${392 + i * 28} 199`}/>)}</g>
+ <path d="M380 210l170-4" stroke="#9fc7d8" stroke-width="4" opacity=".6"/>
 </>}
 {kind === 'andes' && <>
- <path d="M0 250 170 70 300 210 450 40 610 220 750 90 900 230V260H0Z" fill="#8c97a8"/>
+ <circle cx="90" cy="64" r="28" fill="#f6dc8c"/>
+ <path d="M0 210 120 120 230 180 360 90 470 170 600 100 720 160 820 110 900 150V260H0Z" fill="#b2bfd1"/>
+ <path d="M0 250 170 70 300 210 450 40 610 220 750 90 900 230V262H0Z" fill="#8c97a8"/>
+ <path d="M450 40 610 220H520L470 120Z M170 70 300 210H240L190 110Z" fill="#7a8597"/>
  <path d="M170 70 205 107 185 112 160 98 140 102ZM450 40 497 90 470 96 445 82 420 72ZM750 90 790 132 765 136 742 124 722 118Z" fill="#fbfdff"/>
- <circle cx="80" cy="60" r="26" fill="#f6dc8c"/>
+ <g stroke="#2f3237" stroke-width="3" fill="none" stroke-linecap="round"><path d="M560 70q12-10 24 0q12-10 24 0"/><path d="M640 50q8-7 16 0q8-7 16 0"/></g>
+ <g fill="#ffffff" opacity=".85"><path d="M260 70a10 10 0 0 1 14-9a14 14 0 0 1 26 3a9 9 0 0 1 4 16h-41a7 7 0 0 1-3-10z"/></g>
 </>}
 {kind === 'sierras' && <>
- <circle cx="760" cy="70" r="34" fill="#f2b65a"/>
- <path d="M0 200Q150 120 320 190T640 170T900 190V260H0Z" fill="#a9b67a"/><path d="M0 235Q200 180 420 225T900 215V260H0Z" fill="#8ea063"/>
+ <circle cx="760" cy="80" r="56" fill="#fbd59a" opacity=".5"/><circle cx="760" cy="80" r="34" fill="#f2a24a"/>
+ <path d="M0 170Q140 110 300 160T620 140T900 150V260H0Z" fill="#c9b98a"/>
+ <path d="M0 200Q150 120 320 190T640 170T900 190V260H0Z" fill="#a9b67a"/>
+ <path d="M0 235Q200 180 420 225T900 215V260H0Z" fill="#8ea063"/>
+ {[[120, 196], [180, 204], [540, 190], [690, 206], [840, 200]].map(([x, y]) => <g><path d={`M${x} ${y + 26}v-14`} stroke="#6b5435" stroke-width="4"/><circle cx={x} cy={y + 6} r="11" fill="#6f8a4a"/></g>)}
+ <g><rect x="380" y="176" width="40" height="26" fill="#f3e9d6"/><path d="M374 178l26-18 26 18z" fill="#b5674c"/><rect x="394" y="188" width="10" height="14" fill="#6b5435"/></g>
 </>}
 {kind === 'jungle' && <>
- <rect x="640" y="40" width="70" height="220" fill="#dff1f6"/><path d="M640 40h70" stroke="#7c9a88" stroke-width="12"/>
- {[60,170,520,820].map(x => <g><path d={`M${x} 260V140`} stroke="#6b5435" stroke-width="10"/><path d={`M${x} 140q-50 0-70 30M${x} 140q50 0 70 30M${x} 140q-30-35-60-35M${x} 140q30-35 60-35`} fill="none" stroke="#3f7d4a" stroke-width="12" stroke-linecap="round"/></g>)}
- <g class="race-rain">{Array.from({ length: 28 }, (_, i) => <path d={`M${(i * 67) % 900} ${(i * 41) % 200}l-10 26`} stroke="#eaf4f7" stroke-width="3" stroke-linecap="round"/>)}</g>
+ <path d="M0 150Q200 110 400 140T900 120V260H0Z" fill="#4f7a52"/>
+ <rect x="630" y="40" width="90" height="220" fill="#dff1f6"/>
+ <path d="M640 40V260M660 40V260M684 40V260M704 40V260" stroke="#ffffff" stroke-width="4" opacity=".8"/>
+ <path d="M622 40h106" stroke="#5d7a4c" stroke-width="14" stroke-linecap="round"/>
+ <ellipse cx="675" cy="256" rx="80" ry="16" fill="#ffffff" opacity=".7"/>
+ {[60, 170, 300, 520, 820].map(x => <g><path d={`M${x} 262Q${x - 6} 200 ${x} 140`} stroke="#6b5435" stroke-width="10" fill="none"/><path d={`M${x} 140q-50 0-70 30M${x} 140q50 0 70 30M${x} 140q-30-35-60-35M${x} 140q30-35 60-35M${x} 140q-6-30 4-50`} fill="none" stroke="#3f7d4a" stroke-width="12" stroke-linecap="round"/></g>)}
+ <g fill="#2e6b3e">{[110, 240, 420, 580, 760, 870].map(x => <ellipse cx={x} cy="250" rx="34" ry="14"/>)}</g>
+ <g class="race-rain">{Array.from({ length: 34 }, (_, i) => <path d={`M${(i * 67) % 900} ${(i * 41) % 220}l-10 26`} stroke="#eaf4f7" stroke-width="3" stroke-linecap="round" opacity=".8"/>)}</g>
 </>}
 {kind === 'wind' && <>
- <rect y="190" width="900" height="70" fill="#d9c99b"/>
- <path d="M700 190V120" stroke="#6b5a40" stroke-width="10"/><path d="M700 125q60-10 110 15M700 140q50-5 95 20" fill="none" stroke="#7d8f55" stroke-width="12" stroke-linecap="round"/>
- {[60,110,160].map((y, i) => <path class="race-wind" d={`M${80 + i * 140} ${y}q60-20 120 0t120 0`} fill="none" stroke="#9fb4c0" stroke-width="5" stroke-linecap="round"/>)}
- {[200,330,470].map(x => <path d={`M${x} 260v-60h70v60`} fill="#e8edf0" stroke="#7d8d96" stroke-width="4"/>)}
+ <path d="M0 200Q300 170 600 190T900 186V260H0Z" fill="#d9c99b"/>
+ <path d="M0 180L140 150L260 176L400 144L520 172L680 150L900 176V200H0Z" fill="#b7bfc8" opacity=".7"/>
+ {[560, 760, 840].map((x, i) => <g><path d={`M${x} 236V${120 + i * 14}`} stroke="#eef1f3" stroke-width="5"/><g transform={`translate(${x} ${120 + i * 14}) rotate(${i * 25})`}><path d="M0 0L-4 -46L4 -46Z M0 0L42 20L38 26Z M0 0L-38 26L-42 20Z" fill="#f6f8fa" stroke="#b9c3cc" stroke-width="1.5"/><circle r="4" fill="#9aa4ae"/></g></g>)}
+ <path d="M700 236V150" stroke="#6b5a40" stroke-width="8"/>
+ <path d="M700 156q60-10 110 15M700 172q50-5 95 20" fill="none" stroke="#7d8f55" stroke-width="12" stroke-linecap="round"/>
+ {[60, 110, 160].map((y, i) => <path class="race-wind" d={`M${80 + i * 140} ${y}q60-20 120 0t120 0`} fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".8"/>)}
+ {[200, 330, 470].map(x => <g><path d={`M${x} 258v-56h70v56`} fill="#e8edf0" stroke="#7d8d96" stroke-width="4"/><path d={`M${x - 6} 204l41-20 41 20`} fill="#c4573f" stroke="#7d8d96" stroke-width="3"/></g>)}
+ <g><ellipse cx="150" cy="236" rx="16" ry="9" fill="#c99a6c"/><path d="M162 232q6-16 4-26" stroke="#c99a6c" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="166" cy="204" r="5" fill="#c99a6c"/><path d="M142 244v12M158 244v12" stroke="#a87b4f" stroke-width="3"/></g>
 </>}
 {night && <>
- {Array.from({ length: 30 }, (_, i) => <circle cx={(i * 131) % 900} cy={(i * 53) % 150 + 10} r={i % 3 === 0 ? 3 : 2} fill="#f5f2d9"/>)}
- <path d="M0 120Q220 40 450 110T900 80" fill="none" stroke="#6fe0a8" stroke-width="22" opacity=".35"/>
- <path d="M0 260 150 150 280 230 420 140 560 230 720 160 900 240V260H0Z" fill="#2b3550"/>
- {[120,330,540,750].map(x => <g><path d={`M${x} 280V200`} stroke="#59627a" stroke-width="6"/><circle cx={x} cy="198" r="10" fill="#ffe7a3"/></g>)}
+ {stars.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="#f5f2d9"/>)}
+ <path d="M0 120Q220 40 450 110T900 80" fill="none" stroke="#6fe0a8" stroke-width="30" opacity=".22"/>
+ <path d="M0 100Q240 30 470 92T900 60" fill="none" stroke="#a98be8" stroke-width="14" opacity=".2"/>
+ <circle cx="780" cy="60" r="22" fill="#f5f2d9"/><circle cx="790" cy="54" r="20" fill="#0d1430"/>
+ <path d="M0 260 150 150 280 230 420 140 560 230 720 160 900 240V262H0Z" fill="#2b3550"/>
+ <path d="M150 150 180 172 160 176ZM420 140 450 164 428 168ZM720 160 748 182 728 184Z" fill="#c9d2e6"/>
+ {[120, 330, 540, 750].map(x => <g><path d={`M${x} 262V196`} stroke="#59627a" stroke-width="6"/><path d={`M${x - 16} 194h32`} stroke="#59627a" stroke-width="5"/><circle cx={x - 10} cy="190" r="6" fill="#ffe7a3"/><circle cx={x + 10} cy="190" r="6" fill="#ffe7a3"/><path d={`M${x - 40} 262L${x - 12} 194H${x + 12}L${x + 40} 262Z`} fill="#ffe7a3" opacity=".12"/></g>)}
 </>}
 {kind === 'final' && <>
- <rect x="60" y="80" width="780" height="150" rx="10" fill="#9fb2c8"/>
- {Array.from({ length: 60 }, (_, i) => <circle cx={90 + (i % 20) * 37} cy={110 + Math.floor(i / 20) * 38} r="11" fill={['#e46b5d', '#f2c14e', '#5aa0d8', '#7cc49a'][i % 4]}/>)}
- {[100,450,800].map(x => <g><path d={`M${x} 80V30`} stroke="#5b6470" stroke-width="5"/><path d={`M${x} 30h40v24h-40z`} fill={x === 450 ? '#f2c14e' : '#e46b5d'}/></g>)}
+ <rect x="60" y="80" width="780" height="176" rx="10" fill="#c8d3df"/>
+ <path d="M50 84L450 50L850 84Z" fill="#5a6f88"/>
+ {crowd.map(([x, y, c]) => <g><circle cx={x} cy={y} r="9" fill={c}/><circle cx={x} cy={y - 12} r="6" fill="#e9c4a0"/></g>)}
+ <rect x="60" y="214" width="780" height="42" fill="#f6efe2"/>
+ <text x="450" y="243" text-anchor="middle" font-size="22" font-weight="800" fill="#a8322a" letter-spacing="2" font-family="Nunito, sans-serif">COPA MUNDOKI</text>
+ {[100, 450, 800].map(x => <g><path d={`M${x} 80V26`} stroke="#5b6470" stroke-width="5"/><path d={`M${x} 26h44l-8 12 8 12h-44z`} fill={x === 450 ? '#f2c14e' : '#e46b5d'}/></g>)}
+ <g>{Array.from({ length: 24 }, (_, i) => <rect x={40 + (i * 71) % 820} y={14 + (i * 29) % 60} width="6" height="10" rx="1" fill={['#e46b5d', '#f2c14e', '#5aa0d8', '#7cc49a'][i % 4]} transform={`rotate(${(i * 37) % 90} ${40 + (i * 71) % 820} ${14 + (i * 29) % 60})`}/>)}</g>
 </>}
-<rect y="270" width="900" height="90" fill={night ? '#2c3038' : '#4a4f57'}/>
+
+<!-- Verge, kerb and the asphalt track with the chequered line. -->
+<rect y="256" width="900" height="14" fill={grass}/>
+<rect y="270" width="900" height="90" fill="url(#race-asphalt)"/>
 <path d="M0 270H900" stroke="#f3f3f3" stroke-width="8" stroke-dasharray="30 30"/><path d="M0 270H900" stroke="#d4453b" stroke-width="8" stroke-dasharray="30 30" stroke-dashoffset="30"/>
 <path d="M0 318H900" stroke="#e9e3c9" stroke-width="4" stroke-dasharray="40 30" opacity=".7"/>
+<path d="M0 356H900" stroke="#f3f3f3" stroke-width="4" opacity=".6"/>
 <g>{Array.from({ length: 12 }, (_, i) => <rect x={800 + (i % 2) * 14} y={274 + Math.floor(i / 2) * 14} width="14" height="14" fill={(i + Math.floor(i / 2)) % 2 ? '#111' : '#fff'}/>)}</g>
-<g class="race-rival" transform="translate(660 314)"><path d="M0 30 15 12 55 8 70 0h25l5 10 20 8v14H0Z" fill="#2e6fd1"/><circle cx="72" cy="6" r="7" fill="#f2f2f2"/><circle cx="25" cy="34" r="11" fill="#1d1f22"/><circle cx="95" cy="34" r="11" fill="#1d1f22"/></g>
+<g class="race-rival" transform="translate(660 312)"><RaceCar fill="#2e6fd1" helmet="#f2f2f2" number="2"/></g>
 <g class="race-car-track" transform="translate(0 274)"><g class="race-car">
  <g class="race-burst"><path d="M-70 14h55M-90 26h70M-60 38h45" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/></g>
- <path d="M0 30 15 12 55 8 70 0h25l5 10 20 8v14H0Z" fill="var(--race-paint,#d4453b)" stroke="#5a1f1a" stroke-width="2"/>
- <circle cx="44" cy="22" r="9" fill="#fff"/><text x="44" y="27" text-anchor="middle" font-size="12" font-weight="800" fill="#222">23</text>
- <circle cx="72" cy="6" r="7" fill="#f6d36b"/>
- <circle cx="25" cy="34" r="11" fill="#1d1f22"/><circle cx="95" cy="34" r="11" fill="#1d1f22"/><circle cx="25" cy="34" r="4" fill="#9aa1a8"/><circle cx="95" cy="34" r="4" fill="#9aa1a8"/>
+ <RaceCar fill="var(--race-paint,#d4453b)" number="23"/>
 </g></g>
 </svg></div>

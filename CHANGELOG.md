@@ -3,6 +3,11 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.7.5] - 2026-11-30
+
+### Changed
+- The Grade 6 Copa Mundoki racing scene is redrawn. Chispa (number 23) and Nico (number 2) are now single-seater race cars with front and rear wings, a driver's helmet and wide tyres, on the track, in the last-lap duel and in Chispa's garage. Every circuit has a fuller backdrop: the team's pit garages, the Buenos Aires skyline with a cable-stayed bridge by the river, layered snowy Andes with condors, the sunset hills of Córdoba, a jungle waterfall in the rain, windy Patagonian steppe with wind turbines and a guanaco, a night track under the southern lights, and a packed grandstand for the final. Car movement, duels and garage upgrades work as before.
+
 ## [2.7.4] - 2026-11-30
 
 ### Changed

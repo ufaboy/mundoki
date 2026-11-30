@@ -18,8 +18,8 @@ const count = installed.length;
  <div class="race-garage-head"><h2>🔧 {es ? 'Garaje de Chispa' : 'Chispa’s garage'}</h2>{!tree && <span><span data-race-garage-count>{count}</span> / {parts.length} {es ? 'mejoras' : 'upgrades'}</span>}</div>
  <svg viewBox="0 0 640 250" role="img" aria-label={es ? 'Chispa con sus mejoras' : 'Chispa with its upgrades'}>
   <rect width="640" height="250" rx="18" fill="#f1ece4"/><path d="M0 222H640" stroke="#cfc4b4" stroke-width="6"/>
-  <path d="M80 190 110 150 250 140 300 112 380 112 400 140 540 150 560 176V190Z" fill="none" stroke="#a99b8b" stroke-width="3" stroke-dasharray="8 6"/>
-  <g {...attrs('chassis')} class="race-part"><path d="M80 190 110 150 250 140 300 112 380 112 400 140 540 150 560 176V190Z" fill="var(--race-paint,#d4453b)" stroke="#5a1f1a" stroke-width="3"/></g>
+  <path d="M80 190V160Q80 146 98 144L240 138L272 112H350L374 136L470 146L552 168Q566 176 562 190Z" fill="none" stroke="#a99b8b" stroke-width="3" stroke-dasharray="8 6"/>
+  <g {...attrs('chassis')} class="race-part"><path d="M80 190V160Q80 146 98 144L240 138L272 112H350L374 136L470 146L552 168Q566 176 562 190Z" fill="var(--race-paint,#d4453b)" stroke="#5a1f1a" stroke-width="3" stroke-linejoin="round"/><path d="M110 170H470L548 178" stroke="#ffffff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M290 112L300 92H322L318 112Z" fill="#2f3237"/></g>
   <g {...attrs('engine')} class="race-part"><rect x="125" y="150" width="80" height="28" rx="6" fill="#59616b"/><path d="M168 154l-12 12h10l-6 10 14-14h-10l6-8" fill="#f2c14e"/></g>
   <g {...attrs('cooling')} class="race-part"><rect x="410" y="152" width="70" height="28" rx="5" fill="#3a4a58"/>{[0,1,2,3,4].map(i => <path d={`M${418 + i * 13} 156v20`} stroke="#9fd3e8" stroke-width="4"/>)}</g>
   <g {...attrs('number')} class="race-part"><circle cx="255" cy="166" r="20" fill="#fff" stroke="#222" stroke-width="2"/><text x="255" y="173" text-anchor="middle" font-size="20" font-weight="800" fill="#222">23</text></g>

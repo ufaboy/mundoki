@@ -1,0 +1,35 @@
+---
+// A single-seater racing car in side view, nose to the right, drawn in a
+// 0–128 × 0–46 box with the tyres on the ground at y ≈ 46. Used for Chispa
+// (team colour) and Nico (blue) on the track and in the last-lap duel.
+interface Props {
+  fill: string;
+  /** Helmet colour. */
+  helmet?: string;
+  number?: string;
+}
+const { fill, helmet = '#f6d36b', number } = Astro.props;
+const ink = '#22262b';
+---
+<ellipse cx="64" cy="46" rx="62" ry="4" fill="#000000" opacity=".22"/>
+<!-- Rear wing on its pylon. -->
+<path d="M14 22V8" stroke={ink} stroke-width="4"/>
+<rect x="0" y="2" width="26" height="7" rx="2" fill={ink}/>
+<rect x="0" y="0" width="6" height="18" rx="2" fill={fill} stroke={ink} stroke-width="1.5"/>
+<!-- Body: engine cover, cockpit and the long nose. -->
+<path d="M8 34V24Q8 18 16 17L42 15L50 8H72L80 16L104 21L124 29Q127 31 126 34Z" fill={fill} stroke={ink} stroke-width="2" stroke-linejoin="round"/>
+<path d="M30 28H96L120 31" stroke="#ffffff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M44 15L50 6H58L56 15Z" fill={ink}/>
+<path d="M84 18L104 22" stroke="#ffffff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+<!-- Driver's helmet with visor, and the halo bar. -->
+<circle cx="64" cy="9" r="7.5" fill={helmet} stroke={ink} stroke-width="1.5"/>
+<path d="M64 6h7v5h-7z" fill="#2f4b54"/>
+<path d="M54 10Q64 0 80 12" stroke={ink} stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<!-- Sidepod with the race number. -->
+{number && <g><circle cx="46" cy="24" r="7.5" fill="#ffffff" stroke={ink} stroke-width="1.2"/><text x="46" y="28" text-anchor="middle" font-size="10" font-weight="800" fill={ink} font-family="Nunito, sans-serif">{number}</text></g>}
+<!-- Front wing. -->
+<path d="M106 36H128V40H104Z" fill={ink}/>
+<rect x="122" y="30" width="5" height="10" rx="1.5" fill={fill} stroke={ink} stroke-width="1"/>
+<!-- Tyres: wide rear, narrower front, with rims. -->
+<circle cx="24" cy="34" r="12" fill={ink}/><circle cx="24" cy="34" r="5.5" fill="#9aa1a8"/><path d="M17 27a10 10 0 0 1 8-3" stroke="#5c6168" stroke-width="2" fill="none"/>
+<circle cx="102" cy="35" r="11" fill={ink}/><circle cx="102" cy="35" r="5" fill="#9aa1a8"/><path d="M95 28a9 9 0 0 1 7-3" stroke="#5c6168" stroke-width="2" fill="none"/>
