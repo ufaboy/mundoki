@@ -3,6 +3,11 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.7.7] - 2026-11-30
+
+### Changed
+- The Grade 7 Agencia Lupa detective scene is redrawn. Each of the eleven Buenos Aires places has detailed art: the Boedo school library with full bookshelves, the café on Avenida de Mayo with its street window and marble tables, downtown streets with the Obelisco and a colectivo, the iron gates and cobblestones of San Telmo, a colourful La Boca framing workshop, a top-down plan of Palermo's park, a print shop, the post office, the newspaper archive, the school-fair tent and the schoolyard with the flag. The case board is now a real corkboard with photo cards, red pins and red string, hung on the wall indoors and on an easel outdoors. Clues and cards still appear as each challenge is solved.
+
 ## [2.7.6] - 2026-11-30
 
 ### Changed

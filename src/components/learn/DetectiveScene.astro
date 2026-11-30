@@ -1,85 +1,167 @@
 ---
-// Grade 7 story picture: the chapter's place on the left, the case corkboard
-// on the right. data-phase (start → building → complete) reveals what the
-// detectives found; one evidence card is pinned per solved challenge.
+// Grade 7 story picture: the chapter's place in Buenos Aires on the left, the
+// case corkboard on the right. data-phase (start → building → complete)
+// reveals what the detectives found; one evidence card is pinned per solved
+// challenge.
 import type { DetectiveScene } from '../../content/grade7/detectiveStory';
 interface Props { kind: DetectiveScene; cards?: number; preview?: boolean }
 const { kind, cards = 2, preview = false } = Astro.props;
 const ink = '#2f3a4a';
+const outdoor = ['alibi', 'gates', 'palermo', 'fair', 'yard'].includes(kind);
+// Wall and floor colours of each place.
+const wall: Record<string, string> = { library: '#efe3cc', cafe: '#f1e4cf', frames: '#f3ede1', printshop: '#e4e6e1', post: '#efe6d2', archive: '#ece4d4' };
+const bookColors = ['#c96f53', '#5f8f8a', '#e2b65c', '#7b6fa8', '#d78c6b', '#4f7aa8'];
+const books = [0, 1, 2].flatMap(s => [0, 1, 2, 3].flatMap(r => [0, 1, 2, 3, 4].map(b => ({ x: 68 + s * 130 + b * 19, y: 82 + r * 55 + ((b + r + s) % 3) * 4, h: 44 - ((b + r + s) % 3) * 4, c: bookColors[(b + r + s) % 6] }))));
+const cobbles = Array.from({ length: 4 }, (_, r) => Array.from({ length: 12 }, (_, c) => [c * 46 + (r % 2 ? 23 : 0) + 4, 308 + r * 18])).flat();
+const trees = [[90, 80], [460, 90], [100, 280], [470, 270], [300, 60]];
+const corkDots = Array.from({ length: 70 }, (_, i) => [580 + (i * 37) % 262, 60 + (i * 53) % 222]);
+const w = (i: number) => Math.min(110, 240 / cards - 16);
+const cx = (i: number) => 600 + i * (240 / cards);
+const cy = (i: number) => 110 + (i % 2) * 40;
+const lastX = 600 + (cards - 1) * (240 / cards) + 40, lastY = 170 + ((cards - 1) % 2) * 40;
 ---
 <div class="det-stage" data-detective-stage data-kind={kind} data-phase={preview ? 'complete' : 'start'} aria-hidden="true">
 <svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg">
- <rect width="900" height="380" fill="#f3ede1"/>
- <path d="M0 300H900V380H0Z" fill="#ddd2bd"/>
- <g stroke={ink} stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
- {kind==='library'&&<g>
-  {[0,1,2].map(s=><g><rect x={60+s*130} y="70" width="110" height="230" fill="#c9a77c"/>{[0,1,2,3].map(r=><g>{[0,1,2,3,4].map(b=><rect x={68+s*130+b*19} y={82+r*55} width="15" height="44" fill={['#c96f53','#5f8f8a','#e2b65c','#7b6fa8','#d78c6b'][(b+r+s)%5]}/>)}</g>)}</g>)}
-  <g class="det-built"><rect x="200" y="250" width="110" height="70" rx="6" fill="#fff7e6"/><path d="M200 252L255 290L310 252" fill="none"/><circle cx="255" cy="300" r="10" fill="#b8473a"/></g>
-  <g class="det-done"><rect x="330" y="260" width="44" height="40" rx="6" fill="#e2b65c"/><path d="M340 260V245Q352 228 364 245" fill="none"/></g>
+ <defs>
+  <linearGradient id={`det-sky-${kind}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d6ec"/><stop offset="1" stop-color="#eef4ee"/></linearGradient>
+  <pattern id="det-tiles" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#efe7d8"/><rect width="20" height="20" fill="#d9cdb6"/><rect x="20" y="20" width="20" height="20" fill="#d9cdb6"/></pattern>
+  <pattern id="det-planks" width="60" height="20" patternUnits="userSpaceOnUse"><rect width="60" height="20" fill="#c9a77c"/><path d="M0 19.5H60M30 0V20" stroke="#b08d63" stroke-width="1.5"/></pattern>
+ </defs>
+
+ <!-- Background: a room with a wall and floor, or the open city. -->
+ {outdoor
+  ? <><rect width="900" height="380" fill={kind === 'palermo' ? '#c4dca8' : `url(#det-sky-${kind})`}/><path d="M0 300H900V380H0Z" fill={kind === 'yard' ? '#c9b48f' : kind === 'palermo' ? '#b9d28f' : '#bdb4a3'}/></>
+  : <><rect width="900" height="380" fill={wall[kind] ?? '#f3ede1'}/><path d="M0 300H900V380H0Z" fill={kind === 'cafe' ? 'url(#det-tiles)' : 'url(#det-planks)'}/><path d="M0 300H900" stroke="#9c8366" stroke-width="5"/><path d="M0 292H900" stroke="#d8c9ad" stroke-width="10"/></>}
+
+ <g stroke={ink} stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ {kind === 'library' && <g>
+  <rect x="430" y="40" width="80" height="110" rx="4" fill="#cfe5ef"/><path d="M470 40V150M430 95H510" fill="none" stroke-width="4"/>
+  {[0, 1, 2].map(s => <g><rect x={56 + s * 130} y="66" width="118" height="234" fill="#a8835a"/><rect x={62 + s * 130} y="72" width="106" height="222" fill="#7d5d3c" stroke="none"/>{[0, 1, 2, 3].map(r => <path d={`M60 ${128 + r * 55}h110`} transform={`translate(${s * 130} 0)`} stroke="#a8835a" stroke-width="5"/>)}</g>)}
+  {books.map(b => <rect x={b.x} y={b.y} width="15" height={b.h} rx="1.5" fill={b.c} stroke-width="1.5"/>)}
+  <path d="M190 262H340M210 262V300M320 262V300" fill="none" stroke="#7d5d3c" stroke-width="7"/>
+  <g><path d="M300 262V230M286 230h28l-6-14h-16z" fill="#5f8f8a" stroke-width="2.5"/><circle cx="300" cy="234" r="16" fill="#fff1a8" opacity=".35" stroke="none"/></g>
+  <g class="det-built"><rect x="196" y="230" width="84" height="54" rx="5" fill="#fff7e6"/><path d="M196 232L238 262L280 232" fill="none"/><circle cx="238" cy="266" r="9" fill="#b8473a"/><path d="M234 266h8" stroke="#f3d6cf" stroke-width="2"/></g>
+  <g class="det-done"><path d="M354 262V242Q366 222 378 242V262" fill="none" stroke="#8a6b2a" stroke-width="5"/><rect x="344" y="256" width="44" height="38" rx="6" fill="#e2b65c"/><circle cx="366" cy="272" r="5" fill={ink} stroke="none"/><path d="M366 276v8" stroke-width="3"/></g>
  </g>}
- {kind==='cafe'&&<g>
-  <rect x="40" y="40" width="430" height="150" fill="#cfe1e3"/><path d="M40 40H470" stroke-width="10" stroke="#7a4e3a"/>
-  <text x="255" y="130" text-anchor="middle" font-size="44" font-family="Georgia, serif" fill="#7a4e3a" stroke="none">CAFÉ</text>
-  {[120,330].map(x=><g><ellipse cx={x} cy="250" rx="85" ry="22" fill="#eee7da"/><path d={`M${x} 270V330M${x-40} 330H${x+40}`} fill="none"/></g>)}
-  <g class="det-built"><path d="M100 225h30v20h-30z" fill="#fff"/><path d="M130 230q12 0 10 10" fill="none"/></g>
-  <g class="det-done"><rect x="300" y="215" width="60" height="38" fill="#fff7e6" transform="rotate(-8 330 234)"/><text x="330" y="244" text-anchor="middle" font-size="20" stroke="none" fill={ink}>8</text></g>
+ {kind === 'cafe' && <g>
+  <rect x="40" y="36" width="440" height="160" rx="6" fill="#bfdbe4"/>
+  <path d="M40 150H480V196H40Z" fill="#9ab8c4" stroke="none"/>
+  {[80, 160, 380, 440].map((x, i) => <rect x={x} y={150 - (30 + (i * 23) % 50)} width="34" height={30 + (i * 23) % 50} fill="#a9c4cf" stroke="none"/>)}
+  <path d="M260 196V100M248 100h24" fill="none" stroke="#2f3a4a" stroke-width="4"/><circle cx="260" cy="96" r="7" fill="#fff1a8"/>
+  <path d="M40 36H480V196H40Z M186 36V196M334 36V196" fill="none" stroke="#7a4e3a" stroke-width="8"/>
+  <path d="M30 30H490" stroke="#7a4e3a" stroke-width="12"/>
+  <rect x="190" y="2" width="140" height="34" rx="4" fill="#7a4e3a" stroke="none"/>
+  <text x="260" y="29" text-anchor="middle" font-size="26" font-family="Georgia, serif" fill="#f3e2b8" stroke="none" letter-spacing="3">CAFÉ</text>
+  {[120, 330].map(x => <g>
+   <path d={`M${x - 70} 300V258Q${x - 70} 244 ${x - 56} 244M${x + 70} 300V258Q${x + 70} 244 ${x + 56} 244`} fill="none" stroke="#5a3a28" stroke-width="5"/>
+   <ellipse cx={x} cy="250" rx="80" ry="18" fill="#f4f0e8"/><path d={`M${x} 268V322M${x - 34} 322H${x + 34}`} fill="none" stroke="#5a3a28" stroke-width="6"/>
+  </g>)}
+  <g class="det-built"><path d="M98 226h30v18q0 6-6 6h-18q-6 0-6-6z" fill="#fff"/><path d="M128 230q12 0 10 10" fill="none"/><path d="M106 220q-4-8 2-14M118 220q-4-8 2-14" fill="none" stroke="#9aa7b4" stroke-width="2.5"/><ellipse cx="114" cy="251" rx="24" ry="5" fill="#fff" stroke-width="2"/></g>
+  <g class="det-done"><rect x="300" y="215" width="60" height="40" fill="#fff7e6" transform="rotate(-8 330 234)"/><text x="330" y="244" text-anchor="middle" font-size="22" font-weight="700" stroke="none" fill="#b8473a">8</text></g>
  </g>}
- {kind==='alibi'&&<g>
-  <path d="M0 300H520" stroke-width="2"/><rect x="40" y="90" width="130" height="210" fill="#e6c9a3"/><rect x="190" y="130" width="110" height="170" fill="#c9d7c7"/><rect x="320" y="70" width="150" height="230" fill="#d9b8b0"/>
-  <circle cx="410" cy="120" r="34" fill="#fff"/><path d="M410 120V98M410 120L397 128" fill="none"/>
-  <g class="det-built"><circle cx="120" cy="320" r="22" fill="none"/><circle cx="190" cy="320" r="22" fill="none"/><path d="M120 320L150 290H180L190 320M150 290L160 320" fill="none"/></g>
-  <g class="det-done"><rect x="250" y="255" width="190" height="60" rx="14" fill="#e2b65c"/>{[0,1,2,3].map(i=><rect x={265+i*42} y="265" width="30" height="22" fill="#cfe1e3"/>)}</g>
+ {kind === 'alibi' && <g>
+  <path d="M255 300V60L262 34L269 60V300Z" fill="#f4f0e8" stroke-width="2.5"/><path d="M262 34V20" stroke-width="2"/>
+  <rect x="30" y="96" width="150" height="204" fill="#e6c9a3"/>{[0, 1, 2].flatMap(r => [0, 1, 2].map(c => <rect x={46 + c * 44} y={112 + r * 50} width="28" height="34" rx="3" fill="#cfe1e3" stroke-width="2"/>))}<path d="M30 96H180" stroke-width="8" stroke="#b58d68"/>
+  <rect x="300" y="70" width="190" height="230" fill="#d9b8b0"/>{[0, 1, 2, 3].flatMap(r => [0, 1, 2].map(c => <rect x={320 + c * 56} y={160 + r * 34} width="30" height="22" rx="3" fill="#cfe1e3" stroke-width="2"/>))}<path d="M300 70H490" stroke-width="8" stroke="#a88078"/>
+  <circle cx="395" cy="112" r="30" fill="#fff"/><path d="M395 112V94M395 112L384 119" fill="none"/>
+  <path d="M0 300H520" stroke-width="2"/><path d="M20 340H120M180 340H280M340 340H440" stroke="#f4f0e8" stroke-width="5" stroke-dasharray="1 0"/>
+  <g class="det-built"><circle cx="96" cy="318" r="20" fill="none"/><circle cx="166" cy="318" r="20" fill="none"/><path d="M96 318L124 290H156L166 318M124 290L134 318L156 290M120 284H132M152 280L160 280" fill="none" stroke="#b8473a"/></g>
+  <g class="det-done"><rect x="250" y="250" width="200" height="64" rx="14" fill="#e2b65c"/>{[0, 1, 2, 3].map(i => <rect x={264 + i * 44} y="260" width="32" height="24" rx="3" fill="#cfe1e3"/>)}<path d="M250 296H450" stroke="#b8473a" stroke-width="5"/><circle cx="290" cy="316" r="11" fill={ink}/><circle cx="410" cy="316" r="11" fill={ink}/></g>
  </g>}
- {kind==='gates'&&<g>
-  <rect x="40" y="40" width="440" height="260" fill="#e7b9a2"/><rect x="40" y="40" width="440" height="30" fill="#c96f53"/>
-  <g fill="none" stroke-width="6">{[0,1,2,3].map(i=><rect x={90+i*80} y="120" width="80" height="80"/>)}</g>
-  <g class="det-built"><text x="260" y="250" text-anchor="middle" font-size="30" stroke="none" fill={ink}>4 · 7 · 10 · 13</text></g>
-  <g class="det-done"><rect x="400" y="215" width="60" height="85" fill="#7a4e3a"/><text x="430" y="250" text-anchor="middle" font-size="24" stroke="none" fill="#fff">19</text></g>
+ {kind === 'gates' && <g>
+  <rect x="30" y="40" width="470" height="260" fill="#e7b9a2"/>
+  <path d="M30 40H500V72H30Z" fill="#c96f53"/><path d="M30 76H500" stroke-width="2"/>
+  {[0, 1, 2, 3].map(i => <g><path d={`M${88 + i * 84} 210V136Q${88 + i * 84} 104 ${128 + i * 84} 104Q${168 + i * 84} 104 ${168 + i * 84} 136V210Z`} fill="#4a3a32"/><g fill="none" stroke="#1f2630" stroke-width="3">{[0, 1, 2, 3, 4].map(k => <path d={`M${96 + i * 84 + k * 16} 210V120`}/>)}<path d={`M${88 + i * 84} 150H${168 + i * 84}M${88 + i * 84} 176H${168 + i * 84}`}/><circle cx={128 + i * 84} cy="130" r="10"/></g></g>)}
+  {cobbles.map(([x, y]) => <rect x={x} y={y} width="40" height="14" rx="6" fill="#a99f8e" stroke-width="1.5"/>)}
+  <g><path d="M520 300V140" fill="none" stroke-width="5"/><path d="M506 140h28l-4-20h-20z" fill="#2f3a4a"/><circle cx="520" cy="146" r="6" fill="#fff1a8"/></g>
+  <g class="det-built"><rect x="130" y="222" width="260" height="44" rx="6" fill="#f4f0e8"/><text x="260" y="252" text-anchor="middle" font-size="26" font-weight="700" stroke="none" fill={ink}>4 · 7 · 10 · 13</text></g>
+  <g class="det-done"><rect x="408" y="200" width="70" height="100" rx="4" fill="#7a4e3a"/><path d="M443 206V294" stroke="#5a3a28"/><rect x="420" y="214" width="46" height="26" rx="4" fill="#f4f0e8"/><text x="443" y="234" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill={ink}>19</text><circle cx="470" cy="256" r="4" fill="#e2b65c"/></g>
  </g>}
- {kind==='frames'&&<g>
-  {['#d94b3c','#e2b65c','#3c8bc4','#5aa36b'].map((c,i)=><rect x={50+i*110} y="60" width="95" height="230" fill={c}/>)}
-  <g class="det-built"><rect x="150" y="150" width="210" height="100" fill="#fff7e6" stroke-width="10" stroke="#7a4e3a"/></g>
-  <g class="det-done">{[0,1,2,3,4].map(i=><circle cx={185+i*35} cy="200" r="11" fill="#c9a77c"/>)}</g>
+ {kind === 'frames' && <g>
+  {['#d94b3c', '#e2b65c', '#3c8bc4', '#5aa36b'].map((c, i) => <g><rect x={40 + i * 116} y="40" width="116" height="252" fill={c}/>{[0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => <path d={`M${48 + i * 116 + k * 12} 40V292`} stroke="#000" stroke-opacity=".12" stroke-width="2"/>)}</g>)}
+  <path d="M40 40H504V292H40Z" fill="none"/>
+  <path d="M60 300V258H484V300" fill="#a8835a" stroke-width="3"/><path d="M50 258H494" stroke="#7d5d3c" stroke-width="10"/>
+  <g><path d="M90 250l30-30M120 220l8 8" stroke="#5c6168" stroke-width="5"/><rect x="400" y="236" width="60" height="16" rx="3" fill="#c9a77c"/></g>
+  <g class="det-built"><rect x="150" y="120" width="220" height="110" fill="#fff7e6" stroke-width="12" stroke="#7a4e3a"/><rect x="150" y="120" width="220" height="110" fill="none" stroke="#e2b65c" stroke-width="3"/></g>
+  <g class="det-done">{[0, 1, 2, 3, 4].map(i => <circle cx={190 + i * 35} cy="175" r="11" fill="#c9a77c"/>)}</g>
  </g>}
- {kind==='palermo'&&<g>
-  <rect x="30" y="40" width="470" height="260" fill="#d8e3c7"/><path d="M30 190H500" stroke-width="30" stroke="#f3ede1"/><path d="M60 300L440 40" stroke-width="30" stroke="#f3ede1"/>
-  <path d="M310 175A40 40 0 0 1 342 152" fill="none" stroke="#b8473a"/>
-  <g class="det-built"><path d="M120 250L220 250L170 205Z" fill="#a9c98f"/></g>
+ {kind === 'palermo' && <g>
+  <rect x="30" y="30" width="480" height="270" rx="10" fill="#b9d28f"/>
+  <ellipse cx="400" cy="250" rx="70" ry="30" fill="#8fc3d6" stroke-width="2"/>
+  {trees.map(([x, y]) => <g><circle cx={x} cy={y} r="22" fill="#6f9d5b" stroke-width="2"/><circle cx={x - 6} cy={y - 6} r="9" fill="#8fbf6b" stroke="none"/></g>)}
+  <path d="M30 190H510" stroke-width="28" stroke="#efe7d8"/><path d="M60 300L440 30" stroke-width="28" stroke="#efe7d8"/>
+  <path d="M30 190H510M60 300L440 30" stroke-width="2" stroke="#c9bfa8" stroke-dasharray="10 8" fill="none"/>
+  <path d="M310 175A40 40 0 0 1 342 152" fill="none" stroke="#b8473a" stroke-width="4"/>
+  <g class="det-built"><path d="M120 250L220 250L170 205Z" fill="#e3a3b6"/>{[[150, 238], [170, 226], [190, 240]].map(([x, y]) => <circle cx={x} cy={y} r="5" fill="#f2d25b" stroke-width="1.5"/>)}</g>
   <g class="det-done"><circle cx="420" cy="250" r="14" fill="#b8473a"/><path d="M350 250A70 70 0 0 1 420 180" fill="none" stroke-dasharray="8 8"/></g>
  </g>}
- {kind==='printshop'&&<g>
-  <rect x="50" y="170" width="200" height="120" rx="10" fill="#9aa7b4"/><rect x="80" y="140" width="140" height="40" fill="#fff"/>
-  <g class="det-built"><rect x="290" y="60" width="200" height="140" fill="#fff" /><rect x="305" y="75" width="170" height="110" fill="#a9c98f"/>{[0,1,2].map(i=><rect x={320+i*52} y="120" width="40" height="50" fill="#7a4e3a"/>)}</g>
-  <g class="det-done"><rect x="300" y="230" width="90" height="60" fill="#c9a77c"/><rect x="400" y="245" width="70" height="45" fill="#c9a77c"/></g>
+ {kind === 'printshop' && <g>
+  <rect x="300" y="40" width="200" height="12" fill="#9aa7b4"/>
+  <g><rect x="50" y="170" width="200" height="122" rx="10" fill="#7f8c99"/><rect x="62" y="182" width="176" height="40" rx="6" fill="#9aa7b4"/><circle cx="110" cy="250" r="22" fill="#5c6878"/><circle cx="110" cy="250" r="8" fill="#c9cfd6"/><circle cx="190" cy="250" r="22" fill="#5c6878"/><circle cx="190" cy="250" r="8" fill="#c9cfd6"/><rect x="80" y="140" width="140" height="40" fill="#fff"/><path d="M96 152h108M96 164h80" stroke="#9aa7b4" stroke-width="3"/><path d="M262 210l24-14v40l-24 14z" fill="#d94b3c"/></g>
+  {[0, 1, 2].map(i => <rect x="30" y={280 - i * 8} width="60" height="8" fill="#fff" stroke-width="1.5"/>)}
+  <g class="det-built"><rect x="290" y="60" width="200" height="140" fill="#fff"/><rect x="305" y="75" width="170" height="110" fill="#bfe0ea"/><path d="M305 150H475V185H305Z" fill="#a9c98f" stroke="none"/>{[0, 1, 2].map(i => <g><rect x={322 + i * 52} y="122" width="40" height="44" fill="#c99a6c"/><path d={`M${318 + i * 52} 124l24-16 24 16`} fill="#b5674c"/></g>)}<circle cx="450" cy="96" r="10" fill="#f6d36e" stroke="none"/></g>
+  <g class="det-done"><rect x="300" y="236" width="90" height="56" fill="#c9a77c"/><path d="M345 236V292" stroke="#a8835a"/><rect x="400" y="250" width="70" height="42" fill="#c9a77c"/><path d="M435 250V292" stroke="#a8835a"/></g>
  </g>}
- {kind==='post'&&<g>
-  <rect x="40" y="200" width="460" height="100" fill="#c9a77c"/><rect x="40" y="60" width="460" height="40" fill="#e2b65c"/><text x="270" y="90" text-anchor="middle" font-size="26" stroke="none" fill={ink}>CORREO</text>
-  <g class="det-built"><path d="M180 200V140L250 120L320 140V200Z" fill="#a8743f"/><path d="M180 140L250 160L320 140M250 160V200" fill="none"/></g>
-  <g class="det-done">{[0,1,2,3].map(i=><rect x={340+(i%2)*26} y={150+Math.floor(i/2)*26} width="24" height="24" fill="#e2b65c"/>)}</g>
+ {kind === 'post' && <g>
+  <rect x="40" y="60" width="460" height="40" fill="#e2b65c"/><text x="270" y="90" text-anchor="middle" font-size="26" font-weight="700" stroke="none" fill={ink} letter-spacing="4">CORREO</text>
+  <rect x="60" y="112" width="140" height="80" fill="#c9a77c"/>{[0, 1].flatMap(r => [0, 1, 2, 3].map(c => <rect x={66 + c * 33} y={118 + r * 36} width="28" height="30" fill="#a8835a" stroke-width="2"/>))}
+  {[[70, 124], [136, 160], [168, 124]].map(([x, y]) => <rect x={x} y={y} width="20" height="14" fill="#fff7e6" stroke-width="1.5"/>)}
+  <rect x="40" y="200" width="460" height="100" fill="#a8835a"/><path d="M40 200H500" stroke="#7d5d3c" stroke-width="10"/><path d="M160 210V300M380 210V300" stroke="#7d5d3c"/>
+  <g><path d="M430 200v-22h36v22" fill="#d94b3c"/><path d="M430 186h36" stroke="#fff" stroke-width="3"/></g>
+  <g class="det-built"><path d="M180 200V140L250 120L320 140V200Z" fill="#c99a62"/><path d="M180 140L250 160L320 140M250 160V200" fill="none"/><path d="M215 130L285 150" stroke="#e8d3a6" stroke-width="6"/><text x="214" y="186" font-size="12" stroke="none" fill={ink}>?</text></g>
+  <g class="det-done">{[0, 1, 2, 3].map(i => <g><rect x={340 + (i % 2) * 30} y={140 + Math.floor(i / 2) * 30} width="26" height="26" fill="#fff7e6" stroke-dasharray="3 2" stroke-width="2"/><rect x={344 + (i % 2) * 30} y={144 + Math.floor(i / 2) * 30} width="18" height="18" fill={['#e2b65c', '#5f8f8a', '#c96f53', '#7b6fa8'][i]} stroke="none"/></g>)}</g>
  </g>}
- {kind==='archive'&&<g>
-  {[0,1,2,3].map(i=><rect x={60+i*100} y={200-i*30} width="90" height={100+i*30} fill="#eee7da"/>)}
-  <g class="det-built"><rect x="120" y="70" width="180" height="120" fill="#fff"/><path d="M135 95H285M135 120H285M135 145H240" fill="none" stroke-width="3"/></g>
-  <g class="det-done"><circle cx="350" cy="120" r="45" fill="#cfe1e3" fill-opacity=".7"/><path d="M382 152L430 200" stroke-width="12"/></g>
+ {kind === 'archive' && <g>
+  {[0, 1, 2, 3].map(i => <g><rect x={50 + i * 104} y={196 - i * 30} width="96" height={104 + i * 30} fill="#eee7da"/>{Array.from({ length: 5 + i * 2 }, (_, k) => <path d={`M${50 + i * 104} ${206 - i * 30 + k * 14}h96`} stroke="#c9bfa8" stroke-width="2"/>)}</g>)}
+  <rect x="40" y="40" width="200" height="24" fill="#7d5d3c"/><text x="140" y="58" text-anchor="middle" font-size="14" font-weight="700" stroke="none" fill="#f3e2b8" letter-spacing="2">HEMEROTECA</text>
+  <g class="det-built"><rect x="120" y="70" width="190" height="126" fill="#fff"/><rect x="132" y="80" width="166" height="16" fill={ink} stroke="none"/><rect x="132" y="104" width="64" height="44" fill="#cfd5db"/><path d="M206 108H298M206 120H298M206 132H298M132 160H298M132 172H298M132 184H250" fill="none" stroke-width="2.5"/></g>
+  <g class="det-done"><circle cx="350" cy="120" r="45" fill="#cfe1e3" fill-opacity=".6" stroke-width="6" stroke="#7d5d3c"/><path d="M382 152L430 200" stroke-width="14" stroke="#7d5d3c"/><path d="M326 104q10-12 26-12" stroke="#fff" stroke-width="5" fill="none"/></g>
  </g>}
- {kind==='fair'&&<g>
-  <path d="M60 120L270 70L480 120Z" fill="#d94b3c"/><rect x="80" y="120" width="380" height="180" fill="#f7e3c4"/>
-  <g class="det-built"><rect x="130" y="200" width="60" height="60" rx="8" fill="#fff"/>{[[145,215],[175,245],[160,230]].map(([x,y])=><circle cx={x} cy={y} r="5" fill={ink}/>)}<path d="M240 210q30-30 60 0v50h-60z" fill="#c9a77c"/></g>
-  <g class="det-done"><circle cx="390" cy="230" r="30" fill="#e2b65c"/><text x="390" y="239" text-anchor="middle" font-size="22" stroke="none" fill={ink}>$</text></g>
+ {kind === 'fair' && <g>
+  <path d="M30 70Q270 110 510 70" fill="none" stroke-width="2"/>
+  {Array.from({ length: 10 }, (_, i) => <path d={`M${50 + i * 46} ${76 + Math.sin(i / 9 * Math.PI) * 18}l14 0-7 16z`} fill={['#d94b3c', '#e2b65c', '#3c8bc4', '#5aa36b'][i % 4]} stroke-width="1.5"/>)}
+  <path d="M60 130L270 84L480 130Z" fill="#d94b3c"/>
+  {[0, 1, 2, 3, 4, 5].map(i => <path d={`M${60 + i * 70} 130L${270} 84L${95 + i * 70} 130Z`} fill="#fff7e6" stroke="none"/>)}
+  <path d="M60 130L270 84L480 130Z" fill="none"/>
+  <path d="M60 130Q95 146 130 130Q165 146 200 130Q235 146 270 130Q305 146 340 130Q375 146 410 130Q445 146 480 130" fill="#d94b3c"/>
+  <rect x="80" y="140" width="380" height="160" fill="#f7e3c4"/>
+  <path d="M80 220H460" stroke="#c9a77c" stroke-width="10"/>
+  <g class="det-built"><rect x="130" y="166" width="54" height="54" rx="8" fill="#fff"/>{[[143, 179], [171, 207], [157, 193], [171, 179], [143, 207]].map(([x, y]) => <circle cx={x} cy={y} r="5" fill={ink} stroke="none"/>)}<path d="M240 176q30-30 60 0v44h-60z" fill="#c9a77c"/><path d="M252 166q18-14 36 0" fill="none" stroke="#8a6b2a"/></g>
+  <g class="det-done"><circle cx="390" cy="196" r="30" fill="#e2b65c"/><circle cx="390" cy="196" r="22" fill="none" stroke="#b58a2e" stroke-width="2"/><text x="390" y="205" text-anchor="middle" font-size="22" font-weight="700" stroke="none" fill={ink}>$</text></g>
  </g>}
- {kind==='yard'&&<g>
-  <rect x="40" y="60" width="200" height="140" fill="#e7b9a2"/><path d="M30 60L140 20L250 60Z" fill="#c96f53"/>
+ {kind === 'yard' && <g>
+  <rect x="40" y="70" width="210" height="150" fill="#e7b9a2"/><path d="M28 72L145 26L262 72Z" fill="#c96f53"/>
+  {[0, 1, 2].map(i => <rect x={58 + i * 64} y="96" width="42" height="36" rx="3" fill="#cfe1e3" stroke-width="2"/>)}
+  <rect x="120" y="160" width="50" height="60" fill="#7a4e3a"/>
+  <path d="M262 220V60" stroke-width="4"/><path d="M264 62h48v30h-48z" fill="#75aadb" stroke-width="2"/><path d="M264 72h48v10h-48z" fill="#fff" stroke="none"/><circle cx="288" cy="77" r="3" fill="#f3cf7e" stroke="none"/>
+  <path d="M40 220H510" stroke-width="2"/>
   <rect x="270" y="190" width="230" height="110" fill="#a9c98f"/><rect x="270" y="190" width="60" height="110" fill="#e2b65c"/>
+  {[[300, 120], [360, 90], [420, 130], [470, 95]].map(([x, y]) => <path d={`M${x} ${y + 10}V190`} stroke="#9aa7b4" stroke-width="1.5"/>)}
   <g class="det-built"><path d="M330 190H500V300H330Z" fill="none" stroke="#b8473a" stroke-dasharray="10 8"/></g>
-  <g class="det-done"><rect x="430" y="250" width="56" height="40" fill="#9aa7b4"/><path d="M430 250L458 236L486 250" fill="none"/>{[[300,120],[360,90],[420,130],[470,95]].map(([x,y],i)=><circle cx={x} cy={y} r="7" fill={['#d94b3c','#3c8bc4','#e2b65c','#5aa36b'][i]}/>)}</g>
+  <g class="det-done"><rect x="430" y="250" width="56" height="40" fill="#9aa7b4"/><path d="M430 250L458 236L486 250" fill="none"/><path d="M450 266h16" stroke-width="3"/>{[[300, 120], [360, 90], [420, 130], [470, 95]].map(([x, y], i) => <ellipse cx={x} cy={y} rx="10" ry="12" fill={['#d94b3c', '#3c8bc4', '#e2b65c', '#5aa36b'][i]}/>)}</g>
  </g>}
  </g>
+
+ <!-- Case corkboard: on the wall indoors, on an easel outdoors. -->
  <g stroke={ink} stroke-width="3">
-  <rect x="560" y="40" width="300" height="260" rx="10" fill="#c99a62"/>
-  <rect x="572" y="52" width="276" height="236" rx="6" fill="#d9b07a" stroke="none"/>
-  <text x="710" y="80" text-anchor="middle" font-size="18" font-weight="700" stroke="none" fill={ink}>EXPEDIENTE</text>
-  {Array.from({length:cards},(_,i)=><g class="det-card" data-detective-card={i}><rect x={600+i*(240/cards)} y={110+(i%2)*40} width={Math.min(110,240/cards-16)} height="90" fill="#fff7e6" transform={`rotate(${i%2?4:-4} ${655+i*(240/cards)} ${155+(i%2)*40})`}/><circle cx={600+i*(240/cards)+Math.min(110,240/cards-16)/2} cy={114+(i%2)*40} r="7" fill="#b8473a"/></g>)}
-  <path class="det-done" d={`M${640} 160 C 700 230, 760 120, ${600+(cards-1)*(240/cards)+40} ${170+((cards-1)%2)*40}`} fill="none" stroke="#b8473a"/>
+  {outdoor && <path d="M600 300L640 290M820 300L780 290M710 300V296" stroke="#7d5d3c" stroke-width="8" stroke-linecap="round"/>}
+  <rect x="566" y="46" width="300" height="260" rx="10" fill="#000" opacity=".12" stroke="none"/>
+  <rect x="560" y="40" width="300" height="260" rx="10" fill="#9c7448"/>
+  <rect x="572" y="52" width="276" height="236" rx="6" fill="#d4a771" stroke="none"/>
+  <g fill="#b98a55" stroke="none">{corkDots.map(([x, y]) => <circle cx={x} cy={y} r="2"/>)}</g>
+  <rect x="630" y="62" width="160" height="28" rx="3" fill="#fff7e6" stroke-width="2"/>
+  <text x="710" y="82" text-anchor="middle" font-size="16" font-weight="700" stroke="none" fill={ink} letter-spacing="2">EXPEDIENTE</text>
+  <rect x="804" y="226" width="34" height="46" fill="#fff7e6" stroke-width="1.5" transform="rotate(6 821 249)"/><path d="M810 240h20M810 248h16M810 256h20" stroke="#9aa7b4" stroke-width="2" transform="rotate(6 821 249)"/>
+  {Array.from({ length: cards }, (_, i) => <g class="det-card" data-detective-card={i}>
+   <g transform={`rotate(${i % 2 ? 4 : -4} ${cx(i) + 55} ${cy(i) + 45})`}>
+    <rect x={cx(i)} y={cy(i)} width={w(i)} height="90" fill="#fff7e6"/>
+    <rect x={cx(i) + 8} y={cy(i) + 10} width={w(i) - 16} height="46" fill="#cfd5db" stroke-width="1.5"/>
+    <path d={`M${cx(i) + 14} ${cy(i) + 48}l${(w(i) - 28) / 3} -18l${(w(i) - 28) / 3} 10l${(w(i) - 28) / 3} -14`} fill="none" stroke="#5f8f8a" stroke-width="2.5"/>
+    <path d={`M${cx(i) + 8} ${cy(i) + 68}h${w(i) - 16}M${cx(i) + 8} ${cy(i) + 78}h${(w(i) - 16) * 0.7}`} stroke="#9aa7b4" stroke-width="2.5"/>
+   </g>
+   <circle cx={cx(i) + w(i) / 2} cy={cy(i) + 4} r="7" fill="#b8473a"/><circle cx={cx(i) + w(i) / 2 - 2} cy={cy(i) + 2} r="2" fill="#fff" stroke="none"/>
+  </g>)}
+  <path class="det-done" d={`M640 160 C 700 230, 760 120, ${lastX} ${lastY}`} fill="none" stroke="#b8473a"/>
  </g>
 </svg>
 </div>
