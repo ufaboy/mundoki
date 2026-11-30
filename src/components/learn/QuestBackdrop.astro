@@ -1,0 +1,176 @@
+---
+// Grade 2 quest backgrounds, one per chapter place (see wizardQuest.ts).
+// Drawn on 1100 × 340 with the ground line at y = 222, where the characters
+// stand. The middle (x 300–800) stays calm because the friend's magic cage
+// sits there; on narrow screens the sides are cropped (xMid slice).
+interface Props {
+  place: string;
+}
+const { place } = Astro.props;
+// Scenery as data, drawn by the markup below.
+type Tree = { kind: 'pine' | 'round' | 'square'; x: number; base: number; size: number; color: string };
+const stalls: [number, string][] = [[30, '#e3708f'], [830, '#7ea2d4']];
+const gemColors = ['#7ec8e3', '#e3708f', '#9fd08a', '#b79be8', '#f2c84b', '#7ec8e3'];
+const awning = (x: number, every: number) => Array.from({ length: 8 / every }, (_, i) => `M${x - 6 + i * 31.5 * every} 96h31.5v30q-15.75 14-31.5 0z`).join('');
+const trees: Record<string, Tree[]> = {
+  river: [
+    { kind: 'pine', x: 70, base: 214, size: 70, color: '#7fae6b' }, { kind: 'pine', x: 130, base: 212, size: 54, color: '#6f9d5b' }, { kind: 'round', x: 220, base: 214, size: 26, color: '#8fbf6b' },
+    { kind: 'round', x: 880, base: 214, size: 28, color: '#8fbf6b' }, { kind: 'pine', x: 960, base: 214, size: 66, color: '#6f9d5b' }, { kind: 'pine', x: 1030, base: 212, size: 52, color: '#7fae6b' },
+  ],
+  forest: [
+    { kind: 'pine', x: 40, base: 214, size: 120, color: '#6f9d5b' }, { kind: 'round', x: 130, base: 214, size: 40, color: '#8fbf6b' }, { kind: 'square', x: 210, base: 214, size: 68, color: '#7aa860' },
+    { kind: 'pine', x: 280, base: 214, size: 80, color: '#86b56c' }, { kind: 'pine', x: 830, base: 214, size: 84, color: '#86b56c' }, { kind: 'square', x: 910, base: 214, size: 64, color: '#7aa860' },
+    { kind: 'round', x: 990, base: 214, size: 42, color: '#8fbf6b' }, { kind: 'pine', x: 1070, base: 214, size: 124, color: '#6f9d5b' },
+  ],
+};
+const crystals: [number, number, number, string][] = [
+  [70, 222, 2.4, '#8fe0e8'], [110, 222, 1.6, '#b79be8'], [170, 222, 1.2, '#e9a6d8'], [960, 222, 2.2, '#e9a6d8'], [1010, 222, 1.5, '#8fe0e8'],
+  [1060, 222, 1.9, '#b79be8'], [40, 150, 1, '#8fe0e8'], [1070, 120, 1.1, '#e9a6d8'], [200, 120, 0.8, '#b79be8'],
+];
+const crystalPath = (x: number, y: number, s: number) => `M${x} ${y}l${-6 * s} ${-14 * s}l${6 * s} ${-14 * s}l${6 * s} ${14 * s}z`;
+const placeTrees = trees[place] ?? [];
+// Market bunting: 22 flags hanging along a sagging string.
+const bunting = Array.from({ length: 22 }, (_, i) => [20 + i * 50, 42 + Math.sin((i / 21) * Math.PI) * 28]);
+---
+<svg class="quest-backdrop" viewBox="0 0 1100 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  {place === 'market' && (
+    <g>
+      <defs><linearGradient id="qb-market-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9e1bd" /><stop offset="1" stop-color="#fdf4e2" /></linearGradient></defs>
+      <rect width="1100" height="340" fill="url(#qb-market-sky)" />
+      <path d="M0 222V150h60v-20l30-24l30 24v20h70v-36h40v36h50V222zM820 222V140h50v-26l36-28l36 28v26h60v-14h40v14h58V222z" fill="#efd5b0" />
+      <path d="M0 40Q275 90 550 50T1100 46" stroke="#a88b6a" stroke-width="2" fill="none" />
+      {bunting.map(([x, y], i) => <path d={`M${x} ${y}l14 0l-7 16z`} fill={['#e3708f', '#f2c84b', '#7ec8e3', '#9fd08a'][i % 4]} />)}
+      {stalls.map(([x, stripe]) => (
+        <g>
+          <path d={`M${x + 10} 222V112M${x + 230} 222V112`} stroke="#8a6a48" stroke-width="8" />
+          <rect x={x} y="168" width="240" height="54" rx="4" fill="#c9955f" />
+          <rect x={x} y="168" width="240" height="8" rx="3" fill="#dcae78" />
+          <path d={`M${x + 8} 190h224M${x + 8} 206h224`} stroke="#b07f4d" stroke-width="2" />
+          <path d={awning(x, 1)} fill="#fbf3e2" />
+          <path d={awning(x, 2)} fill={stripe} />
+          <path d={`M${x - 10} 96h260`} stroke="#8a6a48" stroke-width="5" stroke-linecap="round" />
+          {gemColors.map((c, i) => (
+            <g>
+              <path d={`M${x + 28 + i * 36} 156l10-10l10 10l-10 12z`} fill={c} />
+              <path d={`M${x + 28 + i * 36} 156h20M${x + 38 + i * 36} 146l-4 10l4 12`} stroke="#ffffff" stroke-opacity=".6" stroke-width="1.4" fill="none" />
+            </g>
+          ))}
+        </g>
+      ))}
+      <rect y="222" width="1100" height="118" fill="#e6d2aa" />
+      <path d="M0 222h1100" stroke="#cdb68a" stroke-width="3" />
+      {Array.from({ length: 4 }, (_, r) => Array.from({ length: 24 }, (_, c) => <rect x={c * 48 + (r % 2 ? 24 : 0) - 20} y={234 + r * 26} width="40" height="18" rx="7" fill="#dcc497" />))}
+    </g>
+  )}
+  {place === 'river' && (
+    <g>
+      <defs><linearGradient id="qb-river-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3e2ef" /><stop offset="1" stop-color="#eef6ee" /></linearGradient></defs>
+      <rect width="1100" height="340" fill="url(#qb-river-sky)" />
+      <circle cx="960" cy="60" r="30" fill="#f6d36e" opacity=".9" />
+      <path d="M0 180Q160 120 330 160T700 150T1100 156V230H0z" fill="#cfe2b6" />
+      <path d="M0 200Q240 170 500 196T1100 190V230H0z" fill="#bcd69a" />
+      {placeTrees.map((t) => (
+        <g>
+          <path d={`M${t.x} ${t.base}v${t.kind === 'pine' ? -14 : -(t.kind === 'round' ? t.size + 10 : 40)}`} stroke="#8a6a48" stroke-width="7" />
+          {t.kind === 'pine' && <path d={`M${t.x - t.size * 0.42} ${t.base - 12}L${t.x} ${t.base - 12 - t.size}L${t.x + t.size * 0.42} ${t.base - 12}Z`} fill={t.color} />}
+          {t.kind === 'round' && <circle cx={t.x} cy={t.base - t.size - 18} r={t.size} fill={t.color} />}
+          {t.kind === 'square' && <rect x={t.x - t.size / 2} y={t.base - 36 - t.size} width={t.size} height={t.size} rx="6" fill={t.color} />}
+        </g>
+      ))}
+      <rect y="214" width="1100" height="40" fill="#b5cf8a" />
+      <path d="M0 254Q550 240 1100 254V340H0z" fill="#8cc2d6" />
+      <path d="M40 280h60M180 300h80M420 318h70M620 286h60M820 306h90M980 282h50" stroke="#c8e6f0" stroke-width="3" stroke-linecap="round" />
+      {[[120, 292], [260, 270], [400, 296], [560, 274], [700, 300], [850, 276], [990, 298]].map(([x, y]) => <g><ellipse cx={x} cy={y + 4} rx="34" ry="10" fill="#6fa8bd" /><ellipse cx={x} cy={y} rx="32" ry="11" fill="#b7b4aa" /><ellipse cx={x - 6} cy={y - 3} rx="16" ry="4" fill="#d2cfc6" /></g>)}
+      {[20, 34, 1060, 1074].map((x) => <g><path d={`M${x} 262v-48`} stroke="#6f9d5b" stroke-width="3" /><rect x={x - 4} y="206" width="8" height="18" rx="4" fill="#8a5f38" /></g>)}
+    </g>
+  )}
+  {place === 'lake' && (
+    <g>
+      <defs><linearGradient id="qb-lake-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6e2f3" /><stop offset="1" stop-color="#f5edf3" /></linearGradient></defs>
+      <rect width="1100" height="340" fill="url(#qb-lake-sky)" />
+      <circle cx="170" cy="62" r="24" fill="#fbf6e6" />
+      <circle cx="160" cy="56" r="20" fill="#d6e2f3" opacity=".5" />
+      <path d="M0 170L120 92L210 150L330 70L470 170H0zM620 170L760 80L860 140L980 60L1100 150V170z" fill="#b7c3dc" />
+      <path d="M300 88L330 70L360 92L340 86zM950 76L980 60L1010 80L988 74zM740 92L760 80L782 96z" fill="#ffffff" />
+      <rect y="168" width="1100" height="56" fill="#a9cfe0" />
+      <path d="M0 170L120 220L210 186L330 230L470 170zM620 170L760 222L860 190L980 232L1100 176V170z" fill="#c4d4e8" opacity=".55" />
+      <path d="M80 188h90M300 200h60M520 186h120M760 204h80M940 192h100M420 212h50" stroke="#e6f3f8" stroke-width="3" stroke-linecap="round" />
+      <rect y="222" width="1100" height="118" fill="#e9dfc6" />
+      <path d="M0 222h1100" stroke="#d2c6a8" stroke-width="3" />
+      {[[60, 260], [180, 300], [340, 250], [760, 268], [900, 310], [1040, 256], [520, 320]].map(([x, y]) => <ellipse cx={x} cy={y} rx="10" ry="5" fill="#cfc4a8" />)}
+      {[24, 40, 56, 1046, 1062, 1078].map((x, i) => <path d={`M${x} 232q${i % 2 ? 6 : -6}-30 0-60`} stroke="#7f9c6a" stroke-width="3" fill="none" />)}
+    </g>
+  )}
+  {place === 'mine' && (
+    <g>
+      <rect width="1100" height="340" fill="#5d5677" />
+      <path d="M300 222V120Q300 30 550 30T800 120V222z" fill="#7d7599" />
+      <path d="M360 222V130Q360 66 550 66T740 130V222z" fill="#958db0" opacity=".6" />
+      <path d="M0 0h1100v40Q900 70 760 30Q640 0 550 20Q420 0 320 36Q160 76 0 40z" fill="#4b4563" />
+      {[[60, 110, 40], [190, 60, 30], [940, 90, 44], [1050, 170, 30], [140, 180, 26], [880, 190, 24]].map(([x, y, r]) => <ellipse cx={x} cy={y} rx={r} ry={Number(r) * 0.7} fill="#6a6386" />)}
+      <path d="M250 222V90M850 222V90M236 96h28M836 96h28M230 90h40M830 90h40" stroke="#8a6a48" stroke-width="12" stroke-linecap="round" />
+      <path d="M250 98h600" stroke="#7a5c3d" stroke-width="10" />
+      <path d="M420 98v30M680 98v24" stroke="#4f4956" stroke-width="2" />
+      <circle cx="420" cy="138" r="22" fill="#f7e08a" opacity=".3" /><rect x="412" y="128" width="16" height="20" rx="4" fill="#f6d36e" stroke="#8a6a48" stroke-width="2.5" />
+      <circle cx="680" cy="132" r="22" fill="#f7e08a" opacity=".3" /><rect x="672" y="122" width="16" height="20" rx="4" fill="#f6d36e" stroke="#8a6a48" stroke-width="2.5" />
+      {crystals.map(([x, y, k, c]) => (
+        <g>
+          <path d={crystalPath(x, y, k)} fill={c} />
+          <path d={`M${x} ${y}V${y - 28 * k}`} stroke="#ffffff" stroke-opacity=".55" stroke-width={1.5 * k} />
+        </g>
+      ))}
+      <rect y="222" width="1100" height="118" fill="#7a7293" />
+      <path d="M0 222h1100" stroke="#8f88a8" stroke-width="3" />
+      {Array.from({ length: 23 }, (_, i) => <rect x={i * 50 - 4} y="292" width="14" height="30" rx="2" fill="#8a6a48" transform={`skewX(-20)`} />)}
+      <path d="M0 296h1100M0 318h1100" stroke="#b9b4c4" stroke-width="4" />
+    </g>
+  )}
+  {place === 'forest' && (
+    <g>
+      <defs><linearGradient id="qb-forest-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4ebd0" /><stop offset="1" stop-color="#f2f6e6" /></linearGradient></defs>
+      <rect width="1100" height="340" fill="url(#qb-forest-sky)" />
+      <path d="M0 190Q200 140 420 176T820 164T1100 170V230H0z" fill="#c8dfb0" />
+      {placeTrees.map((t) => (
+        <g>
+          <path d={`M${t.x} ${t.base}v${t.kind === 'pine' ? -14 : -(t.kind === 'round' ? t.size + 10 : 40)}`} stroke="#8a6a48" stroke-width="7" />
+          {t.kind === 'pine' && <path d={`M${t.x - t.size * 0.42} ${t.base - 12}L${t.x} ${t.base - 12 - t.size}L${t.x + t.size * 0.42} ${t.base - 12}Z`} fill={t.color} />}
+          {t.kind === 'round' && <circle cx={t.x} cy={t.base - t.size - 18} r={t.size} fill={t.color} />}
+          {t.kind === 'square' && <rect x={t.x - t.size / 2} y={t.base - 36 - t.size} width={t.size} height={t.size} rx="6" fill={t.color} />}
+        </g>
+      ))}
+      <g fill="#c4dca8" opacity=".9"><path d="M340 214l30-70l30 70z" /><circle cx="760" cy="176" r="26" /><rect x="460" y="170" width="34" height="34" rx="4" /><path d="M640 214l22-50l22 50z" /></g>
+      <rect y="214" width="1100" height="126" fill="#a9c896" />
+      <path d="M0 214h1100" stroke="#95b882" stroke-width="3" />
+      <path d="M380 340Q470 270 520 222h60Q630 270 720 340z" fill="#d9caa0" opacity=".8" />
+      {[[80, 260], [200, 300], [900, 290], [1020, 258], [320, 318]].map(([x, y]) => <g><rect x={Number(x) - 3} y={y} width="6" height="12" fill="#f3ead4" /><path d={`M${Number(x) - 12} ${y}a12 9 0 0 1 24 0z`} fill="#d77f74" /><circle cx={Number(x) - 4} cy={Number(y) - 4} r="2" fill="#ffffff" /></g>)}
+      {[[150, 240, '#f2d25b'], [260, 272, '#e3a3b6'], [820, 250, '#ffffff'], [960, 312, '#f2d25b']].map(([x, y, c]) => <circle cx={x} cy={y} r="4" fill={String(c)} />)}
+    </g>
+  )}
+  {place === 'tower' && (
+    <g>
+      <defs><linearGradient id="qb-tower-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cdef" /><stop offset="1" stop-color="#f6eefa" /></linearGradient></defs>
+      <rect width="1100" height="340" fill="url(#qb-tower-sky)" />
+      {[[80, 40], [240, 70], [380, 30], [700, 50], [820, 26], [1060, 70], [560, 24]].map(([x, y]) => <path d={`M${x} ${Number(y) - 6}l2 4l4 2l-4 2l-2 4l-2-4l-4-2l4-2z`} fill="#fff6cf" />)}
+      <path d="M0 200Q180 150 380 186T780 170T1100 180V230H0z" fill="#cdbfe0" />
+      <g>
+        <rect x="900" y="60" width="110" height="162" fill="#b9adc9" />
+        <path d="M884 66L955 -6L1026 66Z" fill="#7b55a3" />
+        <path d="M900 104h110M900 148h110M900 192h110M930 60v44M980 104v44M940 148v44M990 192v30" stroke="#a598b8" stroke-width="2" />
+        <path d="M940 222v-34a15 15 0 0 1 30 0v34z" fill="#5d4a7a" />
+        <rect x="930" y="110" width="20" height="28" rx="10" fill="#f7e19a" /><rect x="968" y="78" width="18" height="24" rx="9" fill="#f7e19a" />
+        <path d="M890 80Q960 120 1020 70M892 150Q950 110 1022 170M894 200Q980 170 1016 214M900 120Q940 190 1014 120" stroke="#e3708f" stroke-width="4" fill="none" />
+        <path d="M896 170Q960 140 1020 196M902 96Q970 150 1018 100" stroke="#b79be8" stroke-width="4" fill="none" />
+      </g>
+      <g>
+        <rect x="40" y="140" width="190" height="82" fill="#c3b7d3" />
+        {[0, 1, 2, 3, 4, 5].map((i) => <rect x={40 + i * 34} y="124" width="22" height="20" fill="#c3b7d3" />)}
+        <path d="M40 170h190M40 198h190M80 140v30M140 170v28M190 140v30" stroke="#ad9fc0" stroke-width="2" />
+        <path d="M30 150Q120 110 240 160M36 200Q140 160 236 210" stroke="#b79be8" stroke-width="4" fill="none" />
+      </g>
+      <rect y="222" width="1100" height="118" fill="#c7b7d8" />
+      <path d="M0 222h1100" stroke="#b2a1c6" stroke-width="3" />
+      {Array.from({ length: 3 }, (_, r) => Array.from({ length: 16 }, (_, c) => <rect x={c * 72 + (r % 2 ? 36 : 0) - 30} y={236 + r * 34} width="64" height="26" rx="5" fill="#bcabcf" />))}
+      {[[120, 300, '#e3708f'], [980, 290, '#b79be8'], [1040, 318, '#7ec8e3']].map(([x, y, c]) => <g><circle cx={x} cy={y} r="14" fill={String(c)} /><path d={`M${Number(x) - 12} ${Number(y) - 4}q12 6 24 0M${Number(x) - 12} ${Number(y) + 4}q12 6 24 0M${Number(x) - 5} ${Number(y) - 13}q-4 13 2 26`} stroke="#ffffff" stroke-opacity=".5" stroke-width="1.6" fill="none" /></g>)}
+    </g>
+  )}
+</svg>

@@ -3,6 +3,11 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.7.2] - 2026-11-30
+
+### Changed
+- The Grade 2 wizard-quest scene is redrawn. Each of the six places has its own full-width illustrated background: the Gem Market with its stalls, the Stepping-Stone River, Mirror Lake, the Crystal Mine, the Shape Forest and the Tangled Tower. Wizard Embrollo, Átomo and the six friends (Pipa, Tuco, Mora, Ramón, Teo and Chispa) are now drawn characters instead of emoji; the magic cage glows, the spell knots sit on a rope and turn gold when untied, and freed friends appear as small portraits. The story works exactly as before.
+
 ## [2.7.1] - 2026-11-30
 
 ### Changed

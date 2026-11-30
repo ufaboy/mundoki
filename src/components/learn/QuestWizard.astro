@@ -1,0 +1,54 @@
+---
+// Grade 2 characters drawn for the quest scene: Wizard Embrollo (comic, not
+// scary: a tangle of yarn instead of a weapon) and Átomo, the robot fox helper.
+interface Props {
+  who: 'wizard' | 'atomo';
+}
+const { who } = Astro.props;
+---
+{who === 'wizard' ? (
+  <svg class="quest-wizard-art" viewBox="0 0 120 150" aria-hidden="true" focusable="false">
+    <ellipse cx="60" cy="145" rx="36" ry="4.5" fill="#3b2f4a" opacity=".18" />
+    <path d="M34 92Q30 120 22 142H98Q90 120 86 92Z" fill="#6d4c9f" />
+    <path d="M60 92V142" stroke="#5a3d8a" stroke-width="2" />
+    <path d="M38 132q22 8 44 0" stroke="#f1d58c" stroke-width="3" fill="none" />
+    <path d="M44 112l2 4l4 .6l-3 3l.8 4.4l-3.8-2l-3.8 2l.8-4.4l-3-3l4-.6zM76 120l1.6 3.2l3.4.5l-2.5 2.4l.6 3.4l-3.1-1.6l-3.1 1.6l.6-3.4l-2.5-2.4l3.4-.5z" fill="#f1d58c" />
+    <path d="M70 104a5 5 0 1 1-4 8" stroke="#c9b3ea" stroke-width="2" fill="none" />
+    <path d="M36 94Q20 104 18 116" stroke="#6d4c9f" stroke-width="13" fill="none" stroke-linecap="round" />
+    <path d="M84 94Q100 98 104 88" stroke="#6d4c9f" stroke-width="13" fill="none" stroke-linecap="round" />
+    <circle cx="18" cy="118" r="6" fill="#f1c9a5" />
+    <circle cx="105" cy="86" r="6" fill="#f1c9a5" />
+    <path d="M107 84L116 60" stroke="#7d5a3a" stroke-width="4" stroke-linecap="round" />
+    <path class="quest-wand-spark" d="M116 50l2 5l5 1l-4 3l1 5l-4-3l-4 3l1-5l-4-3l5-1z" fill="#f6d36e" />
+    <circle cx="16" cy="130" r="11" fill="#d77f74" />
+    <path d="M7 126q9 4 18 0M6 132q10 3 20-1M10 122q6 10 4 18M20 121q-2 10 2 18" stroke="#b55e55" stroke-width="1.5" fill="none" />
+    <path d="M26 134Q40 146 34 132T52 140" stroke="#d77f74" stroke-width="2" fill="none" />
+    <path d="M42 64Q38 96 60 112Q82 96 78 64Z" fill="#e7e4ef" />
+    <path d="M48 80q6 8 0 18M60 84v22M72 80q-6 8 0 18" stroke="#c9c4d6" stroke-width="2" fill="none" />
+    <circle cx="60" cy="62" r="17" fill="#f1c9a5" />
+    <circle cx="60" cy="68" r="4.5" fill="#e3a88a" />
+    <path d="M47 74q13 10 26 0" fill="#e7e4ef" />
+    <circle cx="53" cy="60" r="2.6" fill="#2f2a27" /><circle cx="67" cy="60" r="2.6" fill="#2f2a27" />
+    <path d="M47 54l9 2M73 54l-9 2" stroke="#d9d4e4" stroke-width="3.5" stroke-linecap="round" />
+    <path d="M30 50Q60 40 90 50Q92 56 60 54Q28 56 30 50Z" fill="#5a3d8a" />
+    <path d="M38 48Q48 10 70 4Q86 2 92 14Q80 10 74 18Q80 30 82 48Z" fill="#5a3d8a" />
+    <path d="M39 44Q60 36 82 44" stroke="#f1d58c" stroke-width="5" fill="none" />
+    <path d="M62 22l2 4l4 .5l-3 3l.7 4l-3.7-2l-3.7 2l.7-4l-3-3l4-.5z" fill="#f1d58c" />
+    <circle cx="92" cy="15" r="3.5" fill="#f1d58c" />
+  </svg>
+) : (
+  <svg class="quest-atomo-art" viewBox="0 0 60 72" aria-hidden="true" focusable="false">
+    <ellipse cx="30" cy="69" rx="18" ry="2.5" fill="#3b2f4a" opacity=".18" />
+    <path d="M44 56Q58 52 56 36Q52 46 44 46Z" fill="#e8742a" />
+    <path d="M56 36Q55 42 51 44L52 38Z" fill="#fff3e6" />
+    <rect x="16" y="40" width="28" height="24" rx="10" fill="#c9d3dc" />
+    <rect x="16" y="40" width="28" height="6" rx="3" fill="#dfe6ec" />
+    <circle cx="30" cy="52" r="4.5" fill="#f6d36e" stroke="#e8742a" stroke-width="2" />
+    <path d="M20 64v4M40 64v4" stroke="#8a97a3" stroke-width="5" stroke-linecap="round" />
+    <path d="M30 6v6" stroke="#8a97a3" stroke-width="2" /><circle cx="30" cy="5" r="3" fill="#7ec8e3" />
+    <path d="M8 8l12 14h20l12-14l-3 22c0 9-8 16-19 16s-19-7-19-16z" fill="#e8742a" />
+    <path d="M16 32c4 0 7 2.6 14 2.6s10-2.6 14-2.6c-2 7-7 11-14 11s-12-4-14-11z" fill="#fff3e6" />
+    <circle cx="22" cy="27" r="2.6" fill="#1c2443" /><circle cx="38" cy="27" r="2.6" fill="#1c2443" />
+    <path d="M27.5 35.5h5L30 38.5z" fill="#1c2443" />
+  </svg>
+)}

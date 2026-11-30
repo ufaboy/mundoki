@@ -1,0 +1,122 @@
+---
+// Grade 2 friends held by Wizard Embrollo, one per chapter (see wizardQuest.ts):
+// market → Pipa the squirrel, river → Tuco the beaver, lake → Mora the owl,
+// mine → Ramón the mole, forest → Teo the deer, tower → Chispa the little dragon.
+// Drawn on a 120 × 120 box standing on its bottom edge; no ids, so the same
+// friend can appear several times on one page.
+interface Props {
+  place: string;
+  class?: string;
+}
+const { place, class: className } = Astro.props;
+---
+<svg class:list={['quest-friend-art', className]} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  <ellipse cx="60" cy="115" rx="32" ry="4" fill="#3b2f4a" opacity=".15" />
+  {place === 'market' && (
+    <g>
+      <path d="M44 104C10 100 6 62 22 44C34 30 54 34 50 52C46 66 30 70 36 88Z" fill="#c8743a" />
+      <path d="M40 96C20 92 16 66 26 52C32 44 42 46 40 56C37 68 26 74 34 90Z" fill="#e4a064" />
+      <ellipse cx="62" cy="86" rx="22" ry="25" fill="#d08345" />
+      <ellipse cx="64" cy="92" rx="12" ry="16" fill="#f3d6ac" />
+      <path d="M46 36l4-16l9 13zM68 33l9-14l3 16z" fill="#c8743a" />
+      <path d="M50 30l2-6l4 5zM73 28l4-6l1 7z" fill="#e4a064" />
+      <circle cx="63" cy="50" r="20" fill="#d08345" />
+      <ellipse cx="66" cy="59" rx="10" ry="7.5" fill="#f3d6ac" />
+      <circle cx="55" cy="47" r="3.4" fill="#2f2a27" /><circle cx="56.19" cy="45.81" r="1.19" fill="#ffffff" /><circle cx="71" cy="47" r="3.4" fill="#2f2a27" /><circle cx="72.19" cy="45.81" r="1.19" fill="#ffffff" />
+      <ellipse cx="67" cy="55" rx="2.6" ry="2" fill="#5a3a2a" />
+      <path d="M63 61q4 3 8 0" stroke="#5a3a2a" stroke-width="1.6" fill="none" stroke-linecap="round" />
+      <ellipse cx="50" cy="56" rx="4" ry="2.4" fill="#e88f7a" opacity=".6" />
+      <ellipse cx="64" cy="80" rx="7" ry="8" fill="#a8743f" />
+      <path d="M56 76q8-8 16 0z" fill="#6e4a2a" />
+      <path d="M55 80q-4 4 2 6M73 80q4 4-2 6" stroke="#d08345" stroke-width="5" fill="none" stroke-linecap="round" />
+      <ellipse cx="52" cy="111" rx="9" ry="4" fill="#b8682f" /><ellipse cx="74" cy="111" rx="9" ry="4" fill="#b8682f" />
+    </g>
+  )}
+  {place === 'river' && (
+    <g>
+      <g transform="rotate(-16 32 102)"><ellipse cx="32" cy="102" rx="22" ry="8" fill="#6b4a33" /><path d="M16 99h32M14 103h36M18 107h28M24 96v13M32 95v14M40 96v13" stroke="#8a6448" stroke-width="1.3" /></g>
+      <ellipse cx="62" cy="84" rx="26" ry="27" fill="#9a6a43" />
+      <ellipse cx="62" cy="90" rx="15" ry="17" fill="#d7b48a" />
+      <circle cx="42" cy="32" r="6.5" fill="#7f5636" /><circle cx="82" cy="32" r="6.5" fill="#7f5636" />
+      <circle cx="42" cy="32" r="3" fill="#c99a76" /><circle cx="82" cy="32" r="3" fill="#c99a76" />
+      <circle cx="62" cy="50" r="23" fill="#9a6a43" />
+      <ellipse cx="62" cy="60" rx="13" ry="9" fill="#d7b48a" />
+      <circle cx="52" cy="45" r="3.4" fill="#2f2a27" /><circle cx="53.19" cy="43.81" r="1.19" fill="#ffffff" /><circle cx="72" cy="45" r="3.4" fill="#2f2a27" /><circle cx="73.19" cy="43.81" r="1.19" fill="#ffffff" />
+      <ellipse cx="62" cy="54" rx="5.5" ry="3.6" fill="#3b2b22" />
+      <rect x="56.5" y="63" width="11" height="9" rx="2" fill="#ffffff" stroke="#c8b8a0" stroke-width="1" /><path d="M62 63v9" stroke="#c8b8a0" stroke-width="1" />
+      <path d="M44 80q-6 8 2 12M80 80q6 8-2 12" stroke="#9a6a43" stroke-width="7" fill="none" stroke-linecap="round" />
+      <ellipse cx="50" cy="111" rx="10" ry="4" fill="#5d4030" /><ellipse cx="74" cy="111" rx="10" ry="4" fill="#5d4030" />
+    </g>
+  )}
+  {place === 'lake' && (
+    <g>
+      <path d="M60 112C30 112 24 88 26 66C28 40 42 24 60 24C78 24 92 40 94 66C96 88 90 112 60 112Z" fill="#9b8468" />
+      <path d="M38 34l-4-14l14 8zM82 34l4-14l-14 8z" fill="#7d6a52" />
+      <path d="M60 108C42 108 38 92 40 80C42 70 50 66 60 66C70 66 78 70 80 80C82 92 78 108 60 108Z" fill="#efe3cc" />
+      <path d="M48 80q3 4 6 0M57 80q3 4 6 0M66 80q3 4 6 0M52 90q3 4 6 0M61 90q3 4 6 0M56 100q3 4 6 0" stroke="#c9b48e" stroke-width="1.6" fill="none" />
+      <path d="M28 70q-10 18 4 32M92 70q10 18-4 32" stroke="#7d6a52" stroke-width="9" fill="none" stroke-linecap="round" />
+      <circle cx="46" cy="48" r="13" fill="#ffffff" stroke="#e3cfa2" stroke-width="3" />
+      <circle cx="74" cy="48" r="13" fill="#ffffff" stroke="#e3cfa2" stroke-width="3" />
+      <circle cx="47" cy="49" r="6" fill="#2f2a27" /><circle cx="49.1" cy="46.9" r="2.1" fill="#ffffff" /><circle cx="73" cy="49" r="6" fill="#2f2a27" /><circle cx="75.1" cy="46.9" r="2.1" fill="#ffffff" />
+      <path d="M56 58l4 8l4-8z" fill="#e5a33f" />
+      <path d="M50 112l-3 5M54 112v5M66 112v5M70 112l3 5" stroke="#e5a33f" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+  {place === 'mine' && (
+    <g>
+      <path d="M60 113C32 113 24 96 26 76C28 56 42 44 60 44C78 44 92 56 94 76C96 96 88 113 60 113Z" fill="#6b6472" />
+      <ellipse cx="60" cy="92" rx="18" ry="16" fill="#8a8292" />
+      <path d="M28 54Q30 28 60 26Q90 28 92 54Z" fill="#f2c84b" />
+      <rect x="24" y="50" width="72" height="7" rx="3" fill="#d9a92e" />
+      <circle cx="60" cy="34" r="7" fill="#fff4c2" stroke="#d9a92e" stroke-width="2.5" />
+      <path d="M60 27l0-6M53 30l-4-4M67 30l4-4" stroke="#f7e08a" stroke-width="2" stroke-linecap="round" />
+      <circle cx="48" cy="66" r="2.4" fill="#2f2a27" /><circle cx="72" cy="66" r="2.4" fill="#2f2a27" />
+      <ellipse cx="60" cy="75" rx="7" ry="5" fill="#f2a3b5" />
+      <path d="M54 82q6 4 12 0" stroke="#3b3540" stroke-width="1.6" fill="none" stroke-linecap="round" />
+      <ellipse cx="44" cy="74" rx="4" ry="2.4" fill="#e88f9a" opacity=".55" /><ellipse cx="76" cy="74" rx="4" ry="2.4" fill="#e88f9a" opacity=".55" />
+      <g fill="#f2a3b5"><ellipse cx="34" cy="94" rx="9" ry="7" /><ellipse cx="86" cy="94" rx="9" ry="7" /></g>
+      <path d="M27 96l-3 5M31 99l-1 5M36 100l1 5M93 96l3 5M89 99l1 5M84 100l-1 5" stroke="#f7f1e6" stroke-width="2.2" stroke-linecap="round" />
+      <ellipse cx="48" cy="112" rx="9" ry="3.5" fill="#4f4956" /><ellipse cx="72" cy="112" rx="9" ry="3.5" fill="#4f4956" />
+    </g>
+  )}
+  {place === 'forest' && (
+    <g>
+      <path d="M36 88v24M46 90v22M74 90v22M84 88v24" stroke="#b57e4a" stroke-width="6" stroke-linecap="round" />
+      <ellipse cx="60" cy="82" rx="30" ry="15" fill="#c98e57" />
+      <ellipse cx="62" cy="88" rx="18" ry="7" fill="#f2dfc4" />
+      <g fill="#f7ead4"><circle cx="44" cy="76" r="2.5" /><circle cx="54" cy="72" r="2.5" /><circle cx="50" cy="82" r="2" /><circle cx="64" cy="74" r="2" /></g>
+      <path d="M30 78q-8-6-4-12" stroke="#c98e57" stroke-width="6" fill="none" stroke-linecap="round" />
+      <path d="M72 78Q74 60 80 52" stroke="#c98e57" stroke-width="13" fill="none" stroke-linecap="round" />
+      <path d="M72 30q-8-8-6-18M72 24l-8-2M76 30q8-8 6-18M76 24l8-2M100 32q4-10 0-18M100 24l7-4" stroke="#8a5f38" stroke-width="3.4" fill="none" stroke-linecap="round" />
+      <path d="M90 30q2-10-2-18M89 22l-7-3" stroke="#8a5f38" stroke-width="3.4" fill="none" stroke-linecap="round" />
+      <ellipse cx="70" cy="38" rx="6" ry="10" fill="#b57e4a" transform="rotate(-40 70 38)" />
+      <ellipse cx="98" cy="38" rx="6" ry="10" fill="#b57e4a" transform="rotate(40 98 38)" />
+      <ellipse cx="84" cy="46" rx="15" ry="14" fill="#c98e57" />
+      <ellipse cx="88" cy="54" rx="9" ry="6.5" fill="#f2dfc4" />
+      <circle cx="78" cy="44" r="3" fill="#2f2a27" /><circle cx="79.05" cy="42.95" r="1.05" fill="#ffffff" /><circle cx="92" cy="44" r="3" fill="#2f2a27" /><circle cx="93.05" cy="42.95" r="1.05" fill="#ffffff" />
+      <ellipse cx="90" cy="51" rx="3.4" ry="2.4" fill="#3b2b22" />
+      <ellipse cx="38" cy="113" rx="4" ry="2" fill="#5d4030" /><ellipse cx="82" cy="113" rx="4" ry="2" fill="#5d4030" />
+    </g>
+  )}
+  {place === 'tower' && (
+    <g>
+      <path d="M36 98Q12 104 10 86Q9 78 16 76" stroke="#5fa58a" stroke-width="9" fill="none" stroke-linecap="round" />
+      <path d="M10 70l8 4l-4 8z" fill="#f2b84b" />
+      <path d="M40 66Q18 52 22 36Q34 46 46 52Z" fill="#b48ad6" />
+      <path d="M80 66Q102 52 98 36Q86 46 74 52Z" fill="#b48ad6" />
+      <path d="M40 66Q24 54 26 42M80 66Q96 54 94 42" stroke="#9670bd" stroke-width="2" fill="none" />
+      <ellipse cx="60" cy="86" rx="25" ry="26" fill="#6fb59a" />
+      <ellipse cx="60" cy="92" rx="14" ry="18" fill="#f2e3a6" />
+      <path d="M50 82h20M48 90h24M49 98h22M52 106h16" stroke="#dcc681" stroke-width="1.6" />
+      <path d="M46 34l-4-12l10 8zM74 34l4-12l-10 8z" fill="#f2b84b" />
+      <circle cx="60" cy="48" r="22" fill="#6fb59a" />
+      <path d="M52 26l4-6l4 6zM60 25l4-7l4 7z" fill="#4f9478" />
+      <ellipse cx="60" cy="58" rx="12" ry="8" fill="#8fcab2" />
+      <circle cx="51" cy="45" r="4" fill="#2f2a27" /><circle cx="52.4" cy="43.6" r="1.4" fill="#ffffff" /><circle cx="69" cy="45" r="4" fill="#2f2a27" /><circle cx="70.4" cy="43.6" r="1.4" fill="#ffffff" />
+      <circle cx="56" cy="57" r="1.4" fill="#2f5a4a" /><circle cx="64" cy="57" r="1.4" fill="#2f5a4a" />
+      <path d="M54 63q6 4 12 0" stroke="#2f5a4a" stroke-width="1.8" fill="none" stroke-linecap="round" />
+      <ellipse cx="44" cy="55" rx="4" ry="2.4" fill="#f09aa6" opacity=".55" /><ellipse cx="76" cy="55" rx="4" ry="2.4" fill="#f09aa6" opacity=".55" />
+      <ellipse cx="48" cy="111" rx="9" ry="4" fill="#4f9478" /><ellipse cx="72" cy="111" rx="9" ry="4" fill="#4f9478" />
+    </g>
+  )}
+</svg>
