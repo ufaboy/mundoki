@@ -3,6 +3,11 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.7.1] - 2026-11-30
+
+### Changed
+- The Grade 3 house scene is redrawn: it now fills the whole frame, with a sky, drifting clouds, hills, neighbours' houses, trees, a pavement and a street. Before building starts, the empty lot shows Rosa's site strings and a faint outline of the planned house. Every house piece — brick pallets, foundation, walls, tiled roof, windows, door, moving truck, Canela and the party — has new, more detailed art; pieces still appear at the same missions as before.
+
 ## [2.7.0] - 2026-11-30
 
 ### Changed

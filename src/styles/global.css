@@ -973,7 +973,13 @@ input, select, textarea { font-size:var(--font-body); }
 .house-piece { transition:opacity .6s,transform .6s; transform-box:fill-box; }
 .house-piece.is-hidden { opacity:0; transform:translateY(-14px); }
 .house-count { font-weight:700; font-size:1rem; white-space:nowrap; }
-@media(prefers-reduced-motion:reduce) { .house-piece { transition:none; } }
+.house-adventure .city-scene-frame { background:#c3e2ef; border-color:#b6d3dc; }
+.house-adventure .city-scene-top { padding-bottom:10px; }
+.house-world { max-height:none; min-height:0; aspect-ratio:900 / 360; }
+.house-cloud { animation:house-cloud-drift 38s ease-in-out infinite alternate; }
+.house-cloud--slow { animation-duration:56s; }
+@keyframes house-cloud-drift { to { transform:translateX(40px); } }
+@media(prefers-reduced-motion:reduce) { .house-piece { transition:none; } .house-cloud { animation:none; } }
 
 /* A welcoming, grade-first entrance to mathematics. */
 .math-grade-shortcuts { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:10px; margin:0 0 24px; }.math-grade-shortcuts a { display:grid; place-items:center; min-height:54px; border:2px solid #d0dbbf; border-bottom-width:4px; border-radius:13px; background:#edf2e2; color:#4d6848; font-size:1.444rem; font-weight:700; text-decoration:none; }.math-grade-shortcuts a:nth-child(2n) { background:#e7efeb; border-color:#c6d9d0; }.math-grade-shortcuts a:hover { background:#dce8cc; border-color:#95b480; }
