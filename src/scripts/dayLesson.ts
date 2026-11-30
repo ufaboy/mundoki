@@ -45,6 +45,8 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
   questions.forEach(wire);
 
   const showProgress = () => {
+    // The place picture grows with each right answer (see DayScene.astro).
+    root.querySelector<HTMLElement>('[data-day-place-scene]')?.setAttribute('data-steps', String(done.filter(Boolean).length));
     progress.forEach((step, index) => {
       step.classList.toggle('is-done', done[index]);
       step.classList.toggle('is-now', index === current && !done[index]);

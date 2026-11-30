@@ -19,6 +19,7 @@ import HeroCharacter from '../shared/HeroCharacter.astro';
 import HeroText from '../shared/HeroText.astro';
 import MascotSvg from '../play/MascotSvg.astro';
 import GradeOneChecks from './GradeOneChecks.astro';
+import DayScene from './DayScene.astro';
 
 interface Props {
   locale: Locale;
@@ -67,6 +68,8 @@ const icons = {
     <p class="mk-label">{place.icon} {L('Lugar', 'Place')} {placeNumber} · {place.name[locale]}</p>
     <h1 class="mk-title">{adventure.title[locale]}</h1>
   </header>
+
+  <DayScene place={place.id} />
 
   <section class="mk-day__story" aria-label={L('Lo que pasa', 'What is happening')}>
     <div class="mk-day__hero"><HeroCharacter /></div>

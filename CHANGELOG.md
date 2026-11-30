@@ -3,6 +3,11 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.8.0] - 2026-11-30
+
+### Added
+- Every Grade 1 mission now opens with an illustrated picture of the place of the day, like the story scenes in Grades 2–7: getting ready at home, meeting friends on the street, the playground, the garden and the walk back home, with the sky moving from morning to sunset. Each right answer adds something to the picture — toys in the backpack and the door opening, friends arriving, a ball and a kite, a sprout that becomes a flower, lights in the windows and a photo of the day.
+
 ## [2.7.7] - 2026-11-30
 
 ### Changed
