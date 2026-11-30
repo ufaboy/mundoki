@@ -119,3 +119,24 @@ assert.equal(empty.weakSpots.length, 0);
 const sample = sampleFamilyReport('es-AR');
 assert.ok(sample.summary.missionsDone > 0 && sample.weakSpots.length === 1, 'the signed-out preview shows progress and one topic to review');
 console.log('PASS [Family report] missions done, Premium locks, weak-spot threshold, Buenos Aires days and streak, games, secundaria, preview');
+
+// ---------- Done marks and "continue" (scripts/missionResume.ts, content/missionResume.ts) ----------
+const { isMissionDone, nextMission } = await import('../scripts/missionResume');
+const { missionToken, gradeResumeTokens } = await import('../content/missionResume');
+const pulled = await post([]);
+assert.ok(Array.isArray(pulled.solvedChecks), 'a pull returns the solved questions');
+assert.ok(pulled.solvedChecks.includes('G02-01-L01:0') && pulled.solvedChecks.includes('G04-01-L01:0'), 'solved mission questions are listed');
+assert.ok(!pulled.solvedChecks.some((key: string) => key.startsWith('game:')), 'game rounds are not mission questions');
+assert.equal((await post([{ attemptId: 'g7', source: 'game', game: 'addition', level: 1, seed: 1, userAnswer: '1' }])).solvedChecks, undefined, 'only a pull sends the list');
+const token = missionToken('g03-01-l01');
+assert.match(token, /^G03-01-L01:\d+$/);
+const checks = Number(token.split(':')[1]);
+const all = new Set(Array.from({ length: checks }, (_, i) => `G03-01-L01:${i}`));
+assert.equal(isMissionDone(token, all), true);
+assert.equal(isMissionDone(token, new Set(['G03-01-L01:0'])), checks === 1, 'every question must be solved');
+assert.equal(isMissionDone('G99-01-L01:0', all), false, 'a mission without questions is never done');
+const grade3 = gradeResumeTokens('grade-3').split(' ');
+assert.ok(grade3.length > 30 && grade3[0].startsWith('G03-01-L01:'), 'grade tokens follow course order');
+assert.equal(nextMission(grade3, all), grade3[1].split(':')[0], 'continue goes to the first unfinished mission');
+assert.equal(nextMission([token], all), null, 'nothing left when all are done');
+console.log('PASS [Continue] pull lists solved questions, missions done only when every question is, next unfinished mission found');

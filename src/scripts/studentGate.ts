@@ -207,6 +207,16 @@ export function initStudentGate(): void {
     const fresh = current ? students.find((student) => student.id === current.id) : undefined;
     if (fresh) {
       if (JSON.stringify(fresh) !== JSON.stringify(current)) { setActiveStudent(fresh); applyLook(fresh); }
+      // Once per visit, take what this student solved on other devices (done marks, "continue").
+      const pulledKey = `mundoki_pulled:${fresh.id}`;
+      try {
+        if (!window.sessionStorage.getItem(pulledKey)) {
+          window.sessionStorage.setItem(pulledKey, '1');
+          void syncNow({ pull: true });
+        }
+      } catch {
+        // No session storage: the next student choice pulls instead.
+      }
       return;
     }
     if (current) clearActiveStudent();

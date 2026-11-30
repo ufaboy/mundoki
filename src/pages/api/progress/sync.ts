@@ -8,6 +8,7 @@ import {
   getSubscriptionFromStore,
   isAttemptProcessedInStore,
   isSubscriptionActive,
+  listStudentAttemptsInStore,
   jsonResponse,
   saveGameStateInStore,
 } from '../../../lib/db/d1Store';
@@ -203,9 +204,18 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse({ error: 'Progress changed. Retry synchronization.' }, 409);
   }
 
+  // A pull (nothing to send) also returns every mission question this student has solved,
+  // so a new device can mark finished missions and continue from the next one.
+  const solvedChecks = incomingAttempts.length === 0
+    ? [...new Set((await listStudentAttemptsInStore(student.id, env))
+        .filter((a) => a.correct && (a.source === 'mission' || a.source === 'practice') && a.lessonId && a.checkIndex !== null && !a.lessonId.startsWith('game:'))
+        .map((a) => `${a.lessonId!.toUpperCase()}:${a.checkIndex}`))]
+    : undefined;
+
   return jsonResponse({
     syncedAttemptIds: newlyProcessedIds,
     gameState: currentState,
     isPremiumEntitled: isPremium,
+    ...(solvedChecks ? { solvedChecks } : {}),
   });
 };

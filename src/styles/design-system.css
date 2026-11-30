@@ -2720,3 +2720,25 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A finished mission (scripts/missionResume.ts): a green check in the corner of its link. */
+[data-mission] { position: relative; }
+[data-mission][data-done='true']::after {
+  content: '✓';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #2f8a4f;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 3px #ffffff;
+  pointer-events: none;
+}
+.mk-done-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

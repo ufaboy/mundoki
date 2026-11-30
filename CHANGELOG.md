@@ -3,6 +3,13 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.10.2] - 2026-11-30
+
+### Added
+- Finished missions show a green check on every grade map (Grades 1–7).
+- The main button of each grade map ("Build", "Open the hangar!" and the others) and "Continue" on the home page now take the student to the first unfinished mission instead of always starting from the first one.
+- What a student solved on another device is brought in when they are chosen (and once per visit), so the checks and "continue" work everywhere; a right "new numbers" answer also counts as solving that mission question.
+
 ## [2.10.1] - 2026-11-30
 
 ### Changed

@@ -31,6 +31,20 @@ export function readCounted(): string[] {
   }
 }
 
+/** Adds questions the server knows this student solved (from another device, for example). */
+export function mergeCounted(keys: unknown[]): void {
+  const counted = new Set(readCounted());
+  const before = counted.size;
+  for (const key of keys) if (typeof key === 'string' && /^[A-Z0-9-]{3,32}:\d{1,2}$/.test(key)) counted.add(key);
+  if (counted.size === before) return;
+  try {
+    window.localStorage.setItem(studentScopedKey(COUNTED_KEY), JSON.stringify([...counted]));
+  } catch {
+    // Storage blocked: the marks come back with the next pull.
+  }
+  document.dispatchEvent(new CustomEvent('mundoki:progress-updated'));
+}
+
 /** Marks a question as counted; false when it already was. */
 function markCounted(lessonId: string, checkIndex: number): boolean {
   const key = `${lessonId}:${checkIndex}`;
@@ -76,6 +90,7 @@ export async function syncNow(options: { pull?: boolean } = {}): Promise<boolean
     });
     if (!response.ok) return false;
     const data = await response.json();
+    if (Array.isArray(data.solvedChecks) && readActiveStudent()?.id === student.id) mergeCounted(data.solvedChecks);
     if (data.gameState && readActiveStudent()?.id === student.id) {
       // Re-read: the student may have answered again while the request was in flight.
       const merged = reconcileSyncedState(loadLocalGameState(), data.gameState, data.syncedAttemptIds || [], Boolean(data.isPremiumEntitled));
@@ -119,6 +134,8 @@ export function recordPracticeAnswer(input: {
   lessonId?: string;
   checkIndex?: number;
 }): number {
+  // A right "new numbers" answer solves that mission question too (as in the family report).
+  if (input.isCorrect && input.lessonId && input.checkIndex !== undefined) mergeCounted([`${input.lessonId.toUpperCase()}:${input.checkIndex}`]);
   return record({
     attemptId: newAttemptId(),
     exerciseId: `practice-${input.skill}-s${input.seed}`,
