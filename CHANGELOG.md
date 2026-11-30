@@ -3,6 +3,11 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.10.3] - 2026-11-30
+
+### Added
+- Secundaria year pages mark finished lessons with a green check, and their Start button takes the student to the first unfinished lesson.
+
 ## [2.10.2] - 2026-11-30
 
 ### Added

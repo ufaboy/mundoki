@@ -5,6 +5,7 @@
 import type { Locale } from '../../math/core/types';
 import type { SecondaryCourse } from '../../content/secondary/model';
 import { buildSchoolLessonUrl } from '../../i18n/routes';
+import { gradeResumeTokens, missionToken } from '../../content/missionResume';
 import { GRADE_STORAGE_KEY } from '../../content/savedGrade';
 
 interface Props {
@@ -27,7 +28,7 @@ let lessonNumber = 0;
     <h1 class="mk-display">{course.title[locale]}</h1>
     <p class="mk-text">{course.intro[locale]}</p>
     <div>
-      <a class="mk-btn mk-btn--primary" href={buildSchoolLessonUrl(locale, course.gradeId, firstLesson.id)}>
+      <a class="mk-btn mk-btn--primary" href={buildSchoolLessonUrl(locale, course.gradeId, firstLesson.id)} data-resume={gradeResumeTokens(course.gradeId)}>
         <svg class="mk-icon mk-icon--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
         {es ? 'Empezar' : 'Start'}: {first.title[locale]}
       </a>
@@ -54,7 +55,7 @@ let lessonNumber = 0;
         <ol class="mk-missions">
           {pack.lessons.map((lesson) => (
             <li>
-              <a class="mk-mission" href={buildSchoolLessonUrl(locale, course.gradeId, lesson.id)}>
+              <a class="mk-mission" href={buildSchoolLessonUrl(locale, course.gradeId, lesson.id)} data-mission={missionToken(lesson.id)}>
                 <span class="mk-mission__num" aria-hidden="true">{++lessonNumber}</span>
                 <span class="mk-mission__title">{lesson.title[locale]}</span>
                 <svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
