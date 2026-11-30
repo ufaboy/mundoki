@@ -268,7 +268,8 @@ export interface AttemptRecord {
    * (G08–G12 ids), where it is the typed answer: a number or an "x;y" pair, and Grade 3
    * typed challenges, where it is the typed number.
    */
-  source?: 'practice' | 'mission';
+  /** 'game' rounds are only logged for the family report; they never change the game state. */
+  source?: 'practice' | 'mission' | 'game';
   skill?: string;
   lessonId?: string;
   checkIndex?: number;

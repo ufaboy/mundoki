@@ -1,4 +1,5 @@
 import {
+  GAME_TOPIC,
   evaluateSkillAnswer,
   evaluateSkillXYAnswer,
   generateSkillChallenge,
@@ -7,6 +8,7 @@ import {
   type SkillGameId,
 } from '../../math/arcade/skillGames';
 import type { Locale } from '../../math/core/types';
+import { recordGameRound } from '../missionProgress';
 import { readStoredHero, resizeCanvasToDisplaySize } from './canvasUtils';
 import type { SkillScene } from './sceneTypes';
 import { AdditionCylindersScene } from './scenes/additionCylinders';
@@ -217,6 +219,7 @@ export function initSkillGame(): void {
 
     let valA = 0;
     let valB: number | undefined = undefined;
+    let correct = false;
 
     if (isXY) {
       const xyRes = evaluateSkillXYAnswer(challenge, inputX?.value || '', inputY?.value || '');
@@ -230,6 +233,7 @@ export function initSkillGame(): void {
       }
       valA = xyRes.xValue;
       valB = xyRes.yValue;
+      correct = xyRes.isCorrect;
     } else {
       const evalRes = evaluateSkillAnswer(challenge, input?.value || '');
       if (!evalRes.valid || evalRes.numericValue === null) {
@@ -241,7 +245,18 @@ export function initSkillGame(): void {
         return;
       }
       valA = evalRes.numericValue;
+      correct = evalRes.isCorrect;
     }
+
+    // Every tried round goes to the family report; the server rebuilds it from (game, level, seed).
+    recordGameRound({
+      game: skill,
+      level: difficulty,
+      seed: challenge.seed,
+      answer: valB === undefined ? String(valA) : `${valA};${valB}`,
+      isCorrect: correct,
+      topicId: GAME_TOPIC[skill],
+    });
 
     busy = true;
     setInputsDisabled(true);

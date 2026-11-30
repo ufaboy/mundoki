@@ -5,6 +5,8 @@
 // numbers" and the next version appears with Átomo's hint, so pressing every
 // button in turn never unties a knot.
 import { questSceneState } from '../content/grade2/questScene';
+import type { TopicId } from '../math/core/types';
+import { recordMissionCheck, recordMissionMiss } from './missionProgress';
 
 const PAUSE_MS = 2500;
 
@@ -103,10 +105,13 @@ document.querySelectorAll<HTMLElement>('[data-quest-lesson]').forEach(root => {
   }, PAUSE_MS);
  };
 
- const answer = (question: HTMLElement, i: number, isCorrect: boolean, chosen?: HTMLElement) => {
+ const answer = (question: HTMLElement, i: number, isCorrect: boolean, value: string, chosen?: HTMLElement) => {
   if (i !== current || solved > i || paused) return;
   const variant = visible(question);
-  if (isCorrect) succeed(question, variant, i, chosen); else fail(question, variant);
+  // Counted for the child's results; the server rebuilds the shown version from its seed.
+  const report = { lessonId: root.dataset.lessonId!, checkIndex: i, answer: value, variantSeed: Number(variant.dataset.seed) || undefined, topicId: root.dataset.topicId as TopicId };
+  if (isCorrect) { recordMissionCheck(report); succeed(question, variant, i, chosen); }
+  else { recordMissionMiss(report); fail(question, variant); }
  };
 
  renderScene();
@@ -120,7 +125,7 @@ document.querySelectorAll<HTMLElement>('[data-quest-lesson]').forEach(root => {
   variants(question).forEach(variant => {
    const expected = Number(variant.dataset.answer);
    variant.querySelectorAll<HTMLButtonElement>('[data-quest-answer]').forEach(button => button.addEventListener('click', () => {
-    answer(question, i, Number(button.dataset.questAnswer) === expected, button);
+    answer(question, i, Number(button.dataset.questAnswer) === expected, String(button.dataset.questAnswer), button);
    }));
    const form = variant.querySelector<HTMLFormElement>('[data-quest-entry]');
    if (!form) return;
@@ -137,7 +142,7 @@ document.querySelectorAll<HTMLElement>('[data-quest-lesson]').forEach(root => {
      input.focus();
      return;
     }
-    answer(question, i, Number(input.value) === expected);
+    answer(question, i, Number(input.value) === expected, input.value);
    });
   });
   prepare(variants(question)[0]);

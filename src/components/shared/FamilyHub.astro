@@ -1,0 +1,244 @@
+---
+// Familia hub (adults): one tab per child with the progress report, the
+// children themselves (edit, delete, add), the subscription and the account.
+// Signed out, it shows the same report for a made-up child as a preview.
+// Decisions: memory "familia-hub-and-child-profiles" (2026-11-30).
+import type { Locale } from '../../math/core/types';
+import { GRADES_CATALOG } from '../../math/curriculum';
+import { HEROES, HERO_SKINS, type HeroId } from '../../content/heroes';
+import { buildAccountUrl, buildFamilyUrl, buildLoginUrl, buildPremiumUrl } from '../../i18n/routes';
+import { t } from '../../i18n/translations';
+import type { ChildProfile } from '../../lib/db/d1Store';
+import type { FamilyReport } from '../../lib/server/familyReport';
+import HeroCharacter from './HeroCharacter.astro';
+
+interface Props {
+  locale: Locale;
+  signedIn: boolean;
+  isPremium: boolean;
+  children: ChildProfile[];
+  report: FamilyReport | null;
+  maxChildren: number;
+}
+const { locale, signedIn, isPremium, children, report, maxChildren } = Astro.props;
+const es = locale === 'es-AR';
+const L = (spanish: string, english: string) => (es ? spanish : english);
+const percent = (value: number | null) => (value === null ? '—' : `${Math.round(value * 100)}%`);
+const gradeLabel = (gradeId: string) => GRADES_CATALOG.find((grade) => grade.id === gradeId)?.labelShort[locale].replace('.°', '.º') ?? gradeId;
+const dateLabel = (day: string | null) => (day ? new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—');
+const familyUrl = buildFamilyUrl(locale);
+const heroIds = Object.keys(HEROES) as HeroId[];
+const skinLabels = { light: t(locale, 'homeSkinLight'), brown: t(locale, 'homeSkinBrown'), dark: t(locale, 'homeSkinDark') };
+const statusLabel = {
+  done: L('Listo', 'Ready'),
+  progress: L('En camino', 'In progress'),
+  new: L('Sin empezar', 'Not started'),
+};
+const levelLabel = (level: number | null) => (level === null ? '—' : L(`Nivel ${level}`, `Level ${level}`));
+---
+<div class="mk-page mk-stack mk-stack--loose mk-family" data-family-hub data-locale={locale}>
+  <header class="mk-stack mk-stack--tight">
+    <h1 class="mk-title">{L('Familia', 'Family')}</h1>
+    <p class="mk-text">{L('Cómo van los chicos, sus perfiles, la suscripción y la cuenta. Todo en un lugar, solo para adultos.', 'How the children are doing, their profiles, the subscription and the account — in one place, for grown-ups.')}</p>
+  </header>
+
+  {!signedIn && (
+    <section class="mk-card mk-card--sky mk-stack" aria-labelledby="family-preview-title">
+      <h2 class="mk-heading" id="family-preview-title">{L('Así se ve el informe', 'This is what the report looks like')}</h2>
+      <p class="mk-text">{L('Con una cuenta de familia gratuita ves el avance de cada chico: misiones por grado, temas para repasar, días de práctica y juegos. Abajo hay un ejemplo con una nena inventada.', 'With a free family account you see each child’s progress: missions per grade, topics to review, practice days and games. Below is an example with a made-up child.')}</p>
+      <div class="mk-row">
+        <a class="mk-btn mk-btn--primary" href={`${buildLoginUrl(locale)}?mode=signup`}>{L('Crear cuenta de familia', 'Create a family account')}</a>
+        <a class="mk-btn" href={buildLoginUrl(locale)}>{L('Entrar', 'Sign in')}</a>
+      </div>
+    </section>
+  )}
+
+  {signedIn && children.length > 0 && (
+    <nav class="mk-family__tabs" aria-label={L('Chicos de la familia', 'Children in the family')}>
+      {children.map((child) => (
+        <a class="mk-family__tab" href={`${familyUrl}?child=${encodeURIComponent(child.id)}`} aria-current={report?.child.id === child.id ? 'page' : undefined} data-hero-skin={child.skin}>
+          <span class="mk-family__face"><HeroCharacter hero={child.hero as HeroId} /></span>
+          <span>{child.name}</span>
+        </a>
+      ))}
+    </nav>
+  )}
+
+  {signedIn && children.length === 0 && (
+    <section class="mk-card mk-stack">
+      <h2 class="mk-heading">{L('Todavía no hay chicos', 'No children yet')}</h2>
+      <p class="mk-text">{L('Sumá a tu hijo o hija para empezar a ver su informe.', 'Add your child to start seeing their report.')}</p>
+      <button type="button" class="mk-btn mk-btn--primary" data-family-add>{L('Sumar un chico', 'Add a child')}</button>
+    </section>
+  )}
+
+  {report && (
+    <article class="mk-stack mk-stack--loose" aria-label={L(`Informe de ${report.child.name}`, `${report.child.name}’s report`)}>
+      <section class="mk-card mk-stack" aria-labelledby="family-summary-title">
+        <div class="mk-row mk-row--between">
+          <h2 class="mk-heading" id="family-summary-title">{L(`Así va ${report.child.name}`, `How ${report.child.name} is doing`)}</h2>
+          <span class="mk-chip mk-chip--sky">{gradeLabel(report.child.grade)}</span>
+        </div>
+        <div class="mk-family__stats">
+          <div class="mk-stat"><span class="mk-stat__value">{report.summary.missionsDone}</span><span class="mk-label">{L('Misiones completas', 'Missions finished')}</span></div>
+          <div class="mk-stat"><span class="mk-stat__value">{report.summary.rightAnswers}</span><span class="mk-label">{L('Respuestas correctas', 'Right answers')}</span></div>
+          <div class="mk-stat"><span class="mk-stat__value">{percent(report.summary.accuracy)}</span><span class="mk-label">{L('Aciertos', 'Accuracy')}</span></div>
+          <div class="mk-stat"><span class="mk-stat__value">{report.summary.daysPractised}</span><span class="mk-label">{L('Días de práctica', 'Days practised')}</span></div>
+          <div class="mk-stat"><span class="mk-stat__value">{report.summary.bestStreak}</span><span class="mk-label">{L('Mejor racha (días seguidos)', 'Best streak (days in a row)')}</span></div>
+          <div class="mk-stat"><span class="mk-stat__value mk-family__date">{dateLabel(report.summary.lastDay)}</span><span class="mk-label">{L('Última vez', 'Last practice')}</span></div>
+        </div>
+        {report.summary.answers === 0 && <p class="mk-text">{L('Todavía no hay respuestas. El informe se llena a medida que juega.', 'No answers yet. The report fills in as they play.')}</p>}
+      </section>
+
+      <section class="mk-stack" aria-labelledby="family-grades-title">
+        <h2 class="mk-heading" id="family-grades-title">{L('Avance por grado', 'Progress by grade')}</h2>
+        {report.grades.map((grade) => (
+          <details class="mk-details mk-family__grade" open={grade.isProfileGrade}>
+            <summary>
+              <span>{grade.label}{grade.isProfileGrade && <span class="mk-chip mk-chip--leaf">{L('Su grado', 'Their grade')}</span>}</span>
+              <span class="mk-label">{grade.missionsDone} / {grade.missionsTotal} {grade.secondary ? L('lecciones', 'lessons') : L('misiones', 'missions')}</span>
+            </summary>
+            <ul class="mk-family__chapters">
+              {grade.chapters.map((chapter) => (
+                <li class:list={['mk-family__chapter', { 'is-locked': chapter.locked }]}>
+                  <div class="mk-row mk-row--between">
+                    <strong>{chapter.title}</strong>
+                    {chapter.locked
+                      ? <span class="mk-chip mk-chip--grape">🔒 Premium</span>
+                      : grade.secondary
+                        ? <span class:list={['mk-chip', { 'mk-chip--leaf': chapter.status === 'done', 'mk-chip--sun': chapter.status === 'progress' }]}>{statusLabel[chapter.status]}</span>
+                        : <span class="mk-label">{chapter.missionsDone} / {chapter.missionsTotal}</span>}
+                  </div>
+                  {!chapter.locked && !grade.secondary && (
+                    <div class="mk-progress" role="img" aria-label={`${chapter.missionsDone} / ${chapter.missionsTotal}`}><span style={`width:${chapter.missionsTotal ? Math.round((chapter.missionsDone / chapter.missionsTotal) * 100) : 0}%`}></span></div>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {!isPremium && grade.chapters.some((chapter) => chapter.locked) && (
+              <p class="mk-text"><a href={buildPremiumUrl(locale)}>{L('Los capítulos con candado se abren con Premium.', 'Locked chapters open with Premium.')}</a></p>
+            )}
+          </details>
+        ))}
+      </section>
+
+      <section class="mk-card mk-stack" aria-labelledby="family-weak-title">
+        <h2 class="mk-heading" id="family-weak-title">{L('Para repasar', 'Worth reviewing')}</h2>
+        {report.weakSpots.length === 0
+          ? <p class="mk-text">{L('Por ahora todo va bien. Acá aparecen los temas con muchos errores (5 respuestas o más y menos de 70 % de aciertos).', 'All going well for now. Topics with many mistakes show up here (5 answers or more and under 70% right).')}</p>
+          : <ul class="mk-family__weak">
+              {report.weakSpots.map((spot) => (
+                <li>
+                  <div><strong>{spot.title}</strong> <span class="mk-label">· {spot.gradeLabel}</span></div>
+                  <div class="mk-label">{L(`${percent(spot.accuracy)} de aciertos en ${spot.answers} respuestas`, `${percent(spot.accuracy)} right in ${spot.answers} answers`)}</div>
+                  <a class="mk-btn" href={spot.url}>{L('Repasar', 'Review')}</a>
+                </li>
+              ))}
+            </ul>}
+      </section>
+
+      <section class="mk-card mk-stack" aria-labelledby="family-games-title">
+        <h2 class="mk-heading" id="family-games-title">{L('Juegos de entrenamiento', 'Training games')}</h2>
+        <div class="mk-table-wrap">
+          <table class="mk-table">
+            <thead><tr><th scope="col">{L('Juego', 'Game')}</th><th scope="col">{L('Rondas', 'Rounds')}</th><th scope="col">{L('Aciertos', 'Accuracy')}</th><th scope="col">{L('Mejor nivel', 'Best level')}</th></tr></thead>
+            <tbody>
+              {report.training.map((game) => (
+                <tr><th scope="row">{game.title}</th><td>{game.rounds}</td><td>{percent(game.accuracy)}</td><td>{levelLabel(game.bestLevel)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </article>
+  )}
+
+  {signedIn && (
+    <section class="mk-card mk-stack" aria-labelledby="family-children-title">
+      <div class="mk-row mk-row--between">
+        <h2 class="mk-heading" id="family-children-title">{L('Chicos', 'Children')}</h2>
+        <span class="mk-label">{children.length} / {maxChildren}</span>
+      </div>
+      <ul class="mk-family__kids">
+        {children.map((child) => (
+          <li class="mk-family__kid" data-family-child={child.id} data-name={child.name}>
+            <div class="mk-row">
+              <span class="mk-family__face" data-hero-skin={child.skin}><HeroCharacter hero={child.hero as HeroId} /></span>
+              <div><strong>{child.name}</strong><div class="mk-label">{gradeLabel(child.grade)}</div></div>
+            </div>
+            <details class="mk-details">
+              <summary>{L('Editar', 'Edit')}</summary>
+              <form class="mk-stack" data-family-edit novalidate>
+                <div class="mk-field"><label for={`fam-name-${child.id}`}>{L('Nombre o apodo', 'First name or nickname')}</label><input class="mk-input" id={`fam-name-${child.id}`} name="name" maxlength="24" value={child.name} required /></div>
+                <div class="mk-field"><label for={`fam-grade-${child.id}`}>{L('Grado o año', 'Grade')}</label>
+                  <select class="mk-input" id={`fam-grade-${child.id}`} name="grade">
+                    {GRADES_CATALOG.map((grade) => <option value={grade.id} selected={grade.id === child.grade}>{grade.labelShort[locale].replace('.°', '.º')}</option>)}
+                  </select>
+                </div>
+                <div class="mk-field"><label for={`fam-hero-${child.id}`}>{t(locale, 'homePickHero')}</label>
+                  <select class="mk-input" id={`fam-hero-${child.id}`} name="hero">{heroIds.map((id) => <option value={id} selected={id === child.hero}>{HEROES[id].name}</option>)}</select>
+                </div>
+                <div class="mk-field"><label for={`fam-skin-${child.id}`}>{t(locale, 'homeSkinColour')}</label>
+                  <select class="mk-input" id={`fam-skin-${child.id}`} name="skin">{HERO_SKINS.map((skin) => <option value={skin} selected={skin === child.skin}>{skinLabels[skin]}</option>)}</select>
+                </div>
+                <p class="mk-field__error" role="alert" data-family-error hidden></p>
+                <button type="submit" class="mk-btn mk-btn--primary">{L('Guardar', 'Save')}</button>
+              </form>
+            </details>
+            <details class="mk-details">
+              <summary>{L('Borrar perfil', 'Delete profile')}</summary>
+              <form class="mk-stack" data-family-delete novalidate>
+                <p class="mk-text">{L(`Se borran para siempre ${child.name} y todo su avance. Para confirmar, escribí su nombre.`, `${child.name} and all of their progress will be deleted for good. To confirm, type their name.`)}</p>
+                <div class="mk-field"><label for={`fam-del-${child.id}`}>{L('Nombre', 'Name')}</label><input class="mk-input" id={`fam-del-${child.id}`} name="confirmName" autocomplete="off" /></div>
+                <p class="mk-field__error" role="alert" data-family-error hidden></p>
+                <button type="submit" class="mk-btn mk-family__danger">{L('Borrar para siempre', 'Delete for good')}</button>
+              </form>
+            </details>
+          </li>
+        ))}
+      </ul>
+      {children.length < maxChildren && <button type="button" class="mk-btn" data-family-add>+ {L('Sumar un chico', 'Add a child')}</button>}
+    </section>
+  )}
+
+  {signedIn && (
+    <section class="mk-card mk-stack" aria-labelledby="family-plan-title">
+      <h2 class="mk-heading" id="family-plan-title">{L('Suscripción', 'Subscription')}</h2>
+      <p class="mk-text">{isPremium ? L('Premium activo: todas las misiones y niveles para todos los chicos de la familia.', 'Premium is active: every mission and level for every child in the family.') : L('Plan gratuito: el primer capítulo de cada grado y el nivel 1 de los juegos. Premium abre todo para toda la familia.', 'Free plan: the first chapter of every grade and level 1 of the games. Premium opens everything for the whole family.')}</p>
+      <a class="mk-btn" href={buildPremiumUrl(locale)}>{isPremium ? L('Ver mi plan', 'See my plan') : L('Conocer Premium', 'See Premium')}</a>
+    </section>
+  )}
+
+  {signedIn && (
+    <section class="mk-card mk-stack" aria-labelledby="family-account-title">
+      <h2 class="mk-heading" id="family-account-title">{L('Cuenta y seguridad', 'Account and security')}</h2>
+      <p class="mk-text">{L('Correo, verificación en dos pasos y cierre de sesión.', 'Email, two-step verification and signing out.')}</p>
+      <a class="mk-btn" href={buildAccountUrl(locale)}>{L('Ir a la cuenta', 'Go to the account')}</a>
+    </section>
+  )}
+</div>
+
+<script>
+  import { initFamilyHub } from '../../scripts/familyHub';
+  initFamilyHub();
+</script>
+
+<style>
+  .mk-family__tabs { display: flex; flex-wrap: wrap; gap: var(--mk-s2); }
+  .mk-family__tab { display: inline-flex; align-items: center; gap: var(--mk-s2); min-height: 48px; padding: var(--mk-s1) var(--mk-s4) var(--mk-s1) var(--mk-s2); border: var(--mk-border) solid var(--mk-line-strong); border-radius: var(--mk-radius-pill); background: var(--mk-surface); color: var(--mk-ink); font-weight: var(--mk-weight-strong); text-decoration: none; }
+  .mk-family__tab:hover { background: var(--mk-sky-tint); border-color: var(--mk-sky); }
+  .mk-family__tab[aria-current='page'] { background: var(--mk-sky-tint); border-color: var(--mk-sky); box-shadow: inset 0 0 0 2px var(--mk-sky); }
+  .mk-family__face { display: block; width: 40px; height: 40px; overflow: hidden; flex: none; border-radius: var(--mk-radius-pill); background: var(--mk-sky-tint); }
+  .mk-family__face :global(.hero-art) { display: block; width: 62px; height: auto; margin: -2px 0 0 -11px; }
+  .mk-family__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mk-s3); }
+  @media (min-width: 48rem) { .mk-family__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .mk-family__date { font-size: var(--mk-text-body); }
+  .mk-family__grade > summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--mk-s2); }
+  .mk-family__grade > summary .mk-chip { margin-left: var(--mk-s2); }
+  .mk-family__chapters, .mk-family__weak, .mk-family__kids { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--mk-s3); }
+  .mk-family__chapter { display: grid; gap: var(--mk-s2); padding: var(--mk-s3) var(--mk-s4); border: var(--mk-border) solid var(--mk-line); border-radius: var(--mk-radius-sm); background: var(--mk-surface); }
+  .mk-family__chapter.is-locked { opacity: .75; }
+  .mk-family__weak li { display: grid; gap: var(--mk-s2); padding: var(--mk-s3) 0; border-bottom: 1px solid var(--mk-line); }
+  .mk-family__kid { display: grid; gap: var(--mk-s2); padding: var(--mk-s3) 0; border-bottom: 1px solid var(--mk-line); }
+  .mk-family__danger { border-color: var(--mk-danger); color: var(--mk-danger); }
+</style>

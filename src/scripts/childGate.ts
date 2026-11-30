@@ -159,6 +159,10 @@ export function initChildGate(): void {
   closeButton.addEventListener('click', () => dialog.close());
   backButton.addEventListener('click', () => (children.length ? showPicker() : showForm(true)));
   addButton.addEventListener('click', () => showForm(false));
+  // "Add a child" from the Familia hub (familyHub.ts).
+  document.addEventListener('mundoki:add-child', async () => {
+    if (await load()) showForm(children.length === 0);
+  });
   document.getElementById('mk-child-switch')?.addEventListener('click', async () => {
     if (await load()) showPicker();
   });

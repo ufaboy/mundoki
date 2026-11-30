@@ -117,6 +117,11 @@ export function buildAccountUrl(locale: Locale): string {
   return locale === 'en-US' ? '/en-us/account/' : '/es-ar/cuenta/';
 }
 
+/** Familia hub: children, their report, subscription and account (for adults). */
+export function buildFamilyUrl(locale: Locale): string {
+  return locale === 'en-US' ? '/en-us/family/' : '/es-ar/familia/';
+}
+
 export function buildLoginUrl(locale: Locale): string {
   return `/${localeToUrlPrefix(locale)}/login/`;
 }
@@ -134,4 +139,4 @@ export function buildTermsUrl(locale: Locale): string {
 }
 
 /** Which destination the header marks as current. */
-export type SiteNavId = 'home' | 'learn' | 'train' | 'progress' | 'premium' | 'account' | 'none';
+export type SiteNavId = 'home' | 'learn' | 'train' | 'progress' | 'premium' | 'account' | 'family' | 'none';

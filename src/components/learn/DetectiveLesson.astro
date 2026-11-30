@@ -1,4 +1,5 @@
 ---
+import { GRADES_CATALOG } from '../../math/curriculum';
 // Grade 7 mission page: "Agencia Lupa and the Riddles of the Sphinx".
 // Introductions and rewards may name the chosen hero, so they render through HeroText.
 import type { Locale } from '../../math/core/types';
@@ -22,6 +23,8 @@ const es = locale === 'es-AR';
 const index = GRADE_SEVEN_LESSONS.findIndex((l) => l.id === lessonId);
 const lesson = GRADE_SEVEN_LESSONS[index], mission = DETECTIVE_MISSIONS[index];
 if (!lesson || mission.id !== lesson.id) throw new Error(`Missing detective mission: ${lessonId}`);
+// Results bucket for this grade's mission answers (see missionProgress.ts).
+const topicId = GRADES_CATALOG.find((grade) => grade.id === 'grade-7')!.primaryTopicId;
 const chapter = DETECTIVE_CHAPTERS.find((c) => c.id === lesson.packageId)!;
 const next = nextDetectiveMission(lesson.id);
 const sourceNext = GRADE_SEVEN_LESSONS[index + 1];
@@ -29,7 +32,7 @@ const hints = getGradeSevenHints(lessonId);
 const lastInPackage = !sourceNext || sourceNext.packageId !== lesson.packageId;
 const capsule = lesson.id === 'G07-11-L01';
 ---
-<article class="city-adventure city-lesson detective-adventure" data-detective-root data-locale={locale}>
+<article class="city-adventure city-lesson detective-adventure" data-detective-root data-locale={locale} data-lesson-id={lesson.id} data-topic-id={topicId}>
  <nav class="city-top"><a href={`${buildGradeUrl(locale, 'grade-7')}#${lesson.packageId.toLowerCase()}`}>← {es ? 'Mapa del caso' : 'Case map'}</a><h1>{mission.title[locale]}</h1><span>{es ? 'MISIÓN' : 'MISSION'} {index + 1} / {GRADE_SEVEN_LESSONS.length}</span></nav>
  <header class="city-heading"><p><HeroText text={mission.introduction[locale]} /></p>{chapter.optional && <p class="det-optional">{es ? 'Expediente extra · podés volver al mapa y seguir el caso principal.' : 'Side case · you can return to the map and continue the main case.'}</p>}</header>
  <div class="city-scene-frame"><div class="city-scene-top"><span aria-hidden="true">🔎</span><span>Agencia Lupa</span><div aria-label={es ? 'Pasos de esta misión' : 'Mission steps'}>{lesson.checks.map((_, i) => <span data-detective-badge={i}>{i + 1}</span>)}</div></div><DetectiveScene kind={mission.scene} cards={lesson.checks.length} /><p class="det-caption">{es ? 'Escena del caso · los datos del desafío están abajo.' : 'Case scene · the challenge data are below.'}</p>{mission.rewards.map((reward, i) => <p class="city-reward" data-detective-reward={i} role="status" aria-live="polite" hidden><HeroText text={reward[locale]} /></p>)}</div>

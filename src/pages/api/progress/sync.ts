@@ -11,7 +11,8 @@ import {
   jsonResponse,
   saveGameStateInStore,
 } from '../../../lib/db/d1Store';
-import { isSecondaryLessonId, resolveMissionAttempt } from '../../../lib/server/missionAttempts';
+import { isSecondaryLessonId, resolveGameRound, resolveMissionAttempt } from '../../../lib/server/missionAttempts';
+import { FREE_SKILL_LEVEL } from '../../../content/premiumAccess';
 import { isFreeLesson } from '../../../content/premiumAccess';
 import { getRuntimeEnv } from '../../../lib/server/runtimeEnv';
 import { TopicId } from '../../../math/core/types';
@@ -30,6 +31,8 @@ export const prerender = false;
  *   way: a generated exercise is re-created from `(skill, seed)`, an authored question is
  *   looked up in the answer key. Each such exercise earns credit once per child.
  * - Progress belongs to a child: `childId` must name a child of the signed-in family.
+ * - Wrong mission answers and training-game rounds (`source: "game"`) are checked too and
+ *   kept for the family report only: they never change stars or the game state.
  */
 export const POST: APIRoute = async ({ request }) => {
   const env = await getRuntimeEnv();
@@ -58,6 +61,8 @@ export const POST: APIRoute = async ({ request }) => {
   let currentState = initialState;
   const newlyProcessedIds: string[] = [];
   const verifiedAttempts: AttemptRecord[] = [];
+  /** Checked answers kept for the family report only. */
+  const loggedAttempts: AttemptRecord[] = [];
   const seen = new Set<string>();
   const credited = new Set<string>();
 
@@ -78,6 +83,26 @@ export const POST: APIRoute = async ({ request }) => {
       continue;
     }
 
+    if (item.source === 'game') {
+      const round = resolveGameRound(item);
+      if (!round || (round.level > FREE_SKILL_LEVEL && !isPremium)) continue;
+      loggedAttempts.push({
+        attemptId,
+        exerciseId: `game-${round.game}-l${round.level}-s${round.seed}`,
+        topicId: round.topicId,
+        seed: round.seed,
+        difficulty: round.level,
+        userAnswer: String(item.userAnswer ?? '').trim(),
+        isCorrect: round.isCorrect,
+        timestamp: new Date().toISOString(),
+        syncedToServer: true,
+        source: 'game',
+        lessonId: `game:${round.game}`,
+      });
+      newlyProcessedIds.push(attemptId);
+      continue;
+    }
+
     if (item.source === 'practice' || item.source === 'mission') {
       const resolved = resolveMissionAttempt(item, child.id);
       if (!resolved) continue;
@@ -89,8 +114,22 @@ export const POST: APIRoute = async ({ request }) => {
       // Missions after a grade's first chapter need Premium (see content/premiumAccess.ts).
       if (resolved.source === 'mission' && resolved.lessonId && !isFreeLesson(resolved.lessonId) && !isPremium) continue;
 
-      // An authored question only counts when solved; a miss there is not recorded.
+      // A miss on an authored question earns nothing; it is only logged for the family report.
       if (!resolved.isCorrect && resolved.source === 'mission') {
+        loggedAttempts.push({
+          attemptId,
+          exerciseId: resolved.exerciseId,
+          topicId: resolved.topicId,
+          seed: resolved.seed,
+          difficulty: 1,
+          userAnswer,
+          isCorrect: false,
+          timestamp: new Date().toISOString(),
+          syncedToServer: true,
+          source: 'mission',
+          lessonId: resolved.lessonId,
+          checkIndex: resolved.checkIndex,
+        });
         newlyProcessedIds.push(attemptId);
         continue;
       }
@@ -159,7 +198,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
-    await saveGameStateInStore(child.id, currentState, env, verifiedAttempts, revision);
+    await saveGameStateInStore(child.id, currentState, env, [...verifiedAttempts, ...loggedAttempts], revision);
   } catch {
     return jsonResponse({ error: 'Progress changed. Retry synchronization.' }, 409);
   }

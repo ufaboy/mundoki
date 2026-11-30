@@ -113,6 +113,8 @@ export interface StoredDatabase {
   pending2faChallenges: Record<string, StoredPending2faChallenge>;
   /** Children of each family account; game states below are keyed by child id. */
   children?: StoredChild[];
+  /** Checked answers per child (the local twin of D1 `exercise_attempts`). */
+  attemptLog?: Record<string, StoredAttempt[]>;
   gameStates: Record<string, PlayerGameState>;
   processedAttemptIds: Record<string, boolean>;
   subscriptions: Record<string, StoredSubscription>;
@@ -141,6 +143,7 @@ export function loadDb(): StoredDatabase {
         twoFactors: parsed.twoFactors || {},
         pending2faChallenges: parsed.pending2faChallenges || {},
         children: parsed.children || [],
+        attemptLog: parsed.attemptLog || {},
         gameStates: parsed.gameStates || {},
         processedAttemptIds: parsed.processedAttemptIds || {},
         subscriptions: parsed.subscriptions || {},
@@ -547,6 +550,41 @@ export interface ChildProfile {
 
 export const MAX_CHILDREN = 4;
 
+/** One checked answer of a child, as the family report reads it. */
+export interface StoredAttempt {
+  topicId: string;
+  /** 'trainer', 'practice', 'mission' or 'game'. */
+  source: string;
+  /** Mission id, or 'game:<id>' for a training-game round. */
+  lessonId: string | null;
+  checkIndex: number | null;
+  /** Game level for 'game' rounds. */
+  difficulty: number;
+  correct: boolean;
+  createdAt: string;
+}
+
+/** Every checked answer of a child, oldest first. */
+export async function listChildAttemptsInStore(childId: string, env: RuntimeEnv): Promise<StoredAttempt[]> {
+  if (env.DB) {
+    const rows = await createD1DrizzleClient(env.DB)
+      .select({
+        topicId: exerciseAttempts.topicId,
+        source: exerciseAttempts.source,
+        lessonId: exerciseAttempts.lessonId,
+        checkIndex: exerciseAttempts.checkIndex,
+        difficulty: exerciseAttempts.difficulty,
+        correct: exerciseAttempts.serverVerifiedCorrect,
+        createdAt: exerciseAttempts.createdAt,
+      })
+      .from(exerciseAttempts)
+      .where(eq(exerciseAttempts.childId, childId))
+      .orderBy(asc(exerciseAttempts.createdAt));
+    return rows.map((row) => ({ ...row, correct: Boolean(row.correct) }));
+  }
+  return [...(loadDb().attemptLog?.[childId] ?? [])];
+}
+
 export class ChildLimitError extends Error {}
 
 function toProfile(child: Pick<StoredChild, 'id' | 'name' | 'grade' | 'hero' | 'skin'>): ChildProfile {
@@ -674,6 +712,7 @@ export async function deleteChildInStore(userId: string, childId: string, env: R
   const db = loadDb();
   db.children = (db.children || []).filter((item) => !(item.id === childId && item.userId === userId));
   delete db.gameStates[childId];
+  if (db.attemptLog) delete db.attemptLog[childId];
   saveDb(db);
   return true;
 }
@@ -841,8 +880,19 @@ export async function saveGameStateInStore(
     throw new Error('Concurrent progress update');
   }
   db.gameStates[childId] = state;
+  db.attemptLog = db.attemptLog || {};
+  const log = (db.attemptLog[childId] = db.attemptLog[childId] || []);
   for (const attempt of verifiedAttempts) {
     db.processedAttemptIds[attempt.attemptId] = true;
+    log.push({
+      topicId: attempt.topicId,
+      source: attempt.source ?? 'trainer',
+      lessonId: attempt.lessonId ?? null,
+      checkIndex: attempt.checkIndex ?? null,
+      difficulty: attempt.difficulty,
+      correct: attempt.isCorrect,
+      createdAt: attempt.timestamp || new Date().toISOString(),
+    });
   }
   saveDb(db);
 }

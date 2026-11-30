@@ -5,6 +5,8 @@
 // hint open, so pressing every button in turn never completes a mission.
 import {initialIslandState,answerIsland,nextIsland,islandStage,cleanIslandPreferences} from './islandState';
 import {checkSecondaryAnswer} from '../math/core/secondaryAnswer';
+import type {TopicId} from '../math/core/types';
+import {recordMissionCheck,recordMissionMiss} from './missionProgress';
 
 const PAUSE_MS=2500;
 const MAX_CHARS=12;
@@ -71,15 +73,18 @@ document.querySelectorAll<HTMLElement>('[data-island-root]').forEach(root=>{
    shown.querySelector<HTMLElement>('[data-island-question-title]')!.focus();
   },PAUSE_MS);
  };
- const answer=(question:HTMLElement,i:number,correct:boolean,chosen?:HTMLElement)=>{
+ const answer=(question:HTMLElement,i:number,correct:boolean,value:string,chosen?:HTMLElement)=>{
   if(i!==state.current||state.solved!==state.current||paused)return;
   const variant=visible(question);
-  if(correct)succeed(question,variant,i,chosen);else fail(question,variant);
+  // Counted for the child's results; the server rebuilds the shown version from its seed.
+  const report={lessonId:root.dataset.lessonId!,checkIndex:i,answer:value,variantSeed:Number(variant.dataset.seed)||undefined,topicId:root.dataset.topicId as TopicId};
+  if(correct){recordMissionCheck(report);succeed(question,variant,i,chosen);}
+  else{recordMissionMiss(report);fail(question,variant);}
  };
  questions.forEach((question,i)=>{
   variants(question).forEach(variant=>{
    variant.querySelectorAll<HTMLButtonElement>('[data-island-answer]').forEach(button=>button.addEventListener('click',()=>{
-    answer(question,i,Number(button.dataset.islandAnswer)===Number(variant.dataset.answer),button);
+    answer(question,i,Number(button.dataset.islandAnswer)===Number(variant.dataset.answer),String(button.dataset.islandAnswer),button);
    }));
    const form=variant.querySelector<HTMLFormElement>('[data-island-entry]');
    if(!form)return;
@@ -94,7 +99,7 @@ document.querySelectorAll<HTMLElement>('[data-island-root]').forEach(root=>{
     // Exact check: equal values count (2/4 = 1/2, 2,08 = 2.08); something that is not a number is not a try.
     const verdict=checkSecondaryAnswer({kind:'number',value:variant.dataset.value!},input.value);
     if(verdict==='invalid'){get('feedback').textContent=es?'Escribí un número con las teclas.':'Type a number with the keys.';input.focus();return;}
-    answer(question,i,verdict==='correct');
+    answer(question,i,verdict==='correct',input.value);
    });
   });
   prepare(variants(question)[0]);

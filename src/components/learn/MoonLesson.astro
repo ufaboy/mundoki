@@ -1,4 +1,5 @@
 ---
+import { GRADES_CATALOG } from '../../math/curriculum';
 import type { Locale } from '../../math/core/types';
 import { GRADE_FIVE_LESSONS, GRADE_FIVE_PROJECT } from '../../content/grade5';
 import { GRADE_FIVE_ASSESSMENTS } from '../../content/grade5/assessments';
@@ -18,12 +19,14 @@ const es=locale==='es-AR';
 const index=GRADE_FIVE_LESSONS.findIndex(l=>l.id===lessonId);
 const lesson=GRADE_FIVE_LESSONS[index],mission=MOON_MISSIONS[index];
 if(!lesson||mission.id!==lesson.id)throw new Error(`Missing moon mission: ${lessonId}`);
+// Results bucket for this grade's mission answers (see missionProgress.ts).
+const topicId=GRADES_CATALOG.find(grade=>grade.id==='grade-5')!.primaryTopicId;
 const hints=getGradeFiveHints(lesson.id);
 const chapter=MOON_CHAPTERS.find(c=>c.missions.some(m=>m.id===lesson.id))!;
 const next=GRADE_FIVE_LESSONS[index+1];
 const lastInPackage=!next||next.packageId!==lesson.packageId;
 ---
-<article class="city-adventure city-lesson moon-adventure" data-moon-root data-moon-lesson data-moon-index={index} data-locale={locale}>
+<article class="city-adventure city-lesson moon-adventure" data-moon-root data-moon-lesson data-moon-index={index} data-locale={locale} data-lesson-id={lesson.id} data-topic-id={topicId}>
  <nav class="city-top"><a href={`${buildGradeUrl(locale,'grade-5')}#${chapter.id}`}>← {es?'Mapa de la misión':'Mission map'}</a><h1>{mission.title[locale]}</h1><span>{es?'MISIÓN':'MISSION'} {index+1} / {GRADE_FIVE_LESSONS.length}</span></nav>
  <header class="city-heading"><p><HeroText text={mission.introduction[locale]}/></p></header>
  <div class="city-scene-frame"><div class="city-scene-top"><span data-moon-emblem-display aria-hidden="true">★</span><span data-moon-name-display>{es?'Misión Cóndor':'Cóndor mission'}</span><div aria-label={es?'Pasos de esta misión':'Mission steps'}>{lesson.checks.map((_,i)=><span data-moon-badge={i}>{i+1}</span>)}</div></div><MoonScene kind={mission.scene}/><p class="moon-scene-caption">{es?'Escena de la historia · los datos del desafío están abajo.':'Story scene · challenge data are below.'}</p><p class="city-reward" data-moon-reward role="status" aria-live="polite" hidden></p></div>

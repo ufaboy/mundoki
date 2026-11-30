@@ -6,7 +6,7 @@
 import type { TopicId } from '../math/core/types';
 import { checkSecondaryAnswer, joinPair, matchesValue, readRational, readsAsNumber, type SecondaryAnswerSpec } from '../math/core/secondaryAnswer';
 import { formatRational, normalizeRational } from '../math/core/fraction';
-import { readCounted, recordSecondaryAnswer } from './missionProgress';
+import { readCounted, recordMissionMiss, recordSecondaryAnswer } from './missionProgress';
 
 interface ClientData {
   lessonId: string;
@@ -70,6 +70,8 @@ function init(lesson: HTMLElement, data: ClientData) {
         recordSecondaryAnswer({ lessonId: data.lessonId, checkIndex: index, answer, topicId: data.topicId });
         return;
       }
+      // Kept for the family report only (weak spots); it earns nothing.
+      recordMissionMiss({ lessonId: data.lessonId, checkIndex: index, answer, topicId: data.topicId });
       const kind = spec.answer.kind === 'pair' ? 'pair' : 'number';
       const known = spec.answer.kind === 'choice' ? undefined : spec.errors.find((e) => matchesValue(kind, answer, e.value));
       say('retry', known ? known.note : T.retry);

@@ -90,6 +90,17 @@ export async function syncNow(options: { pull?: boolean } = {}): Promise<boolean
   }
 }
 
+/** Most answers a browser keeps waiting for the server; report-only ones stop being queued beyond it. */
+const MAX_PENDING = 300;
+
+/** Queues an answer kept only for the family report: it never changes stars or the game state. */
+function queueLogged(attempt: AttemptRecord): void {
+  const state = loadLocalGameState();
+  if (state.pendingSyncAttempts.length >= MAX_PENDING) return;
+  saveLocalGameState({ ...state, pendingSyncAttempts: [...state.pendingSyncAttempts, attempt] });
+  void syncNow();
+}
+
 function record(attempt: AttemptRecord): number {
   const { nextState } = applyExerciseOutcome(loadLocalGameState(), attempt, isPremium());
   saveLocalGameState(nextState);
@@ -104,6 +115,9 @@ export function recordPracticeAnswer(input: {
   optionIndex: number;
   isCorrect: boolean;
   topicId: TopicId;
+  /** The mission it was shown in, so the family report can place it. */
+  lessonId?: string;
+  checkIndex?: number;
 }): number {
   return record({
     attemptId: newAttemptId(),
@@ -117,7 +131,55 @@ export function recordPracticeAnswer(input: {
     syncedToServer: false,
     source: 'practice',
     skill: input.skill,
+    ...(input.lessonId ? { lessonId: input.lessonId, checkIndex: input.checkIndex } : {}),
   });
+}
+
+/**
+ * A wrong answer to a mission's own question (or to a version of it). It earns nothing;
+ * the server checks it and keeps it for the family report (weak spots).
+ */
+export function recordMissionMiss(input: {
+  lessonId: string;
+  checkIndex: number;
+  optionIndex?: number;
+  answer?: string;
+  variantSeed?: number;
+  topicId: TopicId;
+}): void {
+  queueLogged({
+    attemptId: newAttemptId(),
+    exerciseId: `mission-${input.lessonId}-c${input.checkIndex}${input.variantSeed ? `-v${input.variantSeed}` : ''}`,
+    topicId: input.topicId,
+    seed: input.checkIndex,
+    difficulty: 1,
+    userAnswer: input.answer ?? String(input.optionIndex),
+    ...(input.variantSeed ? { variantSeed: input.variantSeed } : {}),
+    isCorrect: false,
+    timestamp: new Date().toISOString(),
+    syncedToServer: false,
+    source: 'mission',
+    lessonId: input.lessonId,
+    checkIndex: input.checkIndex,
+  });
+}
+
+/** A training-game round (right or wrong). Kept for the family report only. */
+export function recordGameRound(input: { game: string; level: number; seed: number; answer: string; isCorrect: boolean; topicId: TopicId }): void {
+  queueLogged({
+    attemptId: newAttemptId(),
+    exerciseId: `game-${input.game}-l${input.level}-s${input.seed}`,
+    topicId: input.topicId,
+    seed: input.seed,
+    difficulty: input.level as 1 | 2 | 3,
+    userAnswer: input.answer,
+    isCorrect: input.isCorrect,
+    timestamp: new Date().toISOString(),
+    syncedToServer: false,
+    source: 'game',
+    game: input.game,
+    level: input.level,
+  } as AttemptRecord);
 }
 
 /**

@@ -6,7 +6,7 @@
 // pressing every button in turn never adds a house piece.
 import {houseSceneState,housePieceVisible,cleanHousePreferences,type HouseColor} from './houseState';
 import {showStars} from './missionPractice';
-import {recordMissionCheck} from './missionProgress';
+import {recordMissionCheck,recordMissionMiss} from './missionProgress';
 import type {TopicId} from '../math/core/types';
 
 const PAUSE_MS=2500;
@@ -104,7 +104,13 @@ document.querySelectorAll<HTMLElement>('[data-city-root]').forEach(root=>{
  const answer=(question:HTMLElement,i:number,isCorrect:boolean,value:string,chosen?:HTMLElement)=>{
   if(i!==current||solved>i||paused)return;
   const variant=visible(question);
-  if(isCorrect)succeed(variant,i,value,chosen);else fail(question,variant);
+  if(isCorrect)succeed(variant,i,value,chosen);
+  else{
+   // Kept for the family report only (weak spots); it earns nothing.
+   const seed=Number(variant.dataset.seed)||0;
+   recordMissionMiss({lessonId:root.dataset.lessonId!,checkIndex:i,answer:value,variantSeed:seed||undefined,topicId:root.dataset.topicId as TopicId});
+   fail(question,variant);
+  }
  };
  questions.forEach((question,i)=>{
   variants(question).forEach(variant=>{

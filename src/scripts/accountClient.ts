@@ -213,6 +213,8 @@ export function initLoginPage(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-auth-tab]').forEach((btn) => {
     btn.addEventListener('click', () => setMode(btn.dataset.authTab === 'signup' ? 'signup' : 'signin'));
   });
+  // Links such as Familia's "Create a family account" open the sign-up tab directly.
+  if (new URLSearchParams(window.location.search).get('mode') === 'signup' && document.querySelector('[data-auth-tab="signup"]')) setMode('signup');
 
   byId('btn-toggle-password')?.addEventListener('click', (event) => {
     const btn = event.currentTarget as HTMLButtonElement;

@@ -8,6 +8,7 @@ import { GRADE_FOUR_LESSONS, GRADE_FOUR_PROJECT } from '../../content/grade4';
 import { GRADE_FOUR_ASSESSMENTS } from '../../content/grade4/assessments';
 import { PLANE_MISSIONS, PLANE_CHAPTERS } from '../../content/grade4/planeAdventure';
 import { buildGradeUrl, buildSchoolLessonUrl } from '../../i18n/routes';
+import { GRADES_CATALOG } from '../../math/curriculum';
 import { getGradeFourHints } from '../../content/grade4/hints';
 import { gradeFourVariants } from '../../content/grade4/variants';
 import IslandWorkedDiagram from './IslandWorkedDiagram.astro';
@@ -30,13 +31,15 @@ const lastInPackage=!next||next.packageId!==lesson.packageId;
 // the others are generated with new numbers and bring their own model data.
 const VERSIONS=4;
 const pageSeed=Math.floor(Math.random()*2**31);
+// Results bucket for this grade's mission answers (see missionProgress.ts).
+const topicId=GRADES_CATALOG.find(grade=>grade.id==='grade-4')!.primaryTopicId;
 const versions=lesson.checks.map((check,i)=>[
- {...check,hint:hints[i],reward:mission.rewards[i],model:undefined,generated:false},
+ {...check,hint:hints[i],reward:mission.rewards[i],model:undefined,generated:false,seed:0},
  ...gradeFourVariants(lesson.id,i,check.prompt['en-US'],VERSIONS,pageSeed+i*104729).map(v=>({...v,reward:v.reward??mission.rewards[i],generated:true})),
 ]);
 const decimalKey=es?',':'.';
 ---
-<article class="city-adventure city-lesson island-adventure" data-island-root data-island-lesson data-island-index={index} data-locale={locale}>
+<article class="city-adventure city-lesson island-adventure" data-island-root data-island-lesson data-island-index={index} data-locale={locale} data-lesson-id={lesson.id} data-topic-id={topicId}>
  <nav class="city-top"><a href={`${buildGradeUrl(locale,'grade-4')}#${chapter.id}`}>← {es?'Mapa del viaje':'Trip map'}</a><h1>{mission.title[locale]}</h1><span>{es?'MISIÓN':'MISSION'} {index+1} / {GRADE_FOUR_LESSONS.length}</span></nav>
  <header class="city-heading"><p><HeroText text={mission.introduction[locale]}/></p></header>
  <div class="city-scene-frame"><div class="city-scene-top"><span data-island-name-display>{es?'Bitácora de vuelo':'Flight logbook'}</span><div aria-label={es?'Pasos de esta misión':'Mission steps'}>{lesson.checks.map((_,i)=><span data-island-badge={i}>{i+1}</span>)}</div></div><PlaneScene scene={mission.scene} locale={locale}/><p class="island-scene-caption">{es?'Escena de la historia · los datos del desafío están abajo.':'Story scene · challenge data are below.'}</p><p class="city-reward" data-island-reward role="status" aria-live="polite" hidden></p></div>
@@ -45,7 +48,7 @@ const decimalKey=es?',':'.';
  <section class="city-challenge">
  <p>{es?'Ahora te toca. Leé la pregunta y probá.':'Now it’s your turn. Read the question and try it.'}</p>
  {lesson.checks.map((check,i)=><div data-island-question={i} hidden={i!==0}><p class="city-kicker">{es?'DESAFÍO':'CHALLENGE'} {i+1} / {lesson.checks.length}</p>
- {versions[i].map((variant,k)=><div data-island-variant={k} data-input={variant.input??'choice'} data-answer={variant.answer} data-value={variant.input==='rational'?variant.value:undefined} hidden={k!==0}>
+ {versions[i].map((variant,k)=><div data-island-variant={k} data-seed={variant.seed} data-input={variant.input??'choice'} data-answer={variant.answer} data-value={variant.input==='rational'?variant.value:undefined} hidden={k!==0}>
   <div data-island-reward-source hidden><HeroText text={variant.reward[locale]}/></div>
   <h2 tabindex="-1" data-island-question-title>{variant.prompt[locale]}</h2>
   {variant.generated?<IslandModel locale={locale} lessonId={lesson.id} question={i} data={variant.model??null}/>:<IslandModel locale={locale} lessonId={lesson.id} question={i}/>}

@@ -2,8 +2,9 @@
 // Two kinds arrive from the client:
 //   source "practice"  a generated "new numbers" exercise — re-created here from (skill, seed)
 //   source "mission"   the mission's own question — looked up in the answer key, or, for a
-//                      Grade 3 version shown after a wrong answer, re-created from
+//                      Grade 2, 3 or 4 version shown after a wrong answer, re-created from
 //                      (lesson, check, variantSeed)
+//   source "game"      a round of a training game — re-created from (game, level, seed)
 // Nothing the client says about correctness is used.
 
 import type { TopicId } from '../../math/core/types';
@@ -12,7 +13,38 @@ import { findSecondaryItem } from '../../content/secondary';
 import { checkSecondaryAnswer, MAX_SECONDARY_ANSWER } from '../../math/core/secondaryAnswer';
 import { SECONDARY_LESSON_ID } from '../../game/core/gameState';
 import { generatePractice, isPracticeSkill, PRACTICE_TOPIC } from '../../math/practice/generators';
+import { GRADE_TWO_GENERATORS, gradeTwoVariant } from '../../content/grade2/variants';
 import { GRADE_THREE_GENERATORS, gradeThreeVariant, MAX_VARIANT_SEED } from '../../content/grade3/variants';
+import { GRADE_FOUR_GENERATORS, gradeFourVariant } from '../../content/grade4/variants';
+import {
+  evaluateSkillAnswer,
+  evaluateSkillXYAnswer,
+  GAME_TOPIC,
+  generateSkillChallenge,
+  SKILL_GAMES_META,
+  type SkillDifficulty,
+  type SkillGameId,
+} from '../../math/arcade/skillGames';
+
+interface ExpectedAnswer { answer: number; input?: 'number' | 'rational'; value?: string }
+
+/** Versions shown after a wrong answer, per grade: rebuilt here from (lesson, check, seed). */
+const VARIANT_SOURCES: { prefix: string; has: (lessonId: string, checkIndex: number) => boolean; build: (lessonId: string, checkIndex: number, seed: number) => ExpectedAnswer }[] = [
+  { prefix: 'G02-', has: (l, c) => Boolean(GRADE_TWO_GENERATORS[l]?.[c]), build: gradeTwoVariant },
+  { prefix: 'G03-', has: (l, c) => Boolean(GRADE_THREE_GENERATORS[l]?.[c]), build: gradeThreeVariant },
+  { prefix: 'G04-', has: (l, c) => Boolean(GRADE_FOUR_GENERATORS[l]?.[c]), build: gradeFourVariant },
+];
+
+function buildVariant(lessonId: string, checkIndex: number, seed: number): ExpectedAnswer | null {
+  const source = VARIANT_SOURCES.find((item) => lessonId.startsWith(item.prefix));
+  if (!source || !source.has(lessonId, checkIndex)) return null;
+  try {
+    const variant = source.build(lessonId, checkIndex, seed);
+    return { answer: variant.answer, input: variant.input, value: variant.value };
+  } catch {
+    return null;
+  }
+}
 
 /** Secundaria lesson ids: G08-07-L01 … G12-xx-Lxx. */
 export function isSecondaryLessonId(value: unknown): boolean {
@@ -78,6 +110,10 @@ export function resolveMissionAttempt(item: Record<string, unknown>, childId: st
     const seed = Number(item.seed);
     if (!isPracticeSkill(skill) || !Number.isSafeInteger(seed) || seed <= 0 || answer > 2) return null;
     const exercise = generatePractice(skill, seed);
+    // The mission it was shown in, only to place it in the family report (never for credit).
+    const lessonId = String(item.lessonId ?? '');
+    const checkIndex = Number(item.checkIndex);
+    const place = Number.isInteger(checkIndex) && findMissionCheck(lessonId, checkIndex) ? { lessonId, checkIndex } : {};
     return {
       source: 'practice',
       isCorrect: answer === exercise.answerIndex,
@@ -86,6 +122,7 @@ export function resolveMissionAttempt(item: Record<string, unknown>, childId: st
       seed: exercise.seed,
       creditId: `practice:${childId}:${skill}:${exercise.seed}`,
       skill,
+      ...place,
     };
   }
 
@@ -95,40 +132,29 @@ export function resolveMissionAttempt(item: Record<string, unknown>, childId: st
     if (!/^[A-Za-z0-9-]{3,32}$/.test(lessonId) || !Number.isInteger(checkIndex) || checkIndex < 0 || checkIndex > 20) return null;
     const key = findMissionCheck(lessonId, checkIndex);
     if (!key) return null;
-    // A Grade 3 version shown after a wrong answer: rebuild it from its seed.
-    // An exact typed value (Grade 4): equal values count, as on the page.
-    if (key.input === 'rational') {
-      if (item.variantSeed !== undefined && item.variantSeed !== null) return null;
-      const verdict = checkSecondaryAnswer({ kind: 'number', value: key.value ?? '' }, answerText);
-      if (verdict === 'invalid') return null;
-      return {
-        source: 'mission',
-        isCorrect: verdict === 'correct',
-        topicId: key.topicId,
-        exerciseId: `mission-${lessonId}-c${checkIndex}`,
-        seed: checkIndex,
-        creditId: `mission:${childId}:${lessonId}:${checkIndex}`,
-        lessonId,
-        checkIndex,
-      };
-    }
-    let expected: { answer: number; input?: 'number' | 'rational' } = { answer: key.answer, input: key.input };
+    // A version shown after a wrong answer (Grades 2–4) is rebuilt from its seed.
     const variantSeed = item.variantSeed === undefined || item.variantSeed === null ? 0 : Number(item.variantSeed);
     if (!Number.isSafeInteger(variantSeed) || variantSeed < 0 || variantSeed >= MAX_VARIANT_SEED) return null;
+    let expected: ExpectedAnswer = { answer: key.answer, input: key.input, value: key.value };
     if (variantSeed > 0) {
-      if (!GRADE_THREE_GENERATORS[lessonId]?.[checkIndex]) return null;
-      try {
-        const variant = gradeThreeVariant(lessonId, checkIndex, variantSeed);
-        expected = { answer: variant.answer, input: variant.input };
-      } catch {
-        return null;
-      }
+      const variant = buildVariant(lessonId, checkIndex, variantSeed);
+      if (!variant) return null;
+      expected = variant;
     }
-    // A typed number (up to 10,000) or a single option index.
-    if (!(expected.input === 'number' ? /^\d{1,5}$/ : /^\d$/).test(answerText)) return null;
+    let isCorrect: boolean;
+    if (expected.input === 'rational') {
+      // An exact typed value (Grade 4): equal values count, as on the page.
+      const verdict = checkSecondaryAnswer({ kind: 'number', value: expected.value ?? '' }, answerText);
+      if (verdict === 'invalid') return null;
+      isCorrect = verdict === 'correct';
+    } else {
+      // A typed number (up to 10,000) or a single option index.
+      if (!(expected.input === 'number' ? /^\d{1,5}$/ : /^\d$/).test(answerText)) return null;
+      isCorrect = Number(answerText) === expected.answer;
+    }
     return {
       source: 'mission',
-      isCorrect: Number(answerText) === expected.answer,
+      isCorrect,
       topicId: key.topicId,
       exerciseId: `mission-${lessonId}-c${checkIndex}${variantSeed ? `-v${variantSeed}` : ''}`,
       seed: variantSeed || checkIndex,
@@ -139,4 +165,38 @@ export function resolveMissionAttempt(item: Record<string, unknown>, childId: st
   }
 
   return null;
+}
+
+export interface ResolvedGameRound {
+  game: SkillGameId;
+  level: SkillDifficulty;
+  seed: number;
+  isCorrect: boolean;
+  topicId: TopicId;
+}
+
+/**
+ * A training game round: { game, level, seed, answer } where answer is "n" or "x;y" (Sea Cannon).
+ * The round is rebuilt from (game, level, seed). Null when malformed.
+ */
+export function resolveGameRound(item: Record<string, unknown>): ResolvedGameRound | null {
+  const game = String(item.game ?? '') as SkillGameId;
+  const meta = SKILL_GAMES_META.find((entry) => entry.id === game);
+  const level = Number(item.level);
+  const seed = Number(item.seed);
+  const answer = String(item.userAnswer ?? '').trim();
+  if (!meta || ![1, 2, 3].includes(level) || !Number.isSafeInteger(seed) || seed < 0 || answer.length > 32) return null;
+  const challenge = generateSkillChallenge(game, level as SkillDifficulty, seed);
+  let isCorrect: boolean;
+  if (meta.inputMode === 'xy') {
+    const [x, y] = answer.split(';');
+    const verdict = evaluateSkillXYAnswer(challenge, x ?? '', y ?? '');
+    if (!verdict.valid) return null;
+    isCorrect = verdict.isCorrect;
+  } else {
+    const verdict = evaluateSkillAnswer(challenge, answer);
+    if (!verdict.valid) return null;
+    isCorrect = verdict.isCorrect;
+  }
+  return { game, level: level as SkillDifficulty, seed, isCorrect, topicId: GAME_TOPIC[game] };
 }

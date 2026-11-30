@@ -3,6 +3,16 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.10.0] - 2026-11-30
+
+### Added
+- Familia hub for grown-ups (Familia button in the header): one tab per child with a progress report — a summary (missions finished, right answers, accuracy, days practised, best streak, last practice), progress per grade with chapter bars (locked chapters marked Premium, secundaria topics as ready / in progress / not started), topics worth reviewing (5 answers or more and under 70% right, with a link to practise), and training-game results (rounds, accuracy, best level).
+- Children can be edited (name, grade, hero) or deleted for good (confirmed by typing their name) from the hub, and new children added there. Signed-out visitors see a sample report and can create a family account.
+
+### Changed
+- Missions in every primary grade now count towards results, including the new-numbers versions in Grades 2 and 4, each checked on the server. Wrong answers and training-game rounds are checked too and kept only for the report; they never change stars.
+- Premium moved out of the children's menu into the Familia hub, and the "For parents" numbers left the Stars page.
+
 ## [2.9.0] - 2026-11-30
 
 ### Added

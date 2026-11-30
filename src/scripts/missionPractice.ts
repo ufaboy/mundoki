@@ -5,7 +5,7 @@
 
 import type { Locale, TopicId } from '../math/core/types';
 import { generatePractice, isPracticeSkill, missionOptionIndices, PRACTICE_TOPIC, type PracticeExercise } from '../math/practice/generators';
-import { recordMissionCheck, recordPracticeAnswer } from './missionProgress';
+import { recordMissionCheck, recordMissionMiss, recordPracticeAnswer } from './missionProgress';
 
 export interface QuestionParts {
   title: HTMLElement;
@@ -74,10 +74,15 @@ export function recordAnswer(
       optionIndex: shown[chosenPosition],
       isCorrect,
       topicId: PRACTICE_TOPIC[skill],
+      lessonId: mission.lessonId,
+      checkIndex: mission.checkIndex,
     });
   }
 
-  if (!isCorrect) return null;
+  if (!isCorrect) {
+    recordMissionMiss({ ...mission, optionIndex: chosenPosition });
+    return null;
+  }
   return recordMissionCheck({ ...mission, optionIndex: chosenPosition });
 }
 

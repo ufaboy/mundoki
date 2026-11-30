@@ -1,4 +1,6 @@
 import {initialMoonState,answerMoon,nextMoon,moonStage,cleanMoonPreferences} from './moonState';
+import type {TopicId} from '../math/core/types';
+import {recordMissionCheck,recordMissionMiss} from './missionProgress';
 document.querySelectorAll<HTMLElement>('[data-moon-root]').forEach(root=>{
  const es=root.dataset.locale==='es-AR';
  const get=<T extends HTMLElement>(name:string)=>root.querySelector<T>(`[data-moon-${name}]`)!;
@@ -27,7 +29,11 @@ document.querySelectorAll<HTMLElement>('[data-moon-root]').forEach(root=>{
  };
  questions.forEach((q,i)=>q.querySelectorAll<HTMLButtonElement>('[data-moon-answer]').forEach(b=>b.addEventListener('click',()=>{
   if(i!==state.current||state.solved!==state.current)return;
-  const updated=answerMoon(state,i,Number(b.dataset.moonAnswer)===Number(q.dataset.answer));
+  const correct=Number(b.dataset.moonAnswer)===Number(q.dataset.answer);
+  const updated=answerMoon(state,i,correct);
+  // Counted for the child's results (a miss only for the family report).
+  const report={lessonId:root.dataset.lessonId!,checkIndex:i,optionIndex:Number(b.dataset.moonAnswer),topicId:root.dataset.topicId as TopicId};
+  if(correct)recordMissionCheck(report);else recordMissionMiss(report);
   if(updated===state){get('feedback').textContent=es?'Probá otra vez. Mirá el ejemplo de arriba o pedí una pista.':'Try again. Look at the example above or ask for a hint.';return;}
   state=updated;q.querySelectorAll<HTMLButtonElement>('[data-moon-answer]').forEach(button=>{button.disabled=true;});b.classList.add('is-correct');q.querySelector<HTMLElement>('[data-moon-hint]')!.hidden=true;q.querySelector<HTMLElement>('[data-moon-explanation]')!.hidden=false;
   // The reward is rendered per hero by HeroText; copy it so CSS keeps choosing the hero.

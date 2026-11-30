@@ -26,14 +26,16 @@ export function gradeTwoVariant(lessonId: string, checkIndex: number, seed: numb
  * `count` versions with prompts that differ from each other and from `avoid`
  * (the authored challenge). Seeds come from `seed` so a page render is repeatable.
  */
-export function gradeTwoVariants(lessonId: string, checkIndex: number, avoid: string, count: number, seed: number): GradeTwoVariant[] {
+export function gradeTwoVariants(lessonId: string, checkIndex: number, avoid: string, count: number, seed: number): (GradeTwoVariant & { seed: number })[] {
   const seen = new Set([avoid]);
-  const variants: GradeTwoVariant[] = [];
+  const variants: (GradeTwoVariant & { seed: number })[] = [];
   for (let attempt = 0; variants.length < count && attempt < count * 20; attempt++) {
-    const variant = gradeTwoVariant(lessonId, checkIndex, (seed + attempt * 7919) >>> 0);
+    // Seeds stay in 1..2^31-1 so the server can rebuild the version to check an answer.
+    const variantSeed = 1 + ((seed + attempt * 7919) % (2 ** 31 - 1));
+    const variant = gradeTwoVariant(lessonId, checkIndex, variantSeed);
     if (seen.has(variant.prompt['en-US'])) continue;
     seen.add(variant.prompt['en-US']);
-    variants.push(variant);
+    variants.push({ ...variant, seed: variantSeed });
   }
   return variants;
 }

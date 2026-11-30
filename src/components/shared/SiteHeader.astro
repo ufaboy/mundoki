@@ -6,10 +6,9 @@
 import type { Locale } from '../../math/core/types';
 import { t } from '../../i18n/translations';
 import {
-  buildAccountUrl,
+  buildFamilyUrl,
   buildCatalogUrl,
   buildHomeUrl,
-  buildPremiumUrl,
   buildProgressUrl,
   buildTrainHubUrl,
   type SiteNavId,
@@ -53,15 +52,9 @@ const items = [
     icon: 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z',
     fill: true,
   },
-  {
-    href: buildPremiumUrl(locale),
-    label: t(locale, 'navPremium'),
-    current: activeNav === 'premium',
-    icon: 'M3 18h18v2H3zm0-2l2-9 4.5 4L12 5l2.5 6L19 7l2 9z',
-    fill: true,
-  },
 ];
-const familyCurrent = activeNav === 'account';
+// Premium, the account and the children's report live in the Familia hub (adults only).
+const familyCurrent = activeNav === 'account' || activeNav === 'family' || activeNav === 'premium';
 ---
 
 <header class="mk-ui mk-topbar mk-topbar--site">
@@ -90,7 +83,7 @@ const familyCurrent = activeNav === 'account';
       <span class="mk-topbar__label" id="mk-child-name"></span>
       <span class="mk-child-chip__sr">{es ? '· cambiar de chico' : '· switch child'}</span>
     </button>
-    <a class:list={['mk-btn', { 'is-current': familyCurrent }]} href={buildAccountUrl(locale)} aria-current={familyCurrent ? 'page' : undefined}>
+    <a class:list={['mk-btn', { 'is-current': familyCurrent }]} href={buildFamilyUrl(locale)} aria-current={familyCurrent ? 'page' : undefined}>
       <svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg>
       <span class="mk-topbar__label" id="header-account-link">{t(locale, 'navFamily')}</span>
     </a>
@@ -137,7 +130,7 @@ const familyCurrent = activeNav === 'account';
         </li>
       ))}
       <li>
-        <a href={buildAccountUrl(locale)} class:list={['mk-drawer__link', { 'is-current': familyCurrent }]} aria-current={familyCurrent ? 'page' : undefined}>
+        <a href={buildFamilyUrl(locale)} class:list={['mk-drawer__link', { 'is-current': familyCurrent }]} aria-current={familyCurrent ? 'page' : undefined}>
           <svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg>
           {t(locale, 'navFamily')}
         </a>

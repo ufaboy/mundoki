@@ -9,6 +9,16 @@ export type SkillGameId =
   | 'chain-ops';
 export type SkillDifficulty = 1 | 2 | 3;
 
+/** Results bucket of each training game (every id is a row of the D1 `topics` table). */
+export const GAME_TOPIC = {
+  addition: 'addition-subtraction',
+  subtraction: 'addition-subtraction',
+  'chain-ops': 'addition-subtraction',
+  multiplication: 'multiplication-division',
+  division: 'multiplication-division',
+  'sea-cannon': 'negative-numbers',
+} as const satisfies Record<SkillGameId, string>;
+
 export interface SkillGameMeta {
   id: SkillGameId;
   slugEs: string;

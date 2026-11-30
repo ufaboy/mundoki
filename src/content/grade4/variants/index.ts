@@ -25,19 +25,21 @@ export function gradeFourVariant(lessonId: string, checkIndex: number, seed: num
  * `count` versions with prompts that differ from each other and from `avoid`
  * (the authored challenge). Seeds come from `seed`, so a page render is repeatable.
  */
-export function gradeFourVariants(lessonId: string, checkIndex: number, avoid: string, count: number, seed: number): GradeFourVariant[] {
+export function gradeFourVariants(lessonId: string, checkIndex: number, avoid: string, count: number, seed: number): (GradeFourVariant & { seed: number })[] {
   const seen = new Set([avoid]);
-  const variants: GradeFourVariant[] = [];
+  const variants: (GradeFourVariant & { seed: number })[] = [];
   for (let attempt = 0; variants.length < count && attempt < count * 20; attempt++) {
+    // Seeds stay in 1..2^31-1 so the server can rebuild the version to check an answer.
+    const variantSeed = 1 + ((seed + attempt * 7919) % (2 ** 31 - 1));
     let variant: GradeFourVariant;
     try {
-      variant = gradeFourVariant(lessonId, checkIndex, (seed + attempt * 7919) >>> 0);
+      variant = gradeFourVariant(lessonId, checkIndex, variantSeed);
     } catch {
       continue; // A generator that cannot build this seed: try the next one.
     }
     if (seen.has(variant.prompt['en-US'])) continue;
     seen.add(variant.prompt['en-US']);
-    variants.push(variant);
+    variants.push({ ...variant, seed: variantSeed });
   }
   return variants;
 }

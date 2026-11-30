@@ -10,6 +10,7 @@ import { gradeTwoVariants } from '../../content/grade2/variants';
 import { GRADE_TWO_ASSESSMENTS } from '../../content/grade2/assessments';
 import { QUEST_MISSIONS, QUEST_CHAPTERS } from '../../content/grade2/wizardQuest';
 import { buildGradeUrl, buildSchoolLessonUrl } from '../../i18n/routes';
+import { GRADES_CATALOG } from '../../math/curriculum';
 import QuestStage from './QuestStage.astro';
 import GradeOneChecks from './GradeOneChecks.astro';
 import GradeTwoLab from './GradeTwoLab.astro';
@@ -27,9 +28,11 @@ const seed = Math.floor(Math.random() * 2 ** 31);
 // Mission 1 shows a place-value model of the price; these are the authored challenges' prices.
 const MAIN_MODELS = [461, 222];
 const versions = lesson.checks.map((check, i) => [
- { ...check, hint: hints[i], reward: mission.rewards[i], model: MAIN_MODELS[i] },
+ { ...check, hint: hints[i], reward: mission.rewards[i], model: MAIN_MODELS[i], seed: 0 },
  ...gradeTwoVariants(lessonId, i, check.prompt['en-US'], VERSIONS, seed + i * 104729).map(v => ({ ...v, reward: v.reward ?? mission.rewards[i] })),
 ]);
+// Results bucket for this grade's mission answers (see missionProgress.ts).
+const topicId = GRADES_CATALOG.find(grade => grade.id === 'grade-2')!.primaryTopicId;
 const next = GRADE_TWO_LESSONS[index + 1];
 const chapter = QUEST_CHAPTERS.find(c => index >= c.start && index < c.end)!;
 const lastInPackage = !next || next.packageId !== lesson.packageId;
@@ -37,7 +40,7 @@ const epilogue = es
  ? 'El bastón del mago ahora es un palo común. «Ganaron…», suspira Embrollo. {name} se acerca: «¿Venís con nosotros a la fiesta?». El mago sonríe por primera vez. Chispa enciende los faroles y todos van juntos a la Fiesta de los Faroles.'
  : 'The wizard’s staff is now just a plain stick. “You won…” Embrollo sighs. {name} comes closer: “Will you come to the festival with us?” The wizard smiles for the first time. Chispa lights the lanterns, and everyone goes to the Lantern Festival together.';
 ---
-<article class="road-trip road-lesson" data-quest-lesson data-locale={locale} data-mission-index={index}>
+<article class="road-trip road-lesson" data-quest-lesson data-locale={locale} data-mission-index={index} data-lesson-id={lessonId} data-topic-id={topicId}>
  <nav class="road-top"><a href={`${buildGradeUrl(locale, 'grade-2')}#quest-${chapter.id}`}>← {es ? 'Mapa de la aventura' : 'Adventure map'}</a><h1>{mission.title[locale]}</h1><span>{es ? 'MISIÓN' : 'MISSION'} {index + 1} / {QUEST_MISSIONS.length}</span></nav>
  <header class="road-heading"><p><HeroText text={mission.introduction[locale]} /></p></header>
  <QuestStage locale={locale} index={index} />
@@ -46,7 +49,7 @@ const epilogue = es
   <p>{es ? 'Ahora te toca. Leé la pregunta y probá.' : 'Now it’s your turn. Read the question and try it.'}</p>
   {lesson.packageId === 'G02-10' && <figure class="road-question-map"><figcaption>{es ? 'Plano para estos desafíos. ★: salida. ■: lugar bloqueado. 🦌 o 🏁: la meta. Un paso por casilla, sin diagonales.' : 'Map for these challenges. ★: start. ■: blocked square. 🦌 or 🏁: the goal. One square per step, no diagonal moves.'}</figcaption><table aria-label={es ? 'Plano del recorrido' : 'Route map'}><tbody>{lesson.scene.items.slice(0, 3).map(row => <tr>{row.split(' ').map(cell => <td>{cell}</td>)}</tr>)}</tbody></table></figure>}
   {lesson.checks.map((check, i) => <div data-quest-question={i} hidden={i !== 0}><p class="road-eyebrow">{es ? 'DESAFÍO' : 'CHALLENGE'} {i + 1} / {lesson.checks.length}</p>
-   {versions[i].map((variant, k) => <div data-quest-variant={k} data-answer={variant.answer} data-input={variant.input ?? 'choice'} hidden={k !== 0}>
+   {versions[i].map((variant, k) => <div data-quest-variant={k} data-seed={variant.seed} data-answer={variant.answer} data-input={variant.input ?? 'choice'} hidden={k !== 0}>
     <h2 tabindex="-1" data-quest-question-title>{variant.prompt[locale]}</h2>
     {index === 0 && <div class="road-place-model"><p>{es ? 'Tocá una cifra para ver cuánto vale.' : 'Tap a digit to see its value.'}</p><div class="road-place-columns">{String(variant.model ?? MAIN_MODELS[i]).split('').map(Number).map((digit, j) => {
      const unit = [100, 10, 1][j];

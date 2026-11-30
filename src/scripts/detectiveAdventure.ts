@@ -1,6 +1,8 @@
 // Grade 7 detective missions: challenge flow, pinned evidence cards, rewards,
 // and the optional story puzzles (riddles, capsule lock, final deduction).
 import { initialIslandState as initialState, answerIsland as answer, nextIsland as next, islandStage as stage } from './islandState';
+import type { TopicId } from '../math/core/types';
+import { recordMissionCheck, recordMissionMiss } from './missionProgress';
 
 document.querySelectorAll<HTMLElement>('[data-detective-root]').forEach((root) => {
   const es = root.dataset.locale === 'es-AR';
@@ -23,7 +25,11 @@ document.querySelectorAll<HTMLElement>('[data-detective-root]').forEach((root) =
     };
     questions.forEach((q, i) => q.querySelectorAll<HTMLButtonElement>('[data-detective-answer]').forEach((b) => b.addEventListener('click', () => {
       if (i !== state.current || state.solved !== state.current) return;
-      const updated = answer(state, i, Number(b.dataset.detectiveAnswer) === Number(q.dataset.answer));
+      const correct = Number(b.dataset.detectiveAnswer) === Number(q.dataset.answer);
+      const updated = answer(state, i, correct);
+      // Counted for the child's results (a miss only for the family report).
+      const report = { lessonId: root.dataset.lessonId!, checkIndex: i, optionIndex: Number(b.dataset.detectiveAnswer), topicId: root.dataset.topicId as TopicId };
+      if (correct) recordMissionCheck(report); else recordMissionMiss(report);
       if (updated === state) { get('feedback')!.textContent = es ? 'Todavía no. Revisá los datos o pedile una pista a Átomo.' : 'Not yet. Check the data or ask Átomo for a hint.'; return; }
       state = updated;
       q.querySelectorAll<HTMLButtonElement>('[data-detective-answer]').forEach((button) => { button.disabled = true; });
