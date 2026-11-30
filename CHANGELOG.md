@@ -3,6 +3,11 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.7.4] - 2026-11-30
+
+### Changed
+- The Grade 5 Cóndor mission scene is redrawn in every part of the trip. Base Patagonia has a sky with the Andes, a mission-control building with a radar dish, a lattice launch tower, and a detailed rocket with fins, a porthole and a nozzle that lifts off in flame and smoke. In space the ship has a cockpit, an engine glow and panelled solar wings, flying past a cratered Moon and a banded Mars. On the Moon, the lander has a gold descent stage and landing legs, the rover has spoked wheels, and Earth shines in the sky; Mars has dunes, rocks and a glass dome base with the flag; Phobos sits under a huge Mars; and the crew comes home under a striped parachute to a welcome table. Every animation and step reward works as before.
+
 ## [2.7.3] - 2026-11-30
 
 ### Changed

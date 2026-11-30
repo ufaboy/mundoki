@@ -1,39 +1,281 @@
 ---
 import type {MoonScene} from '../../content/grade5/moonAdventure';
 const {kind='hangar',preview=false}=Astro.props as {kind?:MoonScene;preview?:boolean};
-// Scene families: Earth (hangar, launch pad), Moon surface, open space, Mars surface, Phobos.
+// Story scene for Grade 5 (the Cóndor mission). `data-phase` (start → building →
+// complete) is set by the lesson script: `moon-built` appears after the first
+// correct answer, `moon-done` after the second; the moving groups (rocket parts,
+// cargo crate, ship, lander, rover, capsule) are animated in global.css.
+// Scene families: Base Patagonia on Earth, open space, the Moon, Mars, Phobos, home.
 const lunar=['landing','rover','research'].includes(kind);
 const martian=kind==='mars';
 const phobos=kind==='phobos';
 const flying=kind==='flight'||kind==='cruise';
 const space=lunar||flying||phobos;
-const sky=martian?'#c98b6b':space?'#182c50':'#e1eaf5';
-// The planet in the sky: Earth seen from the Moon, the Moon on the way there, Mars afterwards.
-const planet=lunar?'#7db7d1':kind==='flight'?'#e1dfd6':'#c8643c';
-const ground=martian?'#b4573a':phobos?'#8d8379':lunar?'#b7bdc7':'#a5b9b0';
-const crater=martian?'#93432c':phobos?'#6f665d':lunar?'#969eae':'#8fa79a';
+const home=kind==='home';
+const base=['hangar','hull','launch','tank','cargo','console'].includes(kind);
+const earth=base||home;
+const pad=['hangar','hull','launch'].includes(kind);
+// Fixed star field (no randomness, so server and client agree).
+const stars=Array.from({length:54},(_,i)=>[(i*197+37)%900,(i*83+11)%250+8,0.8+(i%4)*0.45]);
+const twinkles=[[85,70],[175,120],[310,50],[600,90],[710,45],[820,140],[460,30]];
+// Craters on airless ground: [x, y, rx].
+const craters=lunar?[[650,336,62],[150,346,36],[430,358,26],[800,352,22]]:phobos?[[640,336,70],[150,342,45],[420,355,30],[860,330,24]]:[];
+const rocks=martian?[[120,322,14],[260,340,9],[700,330,16],[790,350,10],[560,352,8]]:lunar?[[90,326,9],[560,344,7],[860,330,11]]:[];
+const groundFill=martian?'url(#moon-ground-mars)':phobos?'url(#moon-ground-phobos)':'url(#moon-ground-lunar)';
+const craterFill=martian?'#93432c':phobos?'#6f665d':'#8f97a6';
+const rimFill=phobos?'#a49a8f':'#d2d7de';
+const truss=[0,1,2,3,4,5];
 ---
 <div class="moon-stage" data-moon-stage data-kind={kind} data-phase={preview?'complete':'start'} aria-hidden="true">
 <svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg">
-<rect width="900" height="380" rx="24" fill={sky}/>
-{space&&<>{[[85,70],[175,120],[310,50],[600,90],[710,45],[820,140]].map(([x,y])=><path d={`M${x-4} ${y}h8m-4-4v8`} stroke="#fff0bd" stroke-width="2"/>)}{!phobos&&<circle cx="760" cy="95" r="46" fill={planet}/>}{lunar&&<path d="M728 72q33-25 50 13l-18 27-26-8z" fill="#83ba9f"/>}{kind==='cruise'&&<path d="M725 80q35-12 70 8M730 112q30 10 60-4" fill="none" stroke="#a24f2f" stroke-width="6"/>}</>}
-{phobos&&<><circle cx="700" cy="40" r="140" fill="#c8643c"/><path d="M590 30q110-40 220 10M600 80q100 25 200-5" fill="none" stroke="#a24f2f" stroke-width="10"/></>}
-{martian&&<><circle cx="760" cy="70" r="22" fill="#f1dcc0"/><path d="M60 110q60-20 120 0t120 0" fill="none" stroke="#dcae8e" stroke-width="10" stroke-linecap="round"/></>}
-{!flying&&<><path d="M0 310Q200 275 400 310T900 300V380H0Z" fill={ground}/><ellipse cx="650" cy="336" rx="65" ry="12" fill={crater}/>{(phobos||martian)&&<><ellipse cx="150" cy="342" rx="45" ry="9" fill={crater}/><ellipse cx="420" cy="355" rx="30" ry="6" fill={crater}/></>}</>}
-{['hangar','hull','launch'].includes(kind)&&<><path d="M220 310V60H370M235 85h120m-120 50h120m-120 50h120m-120 50h120" fill="none" stroke="#8495a9" stroke-width="10"/><path d="M335 60v70" stroke="#4c617b" stroke-width="5"/><path d="M180 315h410" stroke="#455e77" stroke-width="14"/>
-<g class:list={['moon-rocket',{'moon-assembly':kind==='hangar'||kind==='hull'}]}>
-<g class="moon-base"><path d="M400 245h100v57H400z" fill="var(--moon-paint,#378d8b)"/><path d="M400 255l-28 47h28m100-47 28 47h-28" fill="#e2a565"/></g>
-{kind!=='hangar'&&<g class:list={{'moon-installed':kind==='hull'}}><rect x="400" y="135" width="100" height="110" rx="8" fill="#f8f3e6"/><path d="M400 140q10-62 50-85 40 23 50 85z" fill="var(--moon-paint,#378d8b)"/><circle cx="450" cy="185" r="24" fill="#86b6d0" stroke="#536c86" stroke-width="7"/></g>}
-<text x="450" y="280" text-anchor="middle" fill="white" font-size="27" data-moon-emblem-display>★</text>
-{kind==='launch'&&<path class="moon-built moon-flame" d="M416 302q10 30 34 58 24-28 34-58" fill="#f5b85b"/>}
-</g></>}
-{kind==='tank'&&<><rect x="335" y="125" width="160" height="170" rx="35" fill="#e7edef" stroke="#526782" stroke-width="7"/><path class="moon-built" d="M495 215h70v85" fill="none" stroke="var(--moon-paint,#378d8b)" stroke-width="15"/><rect x="365" y="155" width="100" height="90" rx="12" fill="#273f5c"/><circle class="moon-done" cx="415" cy="200" r="25" fill="#89d5ba"/></>}
-{kind==='cargo'&&<><rect x="465" y="130" width="180" height="180" rx="35" fill="#f6f0e3" stroke="#536b83" stroke-width="6"/><rect x="490" y="185" width="125" height="125" fill="#253d59"/><path d="M180 310h440" stroke="#536b83" stroke-width="14"/><g class="moon-cargo"><rect x="260" y="240" width="75" height="65" rx="8" fill="#dfad70"/><path d="M295 240v65m-35-34h75" stroke="#a47349" stroke-width="5"/></g><rect class="moon-done" x="490" y="185" width="125" height="125" rx="8" fill="var(--moon-paint,#378d8b)"/></>}
-{(kind==='console'||kind==='research'||phobos)&&<><rect x="290" y="160" width="260" height="140" rx="20" fill="#536b83"/><rect x="312" y="180" width="216" height="85" rx="8" fill="#192e4c"/>{phobos?<g class="moon-built" fill="#89d5ba"><rect x="335" y="235" width="30" height="20"/><rect x="380" y="215" width="30" height="40"/><rect x="425" y="200" width="30" height="55"/><rect x="470" y="225" width="30" height="30"/></g>:<path class="moon-built" d="M330 240l30-35 35 22 35-30 35 35 40-20" fill="none" stroke="#89d5ba" stroke-width="6"/>}<path d="M625 300v-90m-35-50q35 70 70 0" fill="none" stroke="#c6d5df" stroke-width="12"/><path class="moon-done" d="M610 125q15-15 30 0m-45-20q30-30 60 0m-75-20q45-45 90 0" fill="none" stroke="#eac37c" stroke-width="5"/></>}
-{phobos&&<g class="moon-done"><rect x="150" y="270" width="50" height="40" rx="6" fill="#dfad70" stroke="#a47349" stroke-width="4"/><rect x="210" y="280" width="50" height="30" rx="6" fill="#dfad70" stroke="#a47349" stroke-width="4"/></g>}
-{flying&&<g class="moon-flight"><path d="M285 230l55-40 80 40-80 40z" fill="#f6f0e3"/><circle cx="347" cy="230" r="18" fill="#80bdd5"/><g class="moon-built" fill="var(--moon-paint,#378d8b)" stroke="#c4d4e8" stroke-width="4"><path d="M315 188v-55h65v55zm0 84v55h65v-55z"/></g></g>}
-{kind==='landing'&&<g class="moon-lander"><path class="moon-built" d="M375 210l-40 65h-25m170-65 40 65h25" fill="none" stroke="#d9b678" stroke-width="9"/><path d="M360 200v-70l65-35 65 35v70z" fill="#f0d6a1" stroke="#5f7186" stroke-width="5"/><rect x="393" y="130" width="65" height="44" rx="10" fill="#4e789a"/><path d="M370 205h110" stroke="#78899b" stroke-width="14"/></g>}
-{kind==='rover'&&<><path d="M660 300v-95h100v95" fill="#e0e4e8" stroke="#7c899e" stroke-width="5"/><g class="moon-rover"><path d="M240 270v-55h140v55z" fill="var(--moon-paint,#378d8b)"/><circle cx="262" cy="280" r="24" fill="#334b65"/><circle cx="357" cy="280" r="24" fill="#334b65"/><path d="M320 215v-40l40-20" fill="none" stroke="#d9b678" stroke-width="8"/><path class="moon-built" d="M270 215l7-28 28-8 24 16-10 20z" fill="#a5acb8" stroke="#59697e" stroke-width="3"/></g></>}
-{martian&&<><path d="M330 305V215h240v90z" fill="#e9e2d6" stroke="#6b5b52" stroke-width="5"/><g class="moon-built"><path d="M330 215q120-110 240 0z" fill="var(--moon-paint,#378d8b)" stroke="#6b5b52" stroke-width="5"/><path d="M390 215l30-58m60 58-30-58" stroke="#e9e2d6" stroke-width="4"/></g><rect x="425" y="245" width="50" height="60" rx="4" fill="#5d6f86"/><g class="moon-done"><path d="M610 305v-110" stroke="#5f6b78" stroke-width="5"/><path d="M612 197h60l-12 18 12 18h-60z" fill="#75aadb"/><circle cx="634" cy="215" r="7" fill="#f3cf7e"/></g></>}
-{kind==='home'&&<><g class="moon-capsule"><path d="M350 105q90-110 180 0z" fill="var(--moon-paint,#378d8b)"/><path d="M350 105l60 100m120-100-60 100m-30-100v100" stroke="#61748c" stroke-width="3"/><path d="M410 205h60l18 45h-96z" fill="#ece2ce" stroke="#536b83" stroke-width="5"/></g><g class="moon-done"><path d="M595 280h180m-165 0v45m150-45v45" stroke="#bc8c65" stroke-width="10"/><path d="M620 275v-20h30v20m35 0v-20h30v20" fill="#e5c582"/><circle cx="570" cy="270" r="12" fill="#d9a580"/><path d="M570 286v35m0-25-15 10m15-10 15 10" stroke="#425e79" stroke-width="10"/></g></>}
+<defs>
+ <linearGradient id="moon-sky-earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0e8"/><stop offset=".75" stop-color="#eef4ec"/></linearGradient>
+ <linearGradient id="moon-sky-space" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a36"/><stop offset="1" stop-color="#22406b"/></linearGradient>
+ <linearGradient id="moon-sky-mars" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99a73"/><stop offset="1" stop-color="#f0c9a6"/></linearGradient>
+ <linearGradient id="moon-ground-earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc596"/><stop offset="1" stop-color="#b3a878"/></linearGradient>
+ <linearGradient id="moon-ground-lunar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3c8d0"/><stop offset="1" stop-color="#9aa1ad"/></linearGradient>
+ <linearGradient id="moon-ground-mars" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2643f"/><stop offset="1" stop-color="#9c4a2f"/></linearGradient>
+ <linearGradient id="moon-ground-phobos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d9387"/><stop offset="1" stop-color="#7c7268"/></linearGradient>
+ <linearGradient id="moon-hull" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dde2"/><stop offset=".35" stop-color="#ffffff"/><stop offset="1" stop-color="#c9ced6"/></linearGradient>
+ <radialGradient id="moon-glow"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="moon-fire"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5b85b"/><stop offset="1" stop-color="#e0703a" stop-opacity="0"/></radialGradient>
+</defs>
+
+<!-- Skies. -->
+{earth&&<g>
+ <rect width="900" height="380" rx="24" fill="url(#moon-sky-earth)"/>
+ <circle cx="770" cy="78" r="60" fill="#fbe7a6" opacity=".45"/><circle cx="770" cy="78" r="28" fill="#f6d36e"/>
+ <g fill="#ffffff" opacity=".9"><path d="M90 92a14 14 0 0 1 20-12a20 20 0 0 1 36 4a12 12 0 0 1 6 22h-58a10 10 0 0 1-4-14z"/><path d="M560 58a10 10 0 0 1 14-9a14 14 0 0 1 26 3a9 9 0 0 1 4 16h-41a7 7 0 0 1-3-10z"/></g>
+ <path d="M0 250L80 190L140 226L230 160L320 220L420 176L520 230L610 168L700 214L800 172L900 220V330H0Z" fill="#b7c3d6"/>
+ <path d="M210 175L230 160L252 178L236 172ZM590 182L610 168L632 186L612 178ZM780 186L800 172L822 190L800 184ZM62 204L80 190L98 206Z" fill="#ffffff"/>
+ <path d="M0 310Q200 275 400 310T900 300V380H0Z" fill="url(#moon-ground-earth)"/>
+ <g fill="#9fae6a">{[[40,322],[150,340],[620,330],[720,352],[860,326],[560,360]].map(([x,y])=><ellipse cx={x} cy={y} rx="12" ry="5"/>)}</g>
+</g>}
+{space&&<g>
+ <rect width="900" height="380" rx="24" fill="url(#moon-sky-space)"/>
+ <ellipse cx="230" cy="110" rx="220" ry="70" fill="#6b5aa8" opacity=".12"/>
+ <ellipse cx="620" cy="190" rx="200" ry="60" fill="#3f7fb5" opacity=".12"/>
+ <g fill="#ffffff">{stars.map(([x,y,r])=><circle cx={x} cy={y} r={r} opacity=".75"/>)}</g>
+ {twinkles.map(([x,y])=><path d={`M${x-6} ${y}h12M${x} ${y-6}v12`} stroke="#fff0bd" stroke-width="2" stroke-linecap="round"/>)}
+</g>}
+{martian&&<g>
+ <rect width="900" height="380" rx="24" fill="url(#moon-sky-mars)"/>
+ <circle cx="760" cy="70" r="40" fill="#fbeedd" opacity=".35"/><circle cx="760" cy="70" r="18" fill="#f8eadb"/>
+ <path d="M60 110q60-20 120 0t120 0M520 140q50-14 100 0t100 0" fill="none" stroke="#f3d6bd" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+ <path d="M0 260L120 214L200 240L330 196L460 246L600 206L720 240L900 210V300H0Z" fill="#cf8a64"/>
+</g>}
+
+<!-- Planets in the sky: Earth from the Moon, the Moon on the way there, Mars afterwards, Mars above Phobos. -->
+{lunar&&<g>
+ <circle cx="760" cy="95" r="62" fill="url(#moon-glow)"/>
+ <circle cx="760" cy="95" r="46" fill="#5ea3d0"/>
+ <path d="M728 72q20-18 40-6t10 22l-18 24l-24-6q-14-14-8-34zM782 120q14-4 18 6l-10 10q-12-2-8-16z" fill="#7cb86a"/>
+ <path d="M732 98q14 4 26-2M770 84q10 2 18-4M744 124q12 3 22-2" stroke="#ffffff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>
+ <path d="M760 49a46 46 0 0 1 0 92a34 46 0 0 0 0-92z" fill="#0d1a36" opacity=".35"/>
+</g>}
+{kind==='flight'&&<g>
+ <circle cx="760" cy="95" r="60" fill="url(#moon-glow)"/>
+ <circle cx="760" cy="95" r="46" fill="#dcdbd4"/>
+ {[[742,80,9],[775,108,12],[778,74,6],[748,118,5]].map(([x,y,r])=><circle cx={x} cy={y} r={r} fill="#b9b8b0"/>)}
+ <path d="M760 49a46 46 0 0 1 0 92a34 46 0 0 0 0-92z" fill="#0d1a36" opacity=".3"/>
+</g>}
+{kind==='cruise'&&<g>
+ <circle cx="760" cy="95" r="60" fill="#e0703a" opacity=".15"/>
+ <circle cx="760" cy="95" r="46" fill="#c8643c"/>
+ <path d="M718 84q40-14 84 4M716 108q44 12 86-4" fill="none" stroke="#a24f2f" stroke-width="7" stroke-linecap="round"/>
+ <path d="M742 53q18-8 36 0q-18 6-36 0z" fill="#f6efe6"/>
+ <path d="M760 49a46 46 0 0 1 0 92a34 46 0 0 0 0-92z" fill="#0d1a36" opacity=".3"/>
+</g>}
+{phobos&&<g>
+ <circle cx="700" cy="40" r="150" fill="#e0703a" opacity=".12"/>
+ <circle cx="700" cy="40" r="140" fill="#c8643c"/>
+ <path d="M572 26q128-44 256 10M590 82q110 28 220-6M610 130q80 18 170-4" fill="none" stroke="#a24f2f" stroke-width="10" stroke-linecap="round"/>
+ <path d="M640 150q60 10 120-4" stroke="#d98a62" stroke-width="6" fill="none"/>
+</g>}
+
+<!-- Airless or dusty ground with craters and rocks. -->
+{(lunar||martian||phobos)&&<g>
+ <path d="M0 310Q200 275 400 310T900 300V380H0Z" fill={groundFill}/>
+ {martian&&<path d="M0 340Q240 318 460 340T900 334V380H0Z" fill="#a9532f" opacity=".6"/>}
+ {craters.map(([x,y,rx])=><g><ellipse cx={x} cy={y-2} rx={rx+4} ry={rx*0.2+3} fill={rimFill} opacity=".8"/><ellipse cx={x} cy={y} rx={rx} ry={rx*0.2} fill={craterFill}/></g>)}
+ {rocks.map(([x,y,r])=><g><ellipse cx={x} cy={y} rx={r} ry={r*0.7} fill={martian?'#7f3a24':'#7d8493'}/><ellipse cx={x-r*0.3} cy={y-r*0.25} rx={r*0.4} ry={r*0.25} fill="#ffffff" opacity=".2"/></g>)}
+</g>}
+
+<!-- Base Patagonia: mission control with a radar dish. -->
+{base&&<g>
+ <rect x="30" y="236" width="120" height="76" rx="6" fill="#e9e4d6" stroke="#7c899e" stroke-width="3"/>
+ <rect x="30" y="236" width="120" height="12" fill="var(--moon-paint,#378d8b)"/>
+ {[0,1,2].map(i=><rect x={44+i*36} y="258" width="24" height="18" rx="3" fill="#86b6d0" stroke="#536c86" stroke-width="2"/>)}
+ <rect x="76" y="284" width="26" height="28" fill="#5d6f86"/>
+ <path d="M120 236V208" stroke="#7c899e" stroke-width="4"/><path d="M100 206Q120 176 144 194Z" fill="#dfe6ea" stroke="#7c899e" stroke-width="3"/><path d="M124 196L136 186" stroke="#7c899e" stroke-width="2"/>
+</g>}
+
+<!-- Launch pad and the rocket, built in two stages. -->
+{pad&&<g>
+ <g stroke="#8495a9" stroke-width="5" fill="none">
+  <path d="M212 310V58M258 310V58M206 58H262"/>
+  {truss.map(i=><path d={`M212 ${70+i*40}L258 ${110+i*40}M258 ${70+i*40}L212 ${110+i*40}M212 ${70+i*40}H258`} stroke-width="3"/>)}
+  <path d="M258 70H392M258 150H398" stroke-width="7" stroke="#6b7f96"/>
+ </g>
+ <path d="M335 70v54" stroke="#4c617b" stroke-width="4"/>
+ <circle cx="235" cy="52" r="5" fill="#e0703a"/>
+ <rect x="180" y="308" width="440" height="16" fill="#455e77"/>
+ <path d="M190 308h20l-8 16h-20zM230 308h20l-8 16h-20zM550 308h20l-8 16h-20zM590 308h20l-8 16h-20z" fill="#e9c46a"/>
+ <g class:list={['moon-rocket',{'moon-assembly':kind==='hangar'||kind==='hull'}]}>
+  <g class="moon-base">
+   <path d="M424 302h52l10 12h-72z" fill="#6b7680"/>
+   <path d="M400 258Q372 272 366 304H400Z" fill="#e2a565" stroke="#a46f3b" stroke-width="2.5"/>
+   <path d="M500 258Q528 272 534 304H500Z" fill="#e2a565" stroke="#a46f3b" stroke-width="2.5"/>
+   <rect x="400" y="245" width="100" height="58" fill="var(--moon-paint,#378d8b)" stroke="#2f4b54" stroke-width="2.5"/>
+   <rect x="400" y="245" width="100" height="7" fill="#ffffff" opacity=".35"/>
+   <path d="M472 245V303" stroke="#ffffff" stroke-opacity=".25" stroke-width="10"/>
+  </g>
+  {kind!=='hangar'&&<g class:list={{'moon-installed':kind==='hull'}}>
+   <rect x="400" y="135" width="100" height="110" fill="url(#moon-hull)" stroke="#7c899e" stroke-width="2.5"/>
+   <path d="M400 180H500M400 222H500" stroke="#b9c1cc" stroke-width="2"/>
+   {[410,490].map(x=><g fill="#9aa4b2">{[145,160,195,210,232].map(y=><circle cx={x} cy={y} r="1.8"/>)}</g>)}
+   <path d="M400 140Q408 82 450 52Q492 82 500 140Z" fill="var(--moon-paint,#378d8b)" stroke="#2f4b54" stroke-width="2.5"/>
+   <path d="M420 120Q428 88 446 70" stroke="#ffffff" stroke-opacity=".4" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <rect x="398" y="134" width="104" height="8" rx="2" fill="#2f4b54"/>
+   <circle cx="450" cy="190" r="24" fill="#536c86"/><circle cx="450" cy="190" r="18" fill="#86b6d0"/>
+   <path d="M440 182q6-6 14-4" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>}
+  <text x="450" y="283" text-anchor="middle" fill="white" font-size="27" data-moon-emblem-display>★</text>
+  {kind==='launch'&&<g class="moon-built moon-flame">
+   <ellipse cx="450" cy="336" rx="70" ry="40" fill="url(#moon-fire)"/>
+   <path d="M418 312q10 34 32 62q22-28 32-62z" fill="#f5b85b"/>
+   <path d="M432 312q6 22 18 38q12-16 18-38z" fill="#fff3b0"/>
+   <g fill="#eef1f4" opacity=".9"><circle cx="360" cy="330" r="26"/><circle cx="330" cy="344" r="20"/><circle cx="540" cy="330" r="26"/><circle cx="572" cy="344" r="20"/></g>
+  </g>}
+ </g>
+</g>}
+
+<!-- Fuel tank with its pipe and level light. -->
+{kind==='tank'&&<g>
+ <path d="M355 295v18M475 295v18" stroke="#6b7680" stroke-width="10"/>
+ <rect x="335" y="125" width="160" height="170" rx="40" fill="url(#moon-hull)" stroke="#526782" stroke-width="5"/>
+ <path d="M337 165H493M337 255H493" stroke="var(--moon-paint,#378d8b)" stroke-width="10"/>
+ <rect x="365" y="178" width="100" height="66" rx="10" fill="#273f5c"/>
+ <path d="M375 230h80" stroke="#89d5ba" stroke-width="3" stroke-dasharray="6 5" opacity=".6"/>
+ <path d="M355 140q20-10 40-8" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <g class="moon-built"><path d="M495 215h70v85" fill="none" stroke="var(--moon-paint,#378d8b)" stroke-width="15" stroke-linejoin="round"/><circle cx="530" cy="215" r="14" fill="#e9c46a" stroke="#2f4b54" stroke-width="3"/><path d="M520 215h20M530 205v20" stroke="#2f4b54" stroke-width="3"/></g>
+ <circle class="moon-done" cx="415" cy="211" r="22" fill="#89d5ba" stroke="#ffffff" stroke-width="4"/>
+</g>}
+
+<!-- Cargo bay and the crate that slides in. -->
+{kind==='cargo'&&<g>
+ <rect x="465" y="130" width="180" height="180" rx="35" fill="url(#moon-hull)" stroke="#536b83" stroke-width="5"/>
+ <rect x="465" y="150" width="180" height="10" fill="var(--moon-paint,#378d8b)"/>
+ <rect x="490" y="185" width="125" height="125" fill="#253d59"/>
+ <path d="M500 205h105M500 245h105M500 285h105" stroke="#3a5576" stroke-width="3"/>
+ <path d="M180 310h440" stroke="#536b83" stroke-width="14"/>
+ {[200,240,280,320,360,400,440].map(x=><circle cx={x} cy="310" r="4" fill="#b9c1cc"/>)}
+ <g class="moon-cargo"><rect x="260" y="240" width="75" height="65" rx="6" fill="#dfad70" stroke="#a47349" stroke-width="3"/><path d="M262 262h71M262 284h71" stroke="#c48f55" stroke-width="2"/><path d="M297.5 240v65m-37.5-33h75" stroke="#a47349" stroke-width="5"/><rect x="270" y="246" width="20" height="12" rx="2" fill="#fbf7ec"/></g>
+ <g class="moon-done"><rect x="490" y="185" width="125" height="125" rx="8" fill="var(--moon-paint,#378d8b)"/><path d="M552 190v115" stroke="#2f4b54" stroke-width="3"/><circle cx="540" cy="248" r="4" fill="#e9c46a"/><circle cx="564" cy="248" r="4" fill="#e9c46a"/></g>
+</g>}
+
+<!-- Control console with a screen and an antenna dish. -->
+{(kind==='console'||kind==='research'||phobos)&&<g>
+ <path d="M300 300l-10 12h260l-10-12z" fill="#3f546b"/>
+ <rect x="290" y="160" width="260" height="140" rx="20" fill="#536b83"/>
+ <rect x="312" y="180" width="216" height="85" rx="8" fill="#192e4c"/>
+ <path d="M320 255H520M330 190V255" stroke="#2c4566" stroke-width="2"/>
+ {[0,1,2,3,4].map(i=><circle cx={330+i*22} cy="282" r="6" fill={['#e0703a','#e9c46a','#89d5ba','#86b6d0','#e9c46a'][i]}/>)}
+ <rect x="450" y="276" width="76" height="12" rx="4" fill="#3f546b"/>
+ {phobos
+  ?<g class="moon-built" fill="#89d5ba"><rect x="335" y="235" width="30" height="20"/><rect x="380" y="215" width="30" height="40"/><rect x="425" y="200" width="30" height="55"/><rect x="470" y="225" width="30" height="30"/></g>
+  :<path class="moon-built" d="M330 240l30-35 35 22 35-30 35 35 40-20" fill="none" stroke="#89d5ba" stroke-width="6" stroke-linejoin="round"/>}
+ <path d="M625 300v-90" stroke="#c6d5df" stroke-width="10"/>
+ <path d="M592 166Q625 230 662 166Z" fill="#e7edf1" stroke="#8fa0b2" stroke-width="4"/>
+ <path d="M627 196L640 170" stroke="#8fa0b2" stroke-width="3"/><circle cx="641" cy="168" r="4" fill="#e0703a"/>
+ <path d="M605 312h40" stroke="#6b7680" stroke-width="8" stroke-linecap="round"/>
+ <path class="moon-done" d="M610 125q15-15 30 0m-45-20q30-30 60 0m-75-20q45-45 90 0" fill="none" stroke="#eac37c" stroke-width="5" stroke-linecap="round"/>
+</g>}
+{phobos&&<g class="moon-done">
+ <rect x="150" y="270" width="50" height="40" rx="6" fill="#dfad70" stroke="#a47349" stroke-width="4"/><path d="M175 270v40" stroke="#a47349" stroke-width="3"/>
+ <rect x="210" y="280" width="50" height="30" rx="6" fill="#dfad70" stroke="#a47349" stroke-width="4"/><path d="M235 280v30" stroke="#a47349" stroke-width="3"/>
+</g>}
+
+<!-- The ship in open space, with solar panels that unfold. -->
+{flying&&<g class="moon-flight">
+ <path d="M282 230Q200 214 120 230Q200 246 282 230Z" fill="url(#moon-fire)"/>
+ <path d="M282 222L262 214V246L282 238Z" fill="#6b7680"/>
+ <path d="M282 230Q288 202 330 198H404Q446 204 466 230Q446 256 404 262H330Q288 258 282 230Z" fill="url(#moon-hull)" stroke="#536c86" stroke-width="3"/>
+ <path d="M404 198Q446 204 466 230Q446 256 404 262Z" fill="var(--moon-paint,#378d8b)" stroke="#536c86" stroke-width="3"/>
+ <path d="M330 198V262M372 198V262" stroke="#b9c1cc" stroke-width="2"/>
+ <circle cx="420" cy="230" r="14" fill="#536c86"/><circle cx="420" cy="230" r="10" fill="#80bdd5"/>
+ <path d="M300 214q30-8 70-8" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+ <g class="moon-built">
+  <path d="M350 198V184M350 262V276" stroke="#8fa0b2" stroke-width="4"/>
+  {[[312,136],[312,276]].map(([x,y])=><g><rect x={x} y={y} width="76" height="48" fill="var(--moon-paint,#378d8b)" stroke="#c4d4e8" stroke-width="3"/><path d={`M${x+19} ${y}v48M${x+38} ${y}v48M${x+57} ${y}v48M${x} ${y+16}h76M${x} ${y+32}h76`} stroke="#c4d4e8" stroke-width="1.5"/></g>)}
+ </g>
+</g>}
+
+<!-- Lunar lander: gold descent stage, legs, and the crew cabin on top. -->
+{kind==='landing'&&<g class="moon-lander">
+ <g class="moon-built" stroke="#d9b678" stroke-width="7" fill="none" stroke-linecap="round"><path d="M372 212L330 270M478 212L520 270M392 214L380 266M458 214L470 266"/></g>
+ <g class="moon-built" fill="#cfa24a"><ellipse cx="324" cy="274" rx="16" ry="5"/><ellipse cx="526" cy="274" rx="16" ry="5"/><ellipse cx="380" cy="270" rx="11" ry="4"/><ellipse cx="470" cy="270" rx="11" ry="4"/></g>
+ <path d="M360 168H490V216H360Z" fill="#e2b54e" stroke="#8c6a24" stroke-width="3"/>
+ <path d="M372 172l12 40M398 170l8 44M430 170v44M458 170l-6 44M480 172l-10 40" stroke="#f4d27a" stroke-width="2" opacity=".8"/>
+ <path d="M378 168L372 128L402 98H448L478 128L472 168Z" fill="#e8eaee" stroke="#5f7186" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M398 120L412 106V134ZM452 120L438 106V134Z" fill="#4e789a"/>
+ <rect x="414" y="140" width="22" height="22" rx="3" fill="#3a4a58"/>
+ <path d="M425 98V78M418 80Q425 70 432 80" stroke="#8fa0b2" stroke-width="3" fill="none"/>
+ <rect x="364" y="136" width="10" height="10" fill="#8fa0b2"/><rect x="476" y="136" width="10" height="10" fill="#8fa0b2"/>
+ <path d="M408 216l-6 12h46l-6-12z" fill="#6b7680"/>
+</g>}
+
+<!-- Lunar rover beside a small habitat. -->
+{kind==='rover'&&<g>
+ <rect x="654" y="210" width="112" height="92" rx="40" fill="#e0e4e8" stroke="#7c899e" stroke-width="4"/>
+ <path d="M656 238H764" stroke="var(--moon-paint,#378d8b)" stroke-width="8"/>
+ <rect x="694" y="254" width="30" height="48" rx="12" fill="#5d6f86"/>
+ <path d="M770 236h40v-40h-40z" fill="#2f5f8a" stroke="#c4d4e8" stroke-width="2"/><path d="M790 196v40M770 216h40" stroke="#c4d4e8" stroke-width="1.5"/><path d="M766 240h8" stroke="#7c899e" stroke-width="4"/>
+ <g class="moon-rover">
+  <path d="M236 262h152l-10-22H246z" fill="var(--moon-paint,#378d8b)" stroke="#2f4b54" stroke-width="3"/>
+  <path d="M262 240v-22h30v22M300 240v-22h30v22" fill="#e9ecef" stroke="#59697e" stroke-width="3"/>
+  <path d="M244 262v10M378 262v10" stroke="#59697e" stroke-width="5"/>
+  {[262,357].map(x=><g><circle cx={x} cy="280" r="24" fill="#334b65"/><circle cx={x} cy="280" r="17" fill="none" stroke="#7c8ea4" stroke-width="2" stroke-dasharray="4 3"/><circle cx={x} cy="280" r="6" fill="#c6d0da"/></g>)}
+  <path d="M352 240v-40l26-12" fill="none" stroke="#d9b678" stroke-width="6" stroke-linecap="round"/>
+  <path class="moon-built" d="M270 215l7-28 28-8 24 16-10 20z" fill="#a5acb8" stroke="#59697e" stroke-width="3"/>
+  <path class="moon-built" d="M290 200l14-12" stroke="#59697e" stroke-width="3"/>
+ </g>
+ <path d="M120 302q60-8 110 0" stroke="#aab1bd" stroke-width="4" stroke-dasharray="6 6" fill="none"/>
+</g>}
+
+<!-- Mars base: walls, a dome that closes, and the mission flag. -->
+{martian&&<g>
+ <path d="M330 305V215h240v90z" fill="#efe9de" stroke="#6b5b52" stroke-width="4"/>
+ <path d="M330 240H570" stroke="var(--moon-paint,#378d8b)" stroke-width="8"/>
+ {[350,520].map(x=><rect x={x} y="255" width="30" height="22" rx="4" fill="#86b6d0" stroke="#6b5b52" stroke-width="2"/>)}
+ <g class="moon-built">
+  <path d="M330 215q120-110 240 0z" fill="#bfe0ea" fill-opacity=".85" stroke="#6b5b52" stroke-width="4"/>
+  <path d="M352 200Q450 140 548 200M390 215Q410 172 450 160M510 215Q490 172 450 160M450 160V215" stroke="#ffffff" stroke-width="3" fill="none" opacity=".8"/>
+  <path d="M372 198q26-26 58-32" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".6"/>
+ </g>
+ <rect x="425" y="245" width="50" height="60" rx="6" fill="#5d6f86"/><circle cx="465" cy="276" r="3" fill="#e9c46a"/>
+ <g class="moon-done"><path d="M610 305v-110" stroke="#5f6b78" stroke-width="5"/><path d="M612 197h60l-12 18 12 18h-60z" fill="#75aadb"/><path d="M612 209h54" stroke="#ffffff" stroke-width="6"/><circle cx="634" cy="215" r="6" fill="#f3cf7e"/></g>
+ <path d="M120 360q120-30 240-20" stroke="#8a4129" stroke-width="3" stroke-dasharray="8 6" fill="none" opacity=".6"/>
+</g>}
+
+<!-- Home: the capsule comes down under its parachute; family and friends wait with a welcome table. -->
+{home&&<g>
+ <g class="moon-capsule">
+  <path d="M330 105Q440 -20 550 105Z" fill="var(--moon-paint,#378d8b)" stroke="#2f4b54" stroke-width="3"/>
+  <path d="M367 105Q392 40 440 22Q488 40 513 105Z" fill="#f6efe2"/>
+  <path d="M403 105Q414 52 440 22Q466 52 477 105Z" fill="var(--moon-paint,#378d8b)"/>
+  <path d="M330 105L414 210M550 105L466 210M440 105V205M367 105L426 206M513 105L454 206" stroke="#61748c" stroke-width="2"/>
+  <path d="M414 205h52l20 45h-92z" fill="url(#moon-hull)" stroke="#536b83" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M394 250h92l-6 8h-80z" fill="#7a5c3d"/>
+  <circle cx="440" cy="228" r="8" fill="#86b6d0" stroke="#536b83" stroke-width="3"/>
+ </g>
+ <g class="moon-done">
+  <path d="M595 280h180m-165 0v45m150-45v45" stroke="#bc8c65" stroke-width="10" stroke-linecap="round"/>
+  <path d="M590 274h190" stroke="#f3e9d6" stroke-width="8"/>
+  <path d="M620 274v-20h30v20m35 0v-20h30v20" fill="#e5c582" stroke="#b98b4c" stroke-width="2"/>
+  <path d="M628 254q7-8 14 0M693 254q7-8 14 0" stroke="#e3708f" stroke-width="4" fill="none"/>
+  {[[570,'#425e79','#d9a580'],[810,'#c4573f','#8c5a3c'],[846,'#e9c46a','#f0c8a0']].map(([x,shirt,skin])=><g><circle cx={x} cy="270" r="12" fill={String(skin)}/><path d={`M${x} 286v35m0-25-15 10m15-10 15 10`} stroke={String(shirt)} stroke-width="10" stroke-linecap="round"/></g>)}
+  <path d="M780 230v-60" stroke="#5f6b78" stroke-width="4"/><path d="M782 172h44l-8 12 8 12h-44z" fill="#75aadb"/><path d="M782 184h38" stroke="#ffffff" stroke-width="5"/>
+ </g>
+</g>}
 </svg></div>
