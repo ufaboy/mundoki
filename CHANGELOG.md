@@ -3,6 +3,11 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.7.3] - 2026-11-30
+
+### Changed
+- The Grade 4 plane adventure is redrawn. La Golondrina is now a realistic high-wing light plane in the style of a Cessna: the wing sits on the cabin roof with struts, the body tapers to a swept tail fin, and it has a cowling with a propeller and three wheels with fairings. The hangar has plank walls, roof trusses, hanging lamps and a view of the runway with a windsock; the trip map shows the sea, the Andes and a compass; every destination postcard has richer scenery (jungle and mist at Iguazú, cacti at Humahuaca, condors at Aconcagua, icebergs at Perito Moreno, coloured houses at Ushuaia, cliffs and gulls at Península Valdés); and the festival has a sunny sky and a decorated hangar. Every challenge piece appears at the same mission as before.
+
 ## [2.7.2] - 2026-11-30
 
 ### Changed

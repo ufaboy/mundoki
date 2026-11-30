@@ -1,33 +1,70 @@
 ---
-// Side view of La Golondrina, nose to the right. Each part gets a class from
-// the scene (shown / island-built / island-done / plane-hidden), so the plane
-// grows answer by answer. A part missing from `parts` is shown.
+// Side view of La Golondrina, a Cessna-style high-wing light plane, nose to the
+// right. Each part gets a class from the scene (shown / island-built /
+// island-done / plane-hidden), so the plane grows answer by answer. A part
+// missing from `parts` is shown. Wheels touch the ground at y ≈ 303.
 export type PlanePart = 'engine'|'panels'|'stripe'|'name'|'wingOutline'|'rivetsCorner'|'wingLeft'|'wingRight'|'rivetsRight'|'aileronLeft'|'aileronRight'|'ribsRight'|'ribBolts'|'strut'|'dials'|'propeller';
 interface Props { parts?: Partial<Record<PlanePart,string>>; transform?: string; class?: string }
 const {parts={},transform,class:className}=Astro.props;
 const c=(part:PlanePart)=>parts[part]??'';
+const ink='#2f4b54';
 ---
 <g class={className} transform={transform}>
- <path d="M300 232 L262 160 H292 L335 206Z" fill="var(--island-paint,#378d8b)" stroke="#2f4b54" stroke-width="4"/>
- <path d="M300 232 Q300 202 340 196 L560 190 Q602 196 606 226 Q602 252 560 256 L340 260 Q304 257 300 232Z" fill="#f4efe2" stroke="#2f4b54" stroke-width="4"/>
- <path d="M500 196 L548 192 Q560 205 556 222 H500Z" fill="#bfe3ee" stroke="#2f4b54" stroke-width="3"/>
- <g class={c('dials')}>{[512,527,542].map(x=><circle cx={x} cy="214" r="5" fill="#f2c761" stroke="#2f4b54" stroke-width="1.5"/>)}</g>
- <path d="M430 258 L420 285 M540 255 L555 285" stroke="#2f4b54" stroke-width="6"/>
- <circle cx="420" cy="290" r="13" fill="#2f4b54"/><circle cx="555" cy="290" r="13" fill="#2f4b54"/>
- <g class={c('panels')}><path d="M340 200 L500 196 V256 L340 259 Q306 256 304 232 Q306 204 340 200Z" fill="#dfe6e8" stroke="#2f4b54" stroke-width="3"/>{[350,380,410,440,470].map(x=><g fill="#7b8d93"><circle cx={x} cy="206" r="2.5"/><circle cx={x} cy="250" r="2.5"/></g>)}</g>
- <path class={c('stripe')} d="M306 238 H602" stroke="#2f6fa8" stroke-width="10"/>
- <g class={c('name')}><text x="360" y="222" font-size="15" font-weight="800" fill="#2f4b54" font-family="Nunito, sans-serif">LA GOLONDRINA</text></g>
- <g class={c('strut')}><path d="M505 184 L525 238 M565 183 L548 236" stroke="#2f4b54" stroke-width="5"/></g>
- <path class={c('wingOutline')} d="M360 176 Q470 160 585 172 L583 186 Q470 178 362 190Z" fill="#fbf7ec" stroke="#2f4b54" stroke-width="3" stroke-dasharray="6 5"/>
- <path class={c('wingLeft')} d="M360 176 Q415 166 470 165 L470 182 Q415 183 362 190Z" fill="var(--island-paint,#378d8b)" stroke="#2f4b54" stroke-width="3"/>
- <path class={c('wingRight')} d="M470 165 Q530 165 585 172 L583 186 Q530 180 470 182Z" fill="var(--island-paint,#378d8b)" stroke="#2f4b54" stroke-width="3"/>
- <g class={c('rivetsCorner')} fill="#2f4b54">{[0,1,2].flatMap(i=>[0,1,2,3].map(j=><circle cx={368+i*6} cy={176+j*3.5} r="1.6"/>))}</g>
- <g class={c('rivetsRight')} fill="#e8eef0">{[490,510,530,550,570].map(x=><circle cx={x} cy="174" r="2"/>)}</g>
- 
- <g class={c('ribsRight')} stroke="#e8eef0" stroke-width="2">{[495,520,545].map(x=><path d={`M${x} 167 V182`}/>)}</g>
- <g class={c('ribBolts')} fill="#f2c761">{[495,520,545].flatMap(x=>[171,177].map(y=><circle cx={x} cy={y} r="2.2"/>))}</g>
- <path class={c('aileronLeft')} d="M380 188 L425 184 L426 193 L381 197Z" fill="#f2c761" stroke="#2f4b54" stroke-width="2.5"/>
- <path class={c('aileronRight')} d="M520 182 L565 184 L564 193 L520 191Z" fill="#f2c761" stroke="#2f4b54" stroke-width="2.5"/>
- <g class={c('engine')}><path d="M604 204 H630 Q640 225 630 248 H604 Q612 226 604 204Z" fill="#7d8f96" stroke="#2f4b54" stroke-width="4"/><circle cx="640" cy="226" r="6" fill="#2f4b54"/></g>
- <g class={c('propeller')}><path d="M641 180 Q650 226 641 272 Q634 226 641 180Z" fill="#a4683f" stroke="#2f4b54" stroke-width="3"/></g>
+ <!-- Tail: swept fin with rudder, and the horizontal stabilizer. -->
+ <path d="M312 214 L276 150 Q274 144 282 144 H298 L352 204Z" fill="var(--island-paint,#378d8b)" stroke={ink} stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M282 150 L300 182" stroke={ink} stroke-width="2" opacity=".5"/>
+ <path d="M284 154 H296 L304 168 H291Z" fill="#ffffff" opacity=".3"/>
+ <path d="M340 226 L272 220 Q264 222 268 228 L276 232 L340 234Z" fill="var(--island-paint,#378d8b)" stroke={ink} stroke-width="3" stroke-linejoin="round"/>
+
+ <!-- Landing gear: two main wheels on spring legs and a nose wheel, all with fairings. -->
+ <path d="M466 254 L448 288" stroke={ink} stroke-width="6" stroke-linecap="round"/>
+ <path d="M588 252 L594 290" stroke={ink} stroke-width="5" stroke-linecap="round"/>
+ <circle cx="448" cy="291" r="12" fill={ink}/><circle cx="448" cy="291" r="4.5" fill="#c9cfcb"/>
+ <circle cx="594" cy="293" r="10" fill={ink}/><circle cx="594" cy="293" r="4" fill="#c9cfcb"/>
+ <path d="M432 288 Q434 274 452 274 Q466 276 466 288Z" fill="var(--island-paint,#378d8b)" stroke={ink} stroke-width="2.5"/>
+ <path d="M580 290 Q582 278 596 278 Q608 280 608 290Z" fill="var(--island-paint,#378d8b)" stroke={ink} stroke-width="2.5"/>
+
+ <!-- Fuselage: tapered tail cone, cabin, windshield and nose. -->
+ <path d="M604 212 L562 190 Q556 187 548 187 L452 186 Q430 188 404 198 L312 214 Q300 216 300 222 Q300 230 312 232 L440 258 Q450 260 470 260 L566 258 Q598 254 606 236Z" fill="#f4efe2" stroke={ink} stroke-width="4" stroke-linejoin="round"/>
+ <path d="M312 230 L440 256 Q452 258 470 258 L566 256 Q592 252 602 240 Q590 250 566 251 L470 252 Q450 252 440 250 L316 226Z" fill={ink} opacity=".12"/>
+ <path d="M562 192 L598 212 L582 214 L554 196Z" fill="#bfe3ee" stroke={ink} stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M510 194 H546 Q552 194 556 200 L562 214 H510Z" fill="#bfe3ee" stroke={ink} stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M458 194 H502 V214 H462 Q456 206 458 194Z" fill="#bfe3ee" stroke={ink} stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M516 198 L526 198 L518 210Z M466 198 L474 198 L468 208Z" fill="#ffffff" opacity=".7"/>
+ <path d="M506 190 V254 M562 216 V252" stroke={ink} stroke-width="2" opacity=".45"/>
+ <path d="M514 226 H524" stroke={ink} stroke-width="3" stroke-linecap="round"/>
+ <g class={c('dials')}>{[524,536,548].map(x=><circle cx={x} cy="208" r="3.6" fill="#f2c761" stroke={ink} stroke-width="1.2"/>)}</g>
+
+ <g class={c('panels')}><path d="M450 192 Q430 192 404 202 L322 218 L322 230 L440 252 L450 252Z" fill="#dfe6e8" stroke={ink} stroke-width="2"/>{[340,370,400,430].map((x,i)=><g fill="#7b8d93"><circle cx={x} cy={216-i*4} r="2.2"/><circle cx={x} cy={234+i*5} r="2.2"/></g>)}</g>
+ <path class={c('stripe')} d="M304 224 Q420 244 470 246 L604 238" stroke="#2f6fa8" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <g class={c('name')}><text x="352" y="227" font-size="11" font-weight="800" fill={ink} font-family="Nunito, sans-serif" letter-spacing=".5">LA GOLONDRINA</text></g>
+
+ <!-- Wing struts from the wing down to the bottom of the cabin. -->
+ <g class={c('strut')}><path d="M546 186 L470 254" stroke={ink} stroke-width="5" stroke-linecap="round"/><path d="M556 186 L480 254" stroke="#7b8d93" stroke-width="3" stroke-linecap="round"/></g>
+
+ <!-- High wing on the cabin roof, built in two halves. -->
+ <path class={c('wingOutline')} d="M392 183 Q394 177 408 177 L596 175 Q606 176 606 181 L604 188 L398 190 Q390 188 392 183Z" fill="#fbf7ec" stroke={ink} stroke-width="3" stroke-dasharray="6 5"/>
+ <path class={c('wingLeft')} d="M392 183 Q394 177 408 177 L500 176 V189 L398 190 Q390 188 392 183Z" fill="var(--island-paint,#378d8b)" stroke={ink} stroke-width="3" stroke-linejoin="round"/>
+ <path class={c('wingRight')} d="M500 176 L596 175 Q606 176 606 181 L604 188 L500 189Z" fill="var(--island-paint,#378d8b)" stroke={ink} stroke-width="3" stroke-linejoin="round"/>
+ <path class={c('wingLeft')} d="M402 179.5 L498 178.5" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
+ <path class={c('wingRight')} d="M502 178.5 L596 177.5" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
+ <g class={c('rivetsCorner')} fill={ink}>{[0,1,2].flatMap(i=>[0,1,2,3].map(j=><circle cx={402+i*6} cy={179.5+j*2.6} r="1.2"/>))}</g>
+ <g class={c('rivetsRight')} fill="#e8eef0">{[514,534,554,574,594].map(x=><circle cx={x} cy="179" r="1.5"/>)}</g>
+ <g class={c('ribsRight')} stroke="#e8eef0" stroke-width="2">{[522,547,572].map(x=><path d={`M${x} 177 V188`}/>)}</g>
+ <g class={c('ribBolts')} fill="#f2c761">{[522,547,572].flatMap(x=>[180,185.5].map(y=><circle cx={x} cy={y} r="1.7"/>))}</g>
+ <path class={c('aileronLeft')} d="M412 184 L456 183 L456 189 L412 190Z" fill="#f2c761" stroke={ink} stroke-width="2"/>
+ <path class={c('aileronRight')} d="M548 183 L598 182 L598 188 L548 188Z" fill="#f2c761" stroke={ink} stroke-width="2"/>
+
+ <!-- Engine cowling with air intake and exhaust, then the spinner and propeller. -->
+ <g class={c('engine')}>
+  <path d="M600 210 Q620 208 630 214 Q638 226 632 246 Q622 254 604 252 Q610 232 600 210Z" fill="#7d8f96" stroke={ink} stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M612 242 Q620 246 628 242" stroke={ink} stroke-width="3" fill="none"/>
+  <path d="M606 250 L598 258" stroke="#5b6a70" stroke-width="4" stroke-linecap="round"/>
+  <path d="M608 216 Q620 214 628 218" stroke="#ffffff" stroke-opacity=".4" stroke-width="2.5" fill="none"/>
+ </g>
+ <g class={c('propeller')}>
+  <path d="M640 182 Q648 228 640 276 Q632 228 640 182Z" fill="#4f5a55" stroke={ink} stroke-width="2.5"/>
+  <path d="M640 182 L640 190 M640 268 L640 276" stroke="#f2c761" stroke-width="3"/>
+  <path d="M632 222 Q640 214 648 222 L648 236 Q640 244 632 236Z" fill="#f4efe2" stroke={ink} stroke-width="2.5"/>
+ </g>
 </g>

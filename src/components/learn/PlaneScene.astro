@@ -19,6 +19,8 @@ const takeoff=!preview&&kind==='hangar'&&before===28;
 // Route: approximate positions (longitude, latitude) on a small map of Argentina.
 const p=(lon:number,lat:number)=>[Math.round(70+(lon+74)*8.6),Math.round(18+(-21.5-lat)*10.4)];
 const outline=[[-65.7,-22],[-62.8,-22.1],[-61.8,-23.4],[-58.6,-25.4],[-58.6,-27.2],[-55.7,-27.4],[-54.6,-25.6],[-53.7,-26.2],[-54.2,-27.4],[-56,-28.8],[-58.2,-31.2],[-58.4,-33.6],[-58.4,-34.7],[-57.2,-36.3],[-57.6,-38.1],[-62.2,-38.8],[-62.6,-41],[-65.1,-41.1],[-65.1,-42.1],[-63.5,-42.6],[-64.9,-43.4],[-65.4,-45],[-67.5,-46.2],[-65.8,-47.9],[-68.3,-50.2],[-69.1,-51.6],[-68.4,-52.4],[-68.6,-52.8],[-65.3,-54.7],[-68.6,-54.9],[-68.6,-52.6],[-71.9,-52.1],[-73.3,-50],[-72.2,-48],[-71.7,-46],[-71.8,-44],[-71.6,-42],[-71.1,-39],[-70.4,-36],[-69.9,-33],[-69.6,-30],[-68.4,-27.1],[-67.2,-24],[-66.4,-22.4]];
+// Little peaks along the Andes, just inside the western border.
+const andes=[[-66.6,-24],[-67.6,-27],[-68.8,-30],[-69.1,-33],[-69.6,-36],[-70.3,-39],[-70.8,-42],[-70.9,-45],[-71.3,-48]].map(([lon,lat])=>p(lon,lat));
 const mapPath='M'+outline.map(([lon,lat])=>p(lon,lat).join(' ')).join(' L')+'Z';
 const stops=[[-58.6,-34.6],[-54.4,-25.7],[-65.5,-23.7],[-68.8,-32.9],[-72.9,-50.4],[-68.3,-54.7],[-64.3,-42.6]].map(([lon,lat])=>p(lon,lat));
 const places=es?['Aeroclub','Cataratas del Iguazú','Quebrada de Humahuaca','Aconcagua','Glaciar Perito Moreno','Ushuaia','Península Valdés']:['Aeroclub','Iguazú Falls','Quebrada de Humahuaca','Aconcagua','Perito Moreno Glacier','Ushuaia','Península Valdés'];
@@ -43,10 +45,30 @@ const bands=['#c4573f','#e08b4a','#e9c46a','#9fb06a','#6f9a8d','#a47aa6','#8c6b5
 <div class="island-stage plane-stage" data-island-stage data-phase={preview?'complete':'start'} data-kind={kind} aria-hidden="true">
 <svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" font-family="Nunito, sans-serif">
 {kind==='hangar' && <g>
- <rect width="900" height="380" rx="28" fill="#efe3c8"/>
- <path d="M0 80 L450 18 L900 80" fill="none" stroke="#b49a72" stroke-width="10"/>
- <rect x="640" y="70" width="230" height="225" fill="#cfe9f2"/><path d="M640 250 Q760 225 870 250 V295 H640Z" fill="#a9cf9a"/><path d="M640 70 V295 M870 70 V295" stroke="#8b7558" stroke-width="10"/>
- <rect y="295" width="900" height="85" rx="0" fill="#c9b48f"/><path d="M0 295 H900" stroke="#a48d68" stroke-width="4"/>
+ <defs>
+  <linearGradient id="hangar-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2cda6"/><stop offset="1" stop-color="#f0e2c4"/></linearGradient>
+  <linearGradient id="hangar-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3e8"/><stop offset="1" stop-color="#e3f3f4"/></linearGradient>
+  <linearGradient id="hangar-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb992"/><stop offset="1" stop-color="#b9a47c"/></linearGradient>
+ </defs>
+ <rect width="900" height="380" rx="28" fill="url(#hangar-wall)"/>
+ <g stroke="#d8c196" stroke-width="2">{Array.from({length:21},(_,i)=><path d={`M${20+i*30} 60 V295`}/>)}</g>
+ <path d="M0 0 H900 V80 L450 18 L0 80Z" fill="#c9ae84"/>
+ <g stroke="#a98d63" stroke-width="5" stroke-linecap="round"><path d="M450 18 L300 80 M450 18 L600 80 M450 18 L150 80 M450 18 L750 80 M450 18 V80"/><path d="M90 72 H810" stroke-width="7"/></g>
+ <path d="M0 80 L450 18 L900 80" fill="none" stroke="#8f7450" stroke-width="10" stroke-linejoin="round"/>
+ {[[300,106],[460,142]].map(([x,y])=><g><path d={`M${x} 60 V${y-12}`} stroke="#5b4330" stroke-width="2"/><path d={`M${x-44} 300 L${x-12} ${y-2} H${x+12} L${x+44} 300Z`} fill="#fff6d0" opacity=".22"/><path d={`M${x-14} ${y} Q${x} ${y-16} ${x+14} ${y}Z`} fill="#2f4b54"/><circle cx={x} cy={y+2} r="4" fill="#fff1a8"/></g>)}
+ <rect x="640" y="70" width="230" height="225" fill="url(#hangar-sky)"/>
+ <g fill="#ffffff" opacity=".9"><path d="M676 120a10 10 0 0 1 14-10a14 14 0 0 1 26 2a9 9 0 0 1 4 16h-40a7 7 0 0 1-4-8z"/><path d="M790 98a8 8 0 0 1 11-8a11 11 0 0 1 20 2a7 7 0 0 1 3 13h-31a6 6 0 0 1-3-7z"/></g>
+ <path d="M640 236 Q700 214 760 228 T870 222 V295 H640Z" fill="#b9d79f"/>
+ <path d="M640 250 Q760 232 870 248 V295 H640Z" fill="#a3c98d"/>
+ <path d="M700 295 L742 252 H770 L812 295Z" fill="#a9a59a"/><path d="M756 258 V266 M756 274 V284" stroke="#f4efe2" stroke-width="3"/>
+ <g><path d="M842 252 V200" stroke="#7d8f96" stroke-width="3"/><path d="M843 202 L866 206 L864 214 L843 216Z" fill="#e08b4a"/><path d="M851 203.5 V215 M858 205 V214" stroke="#fffaf0" stroke-width="3"/></g>
+ <path d="M640 70 V295 M870 70 V295" stroke="#8b7558" stroke-width="12"/><path d="M632 66 H878" stroke="#6f5a40" stroke-width="5"/>
+ <rect y="295" width="900" height="85" fill="url(#hangar-floor)"/><path d="M0 295 H900" stroke="#a48d68" stroke-width="4"/>
+ <g stroke="#b7a27b" stroke-width="2"><path d="M0 330 H900 M150 295 L90 380 M330 295 L300 380 M570 295 L600 380 M750 295 L810 380"/></g>
+ <path d="M250 372 L640 372" stroke="#e9c46a" stroke-width="5" stroke-dasharray="26 14" opacity=".8"/>
+ <ellipse cx="480" cy="306" rx="150" ry="9" fill="#5b4330" opacity=".14"/>
+ <ellipse cx="260" cy="355" rx="22" ry="5" fill="#8a7658" opacity=".35"/>
+ <g><circle cx="252" cy="108" r="15" fill="#fbf7ec" stroke="#8b7558" stroke-width="4"/><path d="M252 98 V108 L260 112" stroke="#2f4b54" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>
  <g><rect x="40" y="70" width="190" height="10" fill="#8b6a48"/><path d="M50 80 v40 M220 80 v40" stroke="#8b6a48" stroke-width="6"/></g>
  <g class={piece(1)}>{[0,1,2,3,4,5,6].map(i=><g><rect x={46+(i%4)*45} y={i<4?40:4} width="38" height="30" rx="3" fill="#e5a36e" stroke="#8c6047" stroke-width="3"/></g>)}<text x="135" y="100" text-anchor="middle" font-size="14" font-weight="800" fill="#5b4330">7 × 100.000</text></g>
  <rect x="40" y="135" width="160" height="120" rx="8" fill="#fbf7ec" stroke="#8b7558" stroke-width="5"/>
@@ -85,8 +107,14 @@ const bands=['#c4573f','#e08b4a','#e9c46a','#9fb06a','#6f9a8d','#a47aa6','#8c6b5
  <g class={before>=6?'':piece(6)}><path d="M715 58 q16 -20 34 -4 q4 14 -14 16z" fill="#8a5a36"/><circle cx="738" cy="40" r="7" fill="#b07a4a"/></g>
 </g>}
 {kind!=='hangar' && <g>
- <rect width="900" height="380" rx="28" fill="#dcefee"/>
+ <defs><linearGradient id="route-sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaf0"/><stop offset="1" stop-color="#a9d5e2"/></linearGradient></defs>
+ <rect width="900" height="380" rx="28" fill="url(#route-sea)"/>
+ <g stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5">{[60,120,180,240,300].map(y=><path d={`M0 ${y} H330`}/>)}{[60,140,220,300].map(x=><path d={`M${x} 0 V380`}/>)}</g>
+ <g stroke="#e6f4f8" stroke-width="2.5" fill="none" stroke-linecap="round">{[[262,150],[30,210],[280,330],[24,80],[300,40]].map(([x,y])=><path d={`M${x} ${y} q6-6 12 0t12 0`}/>)}</g>
+ <path d={mapPath} transform="translate(5 7)" fill="#7fb4c4" opacity=".45"/>
  <path d={mapPath} fill="#f3e2b8" stroke="#a98f62" stroke-width="3" stroke-linejoin="round"/>
+ <g fill="#c9b48f">{andes.map(([x,y])=><path d={`M${x-7} ${y+5} L${x} ${y-7} L${x+7} ${y+5}Z`}/>)}</g>
+ <g transform="translate(292 262)"><circle r="20" fill="#fffaf0" stroke="#a98f62" stroke-width="2"/><path d="M0 -16 L5 0 L0 16 L-5 0Z" fill="#c4573f"/><path d="M0 0 L5 0 L0 16 L-5 0Z" fill="#2f4b54"/><text y="-22" text-anchor="middle" font-size="11" font-weight="800" fill="#2f4b54">N</text></g>
  {stops.slice(0,7).map((_,i)=>i<routeStage-1||(routeStage===7&&i<7)?<path d={leg(i)} stroke="#c4573f" stroke-width="3" stroke-dasharray="7 6" fill="none"/>:i===routeStage-1&&!flying?<path class={journey?'':'island-built'} d={leg(i)} stroke="#c4573f" stroke-width="4" stroke-dasharray="7 6" fill="none"/>:null)}
  {stops.map(([x,y],i)=><circle cx={x} cy={y} r={i===0?7:5} fill={i===0?'#2f4b54':i<=routeStage?'#c4573f':'#fbf7ec'} stroke="#2f4b54" stroke-width="2"/>)}
  {flying && <g>
@@ -104,12 +132,27 @@ const bands=['#c4573f','#e08b4a','#e9c46a','#9fb06a','#6f9a8d','#a47aa6','#8c6b5
  {kind==='route' && <g class={flying?piece(6):journey?'':'island-done'}><path d={`M${stops[stage][0]-12} ${stops[stage][1]-10} l24 0 l-12 -16z`} fill="var(--island-paint,#378d8b)"/></g>}
 </g>}
 {kind==='route' && <g>
+ <rect x="334" y="36" width="540" height="320" rx="18" fill="#2f4b54" opacity=".12"/>
  <rect x="330" y="30" width="540" height="320" rx="18" fill="#fffaf0" stroke="#d8c7a3" stroke-width="4"/>
+ <rect x="340" y="40" width="520" height="300" rx="12" fill="none" stroke="#e6d8b8" stroke-width="2" stroke-dasharray="8 6"/>
+ <g transform="rotate(6 826 58)"><rect x="806" y="40" width="40" height="36" rx="2" fill="#fbf7ec" stroke="#c4573f" stroke-width="2" stroke-dasharray="3 2"/><path d="M813 68 L826 50 L839 68Z" fill="#378d8b"/><circle cx="834" cy="50" r="4" fill="#e9c46a"/></g>
  <text x="600" y="68" text-anchor="middle" font-size="24" font-weight="800" fill="#2f4b54">{places[stage]}</text>
  <clipPath id={`postcard-${stage}`}><rect x="350" y="85" width="500" height="245" rx="10"/></clipPath>
+ <linearGradient id={`postcard-sky-${stage}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={stage===4||stage===5?'#b7d8ea':'#a9d9ec'}/><stop offset="1" stop-color="#eef7f4"/></linearGradient>
  <g clip-path={`url(#postcard-${stage})`}>
-  <rect x="350" y="85" width="500" height="245" fill="#cfe9f2"/>
-  {stage===1 && <g><path d="M350 85 H850 V150 Q700 130 600 150 Q480 165 350 145Z" fill="#4f8a55"/><path d="M350 150 Q480 165 600 150 Q700 130 850 150 V230 H350Z" fill="#8a6a4a"/>{[390,450,520,590,660,730,800].map(x=><rect x={x} y="150" width="26" height="90" fill="#eaf6fb" opacity=".9"/>)}<path d="M350 235 Q600 215 850 235 V330 H350Z" fill="#6aa9c4"/><path d="M380 250 Q600 235 820 250" stroke="#eaf6fb" stroke-width="5" fill="none"/></g>}
+  <rect x="350" y="85" width="500" height="245" fill={`url(#postcard-sky-${stage})`}/>
+  <g fill="#ffffff" opacity=".85"><path d="M560 112a8 8 0 0 1 11-8a11 11 0 0 1 20 2a7 7 0 0 1 3 13h-31a6 6 0 0 1-3-7z"/><path d="M740 104a7 7 0 0 1 10-7a10 10 0 0 1 18 2a6 6 0 0 1 3 11h-28a5 5 0 0 1-3-6z"/></g>
+  {stage===1 && <g>
+   <path d="M350 85 H850 V150 Q700 130 600 150 Q480 165 350 145Z" fill="#4f8a55"/>
+   <g fill="#3f7a48">{[360,395,430,470,510,555,600,640,690,735,780,825].map((x,i)=><circle cx={x} cy={i%2?132:140} r="22"/>)}</g>
+   <g fill="#6aa36a">{[378,450,530,620,710,800].map(x=><circle cx={x} cy="122" r="14"/>)}</g>
+   <path d="M350 150 Q480 165 600 150 Q700 130 850 150 V230 H350Z" fill="#8a6a4a"/>
+   <path d="M350 170 Q480 182 600 170 Q700 154 850 170" stroke="#6f5338" stroke-width="3" fill="none"/>
+   {[390,450,520,590,660,730,800].map(x=><g><rect x={x} y="150" width="26" height="90" fill="#eaf6fb" opacity=".92"/><path d={`M${x+6} 158 V236 M${x+16} 154 V236`} stroke="#c8e6f0" stroke-width="2"/></g>)}
+   <path d="M350 235 Q600 215 850 235 V330 H350Z" fill="#6aa9c4"/>
+   <g fill="#ffffff" opacity=".55">{[400,470,540,610,680,750,820].map(x=><ellipse cx={x} cy="234" rx="30" ry="9"/>)}</g>
+   <path d="M380 250 Q600 235 820 250" stroke="#eaf6fb" stroke-width="5" fill="none"/>
+  </g>}
   {flying && <g>
    <g class={piece(7)}><path d="M610 222 H845" stroke="#7d8f96" stroke-width="6"/>{[630,680,730,780,830].map(x=><path d={`M${x} 222 V240`} stroke="#7d8f96" stroke-width="3"/>)}<circle cx="700" cy="206" r="5" fill="#d5a07a"/><path d="M700 211 v10" stroke="#c4573f" stroke-width="5"/><circle cx="655" cy="212" r="5" fill="#e08b4a"/></g>
    <path class={piece(8)} d="M430 266 q35 14 70 0 l-8 12 h-54z" fill="#e08b4a" stroke="#7a4a22" stroke-width="2"/>
@@ -118,7 +161,14 @@ const bands=['#c4573f','#e08b4a','#e9c46a','#9fb06a','#6f9a8d','#a47aa6','#8c6b5
    <path class={piece(11)} d="M431 286 V330" stroke="#c4573f" stroke-width="3"/>
    <g class={piece(12)}>{[6,7].map(i=><rect x={366+i*16} y="298" width="14" height="20" rx="2" fill={'#f2c761'} stroke="#2f4b54" stroke-width="1.5"/>)}{[['#c4573f',150],['#e9c46a',140],['#6aa9c4',130]].map(([c,r])=><path d={`M${600-(r as number)} 250 A${r} ${r} 0 0 1 ${600+(r as number)} 250`} stroke={c as string} stroke-width="8" fill="none" opacity=".75"/>)}</g>
   </g>}
-  {stage===2 && <g>{bands.map((c,i)=><path d={`M350 ${330-i*22} Q600 ${250-i*28} 850 ${330-i*22} V330 H350Z`} fill={c}/>).reverse()}<path d="M350 300 Q600 290 850 305 V330 H350Z" fill="#c9b48f"/></g>}
+  {stage===2 && <g>
+   <circle cx="420" cy="118" r="18" fill="#f6d36e"/>
+   <path d="M350 200 L420 140 L470 180 L540 120 L600 170 L660 130 L720 175 L790 128 L850 170 V330 H350Z" fill="#d9a98a" opacity=".55"/>
+   {bands.map((c,i)=><path d={`M350 ${330-i*22} Q600 ${250-i*28} 850 ${330-i*22} V330 H350Z`} fill={c}/>).reverse()}
+   <path d="M350 300 Q600 290 850 305 V330 H350Z" fill="#c9b48f"/>
+   <g fill="#5f8f4e">{[[362,232,1],[840,226,1.2],[600,258,.7]].map(([x,y,k])=><g transform={`translate(${x} ${y}) scale(${k})`}><rect x="-5" y="0" width="10" height="70" rx="5"/><path d="M-5 30 h-10 v-22 a5 5 0 0 1 10 0z M5 22 h10 v-18 a5 5 0 0 0-10 0z"/></g>)}</g>
+   <g transform="translate(540 236)"><rect width="40" height="24" fill="#c99a6c"/><path d="M-4 2 L20 -10 L44 2Z" fill="#8c6b5d"/><rect x="15" y="10" width="10" height="14" fill="#5d4a3a"/></g>
+  </g>}
   {journey && stage===2 && <g>
    <rect x="686" y="106" width="108" height="108" rx="3" fill="#fffaf0" stroke="#5b4330" stroke-width="3"/>
    {[1,2,3,4,5,6,7,8,9].map(k=><path d={`M${690+k*10} 110 V210 M690 ${110+k*10} H790`} stroke="#e4d7bd" stroke-width="1"/>)}
@@ -129,7 +179,7 @@ const bands=['#c4573f','#e08b4a','#e9c46a','#9fb06a','#6f9a8d','#a47aa6','#8c6b5
    <g class={piece(5)}><rect x="378" y="148" width="74" height="74" rx="3" fill="#fffaf0" stroke="#5b4330" stroke-width="3"/><rect x="380" y="150" width="35" height="70" fill="#c4573f"/></g>
    <rect class={piece(6)} x="415" y="185" width="35" height="35" fill="#2f6fa8"/>
   </g>}
-  {stage===3 && <g><path d="M380 300 L600 105 L820 300Z" fill="#8c8f9a"/><path d="M560 140 L600 105 L640 140 L615 150 L600 135 L585 152Z" fill="#fbfbfb"/><path d="M350 300 H850 V330 H350Z" fill="#7f9d5a"/>{[0,1,2,3,4].map(i=><path d={`M370 ${306+i*5} H830`} stroke="#4f6b3a" stroke-width="2"/>)}</g>}
+  {stage===3 && <g><path d="M350 300 L440 170 L500 220 L560 160 L640 230 L720 150 L780 200 L850 140 V300Z" fill="#b6bccb"/><path d="M420 196 L440 170 L460 190Z M700 176 L720 150 L742 172Z M832 162 L850 140 V170Z" fill="#fbfbfb"/><path d="M380 300 L600 105 L820 300Z" fill="#8c8f9a"/><path d="M600 105 L820 300 H700 L640 200Z" fill="#7a7d88"/><path d="M470 120 l8 4 l8 -4 M500 108 l6 3 l6 -3" stroke="#2f4b54" stroke-width="2" fill="none"/><path d="M560 140 L600 105 L640 140 L615 150 L600 135 L585 152Z" fill="#fbfbfb"/><path d="M350 300 H850 V330 H350Z" fill="#7f9d5a"/>{[0,1,2,3,4].map(i=><path d={`M370 ${306+i*5} H830`} stroke="#4f6b3a" stroke-width="2"/>)}</g>}
   {journey && stage===3 && <g>
    <g class={parked}><path transform="translate(300 172)" d="M410 115 l40 -6 l10 -10 l6 2 l-4 10 l22 -2 l2 6 l-34 8 l-6 10 l-6 0 l2 -10 l-30 2z" fill="var(--island-paint,#378d8b)"/></g>
    <g class={piece(1)}><rect x="368" y="98" width="70" height="86" rx="4" fill="#fffaf0" stroke="#5b4330" stroke-width="3"/><rect x="390" y="92" width="26" height="10" rx="2" fill="#8b7558"/>{[0,1,2].map(k=><path d={`M378 ${122+k*16} H428`} stroke="#c9b48f" stroke-width="3"/>)}<text x="403" y="117" text-anchor="middle" font-size="12" font-weight="800" fill="#2f4b54">2.000 g</text></g>
@@ -138,7 +188,7 @@ const bands=['#c4573f','#e08b4a','#e9c46a','#9fb06a','#6f9a8d','#a47aa6','#8c6b5
    <g class={piece(4)}>{[0,1].flatMap(r=>[0,1,2,3,4,5].map(k=><rect x={540+k*13} y={286-r*13} width="12" height="12" fill="#e5a36e" stroke="#8c6047" stroke-width="1.5"/>))}</g>
    <g class={piece(5)}><path d="M380 188 H820" stroke="#c4573f" stroke-width="3" stroke-dasharray="8 6"/><text x="812" y="182" text-anchor="end" font-size="13" font-weight="800" fill="#c4573f">4.000 m</text><text x="600" y="98" text-anchor="middle" font-size="13" font-weight="800" fill="#2f4b54">6.961 m</text></g>
   </g>}
-  {stage===4 && <g><path d="M350 200 L450 120 L520 180 L620 100 L720 170 L850 110 V230 H350Z" fill="#9aa9b4"/><path d="M350 200 L850 200 V260 L800 250 L760 262 L700 248 L650 262 L600 250 L540 262 L480 248 L420 262 L350 250Z" fill="#e4f4fb" stroke="#8ec3dc" stroke-width="3"/><path d="M350 255 L850 255 V330 H350Z" fill="#6ca3c2"/></g>}
+  {stage===4 && <g><path d="M350 200 L450 120 L520 180 L620 100 L720 170 L850 110 V230 H350Z" fill="#9aa9b4"/><path d="M430 136 L450 120 L470 138 L452 132Z M600 116 L620 100 L642 118 L620 112Z M828 122 L850 110 V126Z" fill="#fbfbfb"/><path d="M350 200 L850 200 V260 L800 250 L760 262 L700 248 L650 262 L600 250 L540 262 L480 248 L420 262 L350 250Z" fill="#e4f4fb" stroke="#8ec3dc" stroke-width="3"/><g stroke="#9fd0e6" stroke-width="3">{[380,430,490,555,610,670,730,790,835].map((x,i)=><path d={`M${x} 204 L${x+(i%2?6:-6)} ${244+(i%3)*4}`}/>)}</g><path d="M350 255 L850 255 V330 H350Z" fill="#6ca3c2"/><g fill="#eaf6fb" stroke="#9fd0e6" stroke-width="2"><path d="M520 300 l14 -14 h20 l8 14z"/><path d="M780 280 l10 -10 h14 l6 10z"/></g><path d="M370 290 H420 M640 312 H700" stroke="#a9d3e6" stroke-width="3" stroke-linecap="round"/></g>}
   {journey && stage===4 && <g>
    <g class={piece(1)}><path d="M520 160 Q700 120 720 150 Q730 178 560 182" fill="none" stroke="#c4573f" stroke-width="4" stroke-dasharray="9 6"/><path d="M566 174 L552 182 L566 190Z" fill="#c4573f"/><text x="735" y="140" font-size="14" font-weight="800" fill="#c4573f">180°</text></g>
    <g class={piece(2)}><rect x="690" y="268" width="140" height="56" rx="6" fill="#fffaf0" stroke="#2f4b54" stroke-width="2"/><path d="M705 312 H735 M705 312 L725 292" stroke="#2f4b54" stroke-width="3"/><text x="752" y="306" text-anchor="middle" font-size="16" font-weight="800" fill="#2f4b54">=</text><path d="M765 312 H820 M765 312 L800 277" stroke="#2f4b54" stroke-width="3"/></g>
@@ -147,7 +197,7 @@ const bands=['#c4573f','#e08b4a','#e9c46a','#9fb06a','#6f9a8d','#a47aa6','#8c6b5
    <g class={piece(5)}><path d="M530 322 A40 40 0 0 1 610 322 Z" fill="#cfe9f2" fill-opacity=".9" stroke="#2f4b54" stroke-width="2"/><path d="M530 322 H660" stroke="#2f4b54" stroke-width="3"/><circle cx="570" cy="322" r="4" fill="#c4573f"/></g>
    <g class={piece(6)}><path d="M570 322 L612 249" stroke="#c4573f" stroke-width="4"/><text x="622" y="262" font-size="14" font-weight="800" fill="#c4573f">60°</text><path d="M598 236 l18 -4 l6 14 l-18 6z" fill="#e4f4fb" stroke="#8ec3dc" stroke-width="2"/></g>
   </g>}
-  {stage===5 && <g><path d="M350 230 L430 140 L500 210 L590 120 L680 200 L760 130 L850 220 V240 H350Z" fill="#7d8f96"/><path d="M590 120 L612 140 L575 138Z" fill="#fff"/><path d="M350 240 H850 V330 H350Z" fill="#5d8fae"/><path d="M640 270 Q680 255 720 270 V285 H640Z" fill="#6b5e50"/><rect x="668" y="190" width="24" height="80" fill="#fbfbfb" stroke="#2f4b54" stroke-width="2"/><rect x="668" y="215" width="24" height="22" fill="#c4573f"/><rect x="664" y="182" width="32" height="10" fill="#2f4b54"/></g>}
+  {stage===5 && <g><path d="M350 230 L430 140 L500 210 L590 120 L680 200 L760 130 L850 220 V240 H350Z" fill="#7d8f96"/><path d="M590 120 L612 140 L575 138Z M430 140 L448 160 L414 158Z M760 130 L780 152 L742 150Z" fill="#fff"/><path d="M350 228 H850 V242 H350Z" fill="#6b7f62"/>{[0,1,2,3,4,5].map(i=><rect x={372+i*14} y="218" width="11" height="12" fill={['#c4573f','#e9c46a','#6aa9c4'][i%3]}/>)}<path d="M350 240 H850 V330 H350Z" fill="#5d8fae"/><path d="M380 262 H430 M720 300 H780 M560 318 H600" stroke="#8ab6cf" stroke-width="3" stroke-linecap="round"/><path d="M640 270 Q680 255 720 270 V285 H640Z" fill="#6b5e50"/><rect x="668" y="190" width="24" height="80" fill="#fbfbfb" stroke="#2f4b54" stroke-width="2"/><rect x="668" y="215" width="24" height="22" fill="#c4573f"/><rect x="664" y="182" width="32" height="10" fill="#2f4b54"/></g>}
   {journey && stage===5 && <g>
    <g class={parked} stroke="#fbfbfb" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"><path d="M380 110 q30 -10 60 0 t60 0"/><path d="M470 140 q30 -10 60 0 t60 0"/><path d="M600 100 q30 -10 60 0"/></g>
    <rect x="362" y="262" width="280" height="62" rx="6" fill="#fffaf0" stroke="#2f4b54" stroke-width="2"/>
@@ -160,7 +210,7 @@ const bands=['#c4573f','#e08b4a','#e9c46a','#9fb06a','#6f9a8d','#a47aa6','#8c6b5
    <g class={piece(5)}><path d="M742 120 L800 120 L771 152Z" fill="#f2c761" stroke="#2f4b54" stroke-width="2.5"/></g>
    <g class={piece(6)}><path d="M790 112 l5 6 l11 -13" stroke="#2f8a4f" stroke-width="4" fill="none"/></g>
   </g>}
-  {stage===6 && <g><path d="M350 200 H850 V330 H350Z" fill="#4f86a8"/><path d="M500 255 Q600 205 700 245 Q690 270 600 272 Q530 272 500 255Z" fill="#3a4a58"/><path d="M700 245 L740 215 L735 245 L760 250Z" fill="#3a4a58"/><path d="M535 225 q-6 -25 6 -35 m6 35 q6 -25 -6 -35" stroke="#eaf6fb" stroke-width="4" fill="none"/><circle cx="530" cy="250" r="4" fill="#fff"/></g>}
+  {stage===6 && <g><circle cx="790" cy="122" r="20" fill="#f6d36e"/><path d="M350 140 Q400 150 430 200 H350Z" fill="#c9a87a"/><path d="M350 160 Q390 168 412 200 H350Z" fill="#b08d60"/><path d="M350 200 H850 V330 H350Z" fill="#4f86a8"/><g stroke="#2f4b54" stroke-width="2" fill="none"><path d="M620 120 q6 -6 12 0 q6 -6 12 0"/><path d="M680 106 q5 -5 10 0 q5 -5 10 0"/></g><path d="M440 216 H500 M760 230 H820 M600 300 H660" stroke="#7fb0cc" stroke-width="3" stroke-linecap="round"/><path d="M500 255 Q600 205 700 245 Q690 270 600 272 Q530 272 500 255Z" fill="#3a4a58"/><path d="M700 245 L740 215 L735 245 L760 250Z" fill="#3a4a58"/><path d="M535 225 q-6 -25 6 -35 m6 35 q6 -25 -6 -35" stroke="#eaf6fb" stroke-width="4" fill="none"/><circle cx="530" cy="250" r="4" fill="#fff"/></g>}
   {journey && stage===6 && <g>
    <rect x="362" y="96" width="170" height="70" rx="6" fill="#fffaf0" stroke="#2f4b54" stroke-width="2"/>
    <path d="M372 140 Q450 112 524 122 L522 136 Q450 128 374 156Z" fill="var(--island-paint,#378d8b)" stroke="#2f4b54" stroke-width="2"/>
@@ -179,9 +229,17 @@ const bands=['#c4573f','#e08b4a','#e9c46a','#9fb06a','#6f9a8d','#a47aa6','#8c6b5
  <g class={flying?piece(12):journey?piece(6):'island-done'} transform="rotate(-12 805 105)"><circle cx="805" cy="105" r="34" fill="none" stroke="#c4573f" stroke-width="5"/><path d="M790 105 l10 12 l20 -24" fill="none" stroke="#c4573f" stroke-width="6" stroke-linecap="round"/></g>
 </g>}
 {kind==='festival' && <g>
- <rect x="330" y="30" width="540" height="320" rx="18" fill="#cfe9f2"/>
+ <linearGradient id="festival-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d9ec"/><stop offset="1" stop-color="#eef7f4"/></linearGradient>
+ <rect x="330" y="30" width="540" height="320" rx="18" fill="url(#festival-sky)"/>
+ <circle cx="560" cy="80" r="20" fill="#f6d36e"/>
+ <g fill="#ffffff" opacity=".9"><path d="M600 112a8 8 0 0 1 11-8a11 11 0 0 1 20 2a7 7 0 0 1 3 13h-31a6 6 0 0 1-3-7z"/><path d="M520 140a7 7 0 0 1 10-7a10 10 0 0 1 18 2a6 6 0 0 1 3 11h-28a5 5 0 0 1-3-6z"/></g>
+ <path d="M330 262 Q480 236 620 252 T870 246 V280 H330Z" fill="#c4dfae"/>
  <path d="M330 270 H870 V332 Q870 350 852 350 H348 Q330 350 330 332Z" fill="#a9cf9a"/>
- <path d="M640 270 V140 Q740 90 845 140 V270Z" fill="#d9c9a5" stroke="#8b7558" stroke-width="5"/><rect x="690" y="180" width="110" height="90" fill="#8b7558"/>
+ <path d="M560 350 L600 276 H630 L680 350Z" fill="#b6b2a6" opacity=".8"/>
+ <path d="M640 270 V140 Q740 90 845 140 V270Z" fill="#d9c9a5" stroke="#8b7558" stroke-width="5"/>
+ <path d="M650 146 Q740 104 836 146" stroke="#c4573f" stroke-width="6" fill="none"/>
+ <rect x="690" y="180" width="110" height="90" fill="#8b7558"/><path d="M745 180 V270" stroke="#6f5a40" stroke-width="3"/>
+ <g><path d="M742 118 V92" stroke="#5b4330" stroke-width="3"/><path d="M743 93 h22 l-6 6 l6 6 h-22z" fill="#6aa9c4"/><path d="M743 99 h18" stroke="#ffffff" stroke-width="3"/></g>
  <PlaneDrawing transform="translate(170 85) scale(0.62)"/>
  <rect x="355" y="60" width="140" height="120" rx="6" fill="#fffaf0" stroke="#2f4b54" stroke-width="3"/>
  <g class={fpiece(1)}><rect x="345" y="282" width="46" height="56" rx="3" fill="#fffaf0" stroke="#5b4330" stroke-width="2.5"/><rect x="358" y="277" width="20" height="8" rx="2" fill="#8b7558"/>{[0,1,2].map(k=><g><text x="352" y={300+k*14} font-size="10">{['💧','🧊','🐋'][k]}</text><path d={`M366 ${296+k*14} h${[18,12,6][k]}`} stroke="#2f4b54" stroke-width="2" stroke-dasharray="2 2"/></g>)}</g>
