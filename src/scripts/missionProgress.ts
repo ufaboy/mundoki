@@ -7,9 +7,10 @@ import { applyExerciseOutcome, type AttemptRecord } from '../game/core/gameState
 import { reconcileSyncedState } from '../game/core/syncState';
 import type { TopicId } from '../math/core/types';
 import { loadLocalGameState, saveLocalGameState } from './gameStateStorage';
+import { childScopedKey, readActiveChild } from './activeChild';
 
-// Authored mission questions never change, so each one counts once per account (once per
-// browser while signed out). Two students sharing a device each get their own list.
+// Authored mission questions never change, so each one counts once per child
+// (once per browser while signed out). Siblings sharing a device each have their own list.
 const COUNTED_KEY = 'mundoki_mission_checks_v1';
 
 function isPremium(): boolean {
@@ -20,33 +21,10 @@ function isPremium(): boolean {
   }
 }
 
-/** The signed-in account's list, or the browser's list when signed out. */
-function countedKey(): string {
-  try {
-    const user: unknown = JSON.parse(window.localStorage.getItem('mundoki_user') ?? 'null');
-    const id = user && typeof user === 'object' ? (user as { id?: unknown }).id : undefined;
-    return typeof id === 'string' && id ? `${COUNTED_KEY}:${id}` : COUNTED_KEY;
-  } catch {
-    return COUNTED_KEY;
-  }
-}
-
-/** Mission questions (`lessonId:checkIndex`) this account (or this signed-out browser) answered right. */
+/** Mission questions (`lessonId:checkIndex`) this child (or this signed-out browser) answered right. */
 export function readCounted(): string[] {
   try {
-    const key = countedKey();
-    let raw = window.localStorage.getItem(key);
-    if (raw === null && key !== COUNTED_KEY) {
-      // An account without a list yet takes over the browser's list once: answers given
-      // while signed out, or by everyone on this browser before 2.3.0. Moving (not copying)
-      // it means a second account on the same device starts with its own empty list.
-      raw = window.localStorage.getItem(COUNTED_KEY);
-      if (raw !== null) {
-        window.localStorage.setItem(key, raw);
-        window.localStorage.removeItem(COUNTED_KEY);
-      }
-    }
-    const parsed: unknown = JSON.parse(raw ?? '[]');
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(childScopedKey(COUNTED_KEY)) ?? '[]');
     return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
   } catch {
     return [];
@@ -59,7 +37,7 @@ function markCounted(lessonId: string, checkIndex: number): boolean {
   const counted = readCounted();
   if (counted.includes(key)) return false;
   try {
-    window.localStorage.setItem(countedKey(), JSON.stringify([...counted, key]));
+    window.localStorage.setItem(childScopedKey(COUNTED_KEY), JSON.stringify([...counted, key]));
   } catch {
     // Storage blocked: count it for this visit anyway.
   }
@@ -72,34 +50,41 @@ function newAttemptId(): string {
 
 let syncing = false;
 
-/** Sends answers still waiting for the server. Safe to call any time; does nothing when signed out. */
-export async function syncNow(): Promise<void> {
-  if (syncing) return;
+/**
+ * Sends answers still waiting for the server for the child playing now, and takes the
+ * server's verified state back. Safe to call any time; does nothing when signed out or
+ * before a child is chosen. `pull` asks for the child's state even with nothing to send.
+ */
+export async function syncNow(options: { pull?: boolean } = {}): Promise<boolean> {
+  if (syncing) return false;
   let token: string | null = null;
   try {
     token = window.localStorage.getItem('mundoki_token');
   } catch {
-    return;
+    return false;
   }
+  const child = readActiveChild();
   const pending = loadLocalGameState().pendingSyncAttempts;
-  if (!token || !pending.length) return;
+  if (!token || !child || (!pending.length && !options.pull)) return false;
 
   syncing = true;
   try {
     const response = await fetch('/api/progress/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ attempts: pending }),
+      body: JSON.stringify({ childId: child.id, attempts: pending }),
     });
-    if (!response.ok) return;
+    if (!response.ok) return false;
     const data = await response.json();
-    if (data.gameState) {
+    if (data.gameState && readActiveChild()?.id === child.id) {
       // Re-read: the child may have answered again while the request was in flight.
       const merged = reconcileSyncedState(loadLocalGameState(), data.gameState, data.syncedAttemptIds || [], Boolean(data.isPremiumEntitled));
       saveLocalGameState(merged);
     }
+    return true;
   } catch {
     // Offline or server error: the answers stay pending and go with the next one.
+    return false;
   } finally {
     syncing = false;
   }

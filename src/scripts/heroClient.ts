@@ -13,6 +13,7 @@ import {
   isHeroSkin,
   type HeroChoice,
 } from '../content/heroes';
+import { readActiveChild, setActiveChild } from './activeChild';
 
 export function readHeroChoice(): HeroChoice {
   try {
@@ -59,6 +60,17 @@ export function initHero(root: ParentNode = document): void {
     choice = next;
     applyHeroChoice(choice, root);
     saveHeroChoice(choice);
+    // Signed in, the hero belongs to the child playing: keep the profile in step.
+    const child = readActiveChild();
+    if (child && (child.hero !== choice.hero || child.skin !== choice.skin)) {
+      setActiveChild({ ...child, hero: choice.hero, skin: choice.skin });
+      const token = window.localStorage.getItem('mundoki_token');
+      void fetch(`/api/children/${encodeURIComponent(child.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ hero: choice.hero, skin: choice.skin }),
+      }).catch(() => {});
+    }
   };
 
   root.querySelectorAll<HTMLElement>('[data-hero-pick]').forEach((button) => {

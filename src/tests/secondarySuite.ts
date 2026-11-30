@@ -129,6 +129,7 @@ const { POST: sync } = await import('../pages/api/progress/sync');
 const db = store.loadDb();
 db.users.push({ id: 's1', email: 's1@example.invalid', name: 's1', emailVerified: true } as any);
 db.sessions.push({ token: 'session-s1', userId: 's1', expiresAt: '2099-01-01T00:00:00Z' });
+db.children = [{ id: 'child-s1', userId: 's1', name: 'Sec', grade: 'grade-8', hero: 'tomi', skin: 'light', createdAt: '2026', updatedAt: '2026' }];
 store.saveDb(db);
 
 const post = async (attempts: unknown[]) => {
@@ -136,7 +137,7 @@ const post = async (attempts: unknown[]) => {
     request: new Request('http://localhost:3333/api/progress/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', authorization: 'Bearer session-s1' },
-      body: JSON.stringify({ attempts }),
+      body: JSON.stringify({ attempts, childId: 'child-s1' }),
     }),
   } as any)) as Response;
   assert.equal(response.status, 200);

@@ -28,18 +28,19 @@ const call = (handler: Function, req: Request, action?: string) => handler({ req
 const db = store.loadDb();
 db.users.push({ id: 'u1', email: 'audit@example.invalid', name: 'Audit', emailVerified: true } as any);
 db.sessions.push({ token: 'test-session', userId: 'u1', expiresAt: '2099-01-01T00:00:00Z' });
+db.children = [{ id: 'c1', userId: 'u1', name: 'Audit kid', grade: 'grade-1', hero: 'tomi', skin: 'light', createdAt: '2026', updatedAt: '2026' }];
 store.saveDb(db);
 const exercise = generateMathExercise('addition-subtraction', 1, 424242);
 const attempt = { attemptId: 'one', exerciseId: exercise.id, topicId: exercise.topic, seed: 424242, difficulty: 1,
   userAnswer: validateMathAnswer(exercise, '0').expectedCanonicalAnswer, isCorrect: true,
   timestamp: new Date().toISOString(), syncedToServer: false } as any;
-const first = await (await call(sync, request('/api/progress/sync', { attempts: [attempt, attempt] }))).json();
+const first = await (await call(sync, request('/api/progress/sync', { childId: 'c1', attempts: [attempt, attempt] }))).json();
 assert.equal(first.gameState.totalSolved, 1);
 assert.equal(first.syncedAttemptIds.length, 1);
-const replay = await (await call(sync, request('/api/progress/sync', { attempts: [attempt] }))).json();
+const replay = await (await call(sync, request('/api/progress/sync', { childId: 'c1', attempts: [attempt] }))).json();
 assert.equal(replay.gameState.totalSolved, 1);
 const attempts = Array.from({ length: 51 }, (_, i) => ({ ...attempt, attemptId: `batch-${i}` }));
-const batch = await (await call(sync, request('/api/progress/sync', { attempts }))).json();
+const batch = await (await call(sync, request('/api/progress/sync', { childId: 'c1', attempts }))).json();
 assert.equal(batch.syncedAttemptIds.length, 50);
 let local = first.gameState;
 for (const item of attempts) local = applyExerciseOutcome(local, item, false).nextState;
@@ -262,8 +263,9 @@ console.log('PASS [Checkout regression] concurrent request rejected, failed requ
 
 // SQLite-backed D1 adapter exercises actual Drizzle statements, constraints and batch rollback.
 const sqlite = new DatabaseSync(':memory:');
-sqlite.exec(readFileSync(path.join(root, 'drizzle/0000_initial.sql'), 'utf8'));
+for (const migration of ['0000_initial.sql', '0001_child_profiles.sql']) sqlite.exec(readFileSync(path.join(root, 'drizzle', migration), 'utf8'));
 sqlite.exec("INSERT INTO users(id,email,name,created_at,updated_at) VALUES('u1','sql@example.invalid','SQL','2026','2026')");
+sqlite.exec("INSERT INTO children(id,user_id,name,grade,hero,skin,created_at,updated_at) VALUES('c1','u1','SQL kid','grade-1','tomi','light','2026','2026')");
 class Statement {
   constructor(private query: string, private params: any[] = []) {}
   bind(...params: any[]) { return new Statement(this.query, params); }
@@ -276,14 +278,14 @@ const env = { DB: { prepare: (query: string) => new Statement(query), batch: asy
   try { const result = []; for (const stmt of statements) result.push(await stmt.all()); sqlite.exec('COMMIT'); return result; }
   catch (error) { sqlite.exec('ROLLBACK'); throw error; }
 } }, BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET };
-await store.saveGameStateInStore('u1', INITIAL_GAME_STATE, env);
-const revision = await store.getGameStateRevision('u1', env);
-await store.saveGameStateInStore('u1', { ...INITIAL_GAME_STATE, energy: 40 }, env, [], revision);
-await assert.rejects(store.saveGameStateInStore('u1', { ...INITIAL_GAME_STATE, energy: 999 }, env, [], revision));
-assert.equal((await store.getGameStateFromStore('u1', env)).energy, 40);
-await store.saveGameStateInStore('u1', { ...INITIAL_GAME_STATE, energy: 60 }, env, [attempt], await store.getGameStateRevision('u1', env));
-await assert.rejects(store.saveGameStateInStore('u1', { ...INITIAL_GAME_STATE, energy: 999 }, env, [attempt], await store.getGameStateRevision('u1', env)));
-assert.equal((await store.getGameStateFromStore('u1', env)).energy, 60);
+await store.saveGameStateInStore('c1', INITIAL_GAME_STATE, env);
+const revision = await store.getGameStateRevision('c1', env);
+await store.saveGameStateInStore('c1', { ...INITIAL_GAME_STATE, energy: 40 }, env, [], revision);
+await assert.rejects(store.saveGameStateInStore('c1', { ...INITIAL_GAME_STATE, energy: 999 }, env, [], revision));
+assert.equal((await store.getGameStateFromStore('c1', env)).energy, 40);
+await store.saveGameStateInStore('c1', { ...INITIAL_GAME_STATE, energy: 60 }, env, [attempt], await store.getGameStateRevision('c1', env));
+await assert.rejects(store.saveGameStateInStore('c1', { ...INITIAL_GAME_STATE, energy: 999 }, env, [attempt], await store.getGameStateRevision('c1', env)));
+assert.equal((await store.getGameStateFromStore('c1', env)).energy, 60);
 assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM exercise_attempts').get()?.count, 1);
 await store.saveSubscriptionInStore(sub, env);
 assert.equal(await store.commitSubscriptionEvent('event', { ...sub, status: 'active', updatedAt: '2026-02-01T00:00:00.000Z' }, env), true);

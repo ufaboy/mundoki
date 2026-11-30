@@ -1,0 +1,121 @@
+---
+// "Who is playing?" for a family account with up to 4 children. Shown by
+// scripts/childGate.ts: the form is required right after sign-up (no child
+// yet), the picker on a device that has not chosen a child, and both from the
+// child button in the header. Only a first name or nickname, the grade and the
+// hero are asked — nothing else about a child.
+import type { Locale } from '../../math/core/types';
+import { GRADES_CATALOG } from '../../math/curriculum';
+import { HEROES, HERO_SKINS, type HeroId } from '../../content/heroes';
+import { t } from '../../i18n/translations';
+import HeroCharacter from './HeroCharacter.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const es = locale === 'es-AR';
+const L = (spanish: string, english: string) => (es ? spanish : english);
+const heroIds = Object.keys(HEROES) as HeroId[];
+const skinLabels = { light: t(locale, 'homeSkinLight'), brown: t(locale, 'homeSkinBrown'), dark: t(locale, 'homeSkinDark') };
+const stages = [
+  { label: L('Primaria', 'Primary school'), grades: GRADES_CATALOG.filter((grade) => grade.stage === 'primary') },
+  { label: L('Secundaria', 'Secondary school'), grades: GRADES_CATALOG.filter((grade) => grade.stage !== 'primary') },
+];
+const gradeLabels = Object.fromEntries(GRADES_CATALOG.map((grade) => [grade.id, grade.labelShort[locale].replace('.°', '.º')]));
+const copy = {
+  firstTitle: L('¿Quién va a jugar?', 'Who is going to play?'),
+  firstText: L('Contanos el nombre o apodo de tu hijo o hija, su grado y su héroe. Más adelante podés sumar hasta 4 chicos.', 'Tell us your child’s first name or nickname, grade and hero. You can add up to 4 children later.'),
+  addTitle: L('Sumar un chico', 'Add a child'),
+  pickTitle: L('¿Quién juega ahora?', 'Who is playing now?'),
+  errorName: L('Escribí un nombre o apodo (hasta 24 letras).', 'Type a first name or nickname (up to 24 letters).'),
+  errorLimit: L('Ya hay 4 chicos en esta familia.', 'This family already has 4 children.'),
+  errorNetwork: L('No pudimos guardar. Revisá la conexión y probá de nuevo.', 'We could not save. Check the connection and try again.'),
+};
+---
+<dialog class="mk-ui mk-child-gate" id="mk-child-gate" aria-labelledby="mk-child-gate-title" data-child-gate data-locale={locale} data-copy={JSON.stringify(copy)} data-grade-labels={JSON.stringify(gradeLabels)}>
+  <section class="mk-stack" data-child-step="pick" hidden>
+    <h2 class="mk-title" id="mk-child-gate-title">{copy.pickTitle}</h2>
+    <ul class="mk-child-gate__list" data-child-list></ul>
+    <div class="mk-row mk-row--between">
+      <button type="button" class="mk-btn" data-child-add>
+        <svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        {copy.addTitle}
+      </button>
+      <button type="button" class="mk-btn mk-btn--quiet" data-child-close>{L('Cerrar', 'Close')}</button>
+    </div>
+  </section>
+
+  <form class="mk-stack" data-child-step="form" hidden novalidate>
+    <h2 class="mk-title" data-child-form-title>{copy.firstTitle}</h2>
+    <p class="mk-text" data-child-form-text>{copy.firstText}</p>
+
+    <div class="mk-field">
+      <label for="mk-child-name-input">{L('Nombre o apodo', 'First name or nickname')}</label>
+      <input class="mk-input" id="mk-child-name-input" name="name" type="text" maxlength="24" autocomplete="off" required aria-describedby="mk-child-error" />
+    </div>
+
+    <div class="mk-field">
+      <label for="mk-child-grade">{L('Grado o año', 'Grade')}</label>
+      <select class="mk-input" id="mk-child-grade" name="grade" required>
+        {stages.map((stage) => (
+          <optgroup label={stage.label}>
+            {stage.grades.map((grade) => <option value={grade.id}>{grade.labelShort[locale].replace('.°', '.º')}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+
+    <fieldset class="mk-child-gate__heroes">
+      <legend class="mk-label">{t(locale, 'homePickHero')}</legend>
+      <div class="mk-row">
+        {heroIds.map((id) => (
+          <button type="button" class="mk-pick" data-child-hero={id} aria-pressed={id === 'tomi' ? 'true' : 'false'}>
+            <span class="mk-pick__check" aria-hidden="true"><svg class="mk-icon" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+            <HeroCharacter hero={id} />
+            {HEROES[id].name}
+          </button>
+        ))}
+      </div>
+      <div class="mk-row" role="group" aria-label={t(locale, 'homeSkinColour')}>
+        {HERO_SKINS.map((skin) => (
+          <button type="button" class="mk-swatch" data-hero-skin={skin} data-child-skin={skin} aria-label={skinLabels[skin]} aria-pressed={skin === 'light' ? 'true' : 'false'}></button>
+        ))}
+      </div>
+    </fieldset>
+
+    <p class="mk-field__error" id="mk-child-error" role="alert" data-child-error hidden></p>
+    <div class="mk-row mk-row--between">
+      <button type="submit" class="mk-btn mk-btn--primary" data-child-save>{L('Listo', 'Done')}</button>
+      <button type="button" class="mk-btn mk-btn--quiet" data-child-back hidden>{L('Volver', 'Back')}</button>
+    </div>
+  </form>
+
+  <template data-child-card>
+    <li>
+      <button type="button" class="mk-child-gate__card">
+        <span class="mk-child-gate__face" data-face="tomi"><HeroCharacter hero="tomi" /></span>
+        <span class="mk-child-gate__face" data-face="lola"><HeroCharacter hero="lola" /></span>
+        <span class="mk-child-gate__who"><strong data-child-card-name></strong><span class="mk-label" data-child-card-grade></span></span>
+      </button>
+    </li>
+  </template>
+</dialog>
+
+<script>
+  import { initChildGate } from '../../scripts/childGate';
+  initChildGate();
+</script>
+
+<style>
+  .mk-child-gate { width: min(100% - 32px, 560px); max-height: calc(100dvh - 32px); overflow: auto; padding: var(--mk-s6); border: var(--mk-border) solid var(--mk-line-strong); border-radius: var(--mk-radius); background: var(--mk-surface); color: var(--mk-ink); }
+  .mk-child-gate::backdrop { background: rgb(35 45 60 / .55); }
+  .mk-child-gate__heroes { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--mk-s3); }
+  .mk-child-gate__heroes :global(.mk-pick .hero-art) { width: 84px; height: auto; }
+  .mk-child-gate__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--mk-s3); }
+  .mk-child-gate__card { display: flex; align-items: center; gap: var(--mk-s4); width: 100%; min-height: 72px; padding: var(--mk-s3) var(--mk-s4); border: var(--mk-border) solid var(--mk-line-strong); border-radius: var(--mk-radius); background: var(--mk-surface); color: var(--mk-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 var(--mk-press) 0 var(--mk-line-strong); }
+  .mk-child-gate__card:hover { background: var(--mk-sky-tint); border-color: var(--mk-sky); }
+  .mk-child-gate__card[aria-current='true'] { background: var(--mk-sky-tint); border-color: var(--mk-sky); }
+  .mk-child-gate__face { width: 52px; flex: none; }
+  .mk-child-gate__face :global(.hero-art) { width: 100%; height: auto; }
+  .mk-child-gate__face[hidden] { display: none; }
+  .mk-child-gate__who { display: flex; flex-direction: column; gap: 2px; font-size: var(--mk-text-title); }
+</style>

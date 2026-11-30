@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { symmetricDecrypt, symmetricEncrypt } from 'better-auth/crypto';
-import { eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { AttemptRecord, INITIAL_GAME_STATE, PlayerGameState, VEHICLE_TIERS } from '../../game/core/gameState';
 import { Locale } from '../../math/core/types';
@@ -11,6 +11,10 @@ import { computeTotpCode, verifyTotpCode } from '../auth/totp';
 import { getAppOrigin, getAuthSecret, RuntimeEnv } from '../server/runtimeEnv';
 import {
   accounts,
+  childGameState,
+  childProgress,
+  childRewards,
+  children,
   exerciseAttempts,
   paymentEvents,
   profiles,
@@ -18,9 +22,6 @@ import {
   sessions,
   subscriptions,
   twoFactors,
-  unlockedRewards,
-  userGameState,
-  userProgress,
   users,
   verifications,
 } from './schema';
@@ -110,6 +111,8 @@ export interface StoredDatabase {
   verifications: StoredMagicVerification[];
   twoFactors: Record<string, StoredTwoFactor>;
   pending2faChallenges: Record<string, StoredPending2faChallenge>;
+  /** Children of each family account; game states below are keyed by child id. */
+  children?: StoredChild[];
   gameStates: Record<string, PlayerGameState>;
   processedAttemptIds: Record<string, boolean>;
   subscriptions: Record<string, StoredSubscription>;
@@ -137,6 +140,7 @@ export function loadDb(): StoredDatabase {
         verifications: parsed.verifications || [],
         twoFactors: parsed.twoFactors || {},
         pending2faChallenges: parsed.pending2faChallenges || {},
+        children: parsed.children || [],
         gameStates: parsed.gameStates || {},
         processedAttemptIds: parsed.processedAttemptIds || {},
         subscriptions: parsed.subscriptions || {},
@@ -448,20 +452,7 @@ export async function ensureUserAppRecords(
       })
       .onConflictDoNothing();
 
-    await d1
-      .insert(userGameState)
-      .values({
-        userId,
-        energy: INITIAL_GAME_STATE.energy,
-        stars: INITIAL_GAME_STATE.stars,
-        currentPlanetId: INITIAL_GAME_STATE.currentPlanetId,
-        equippedHat: INITIAL_GAME_STATE.equippedCosmetics.hat,
-        equippedSuit: INITIAL_GAME_STATE.equippedCosmetics.suit,
-        equippedAccessory: INITIAL_GAME_STATE.equippedCosmetics.accessory,
-        stateJson: JSON.stringify(INITIAL_GAME_STATE),
-        updatedAt: now,
-      })
-      .onConflictDoNothing();
+    // Game state belongs to each child (see createChildInStore).
 
     if (authMethod) {
       const existing = await d1.select().from(users).where(eq(users.id, userId)).limit(1);
@@ -483,9 +474,6 @@ export async function ensureUserAppRecords(
   }
 
   const db = loadDb();
-  if (!db.gameStates[userId]) {
-    db.gameStates[userId] = { ...INITIAL_GAME_STATE };
-  }
   db.userLocales = db.userLocales || {};
   if (!db.userLocales[userId]) {
     db.userLocales[userId] = preferredLocale;
@@ -534,16 +522,172 @@ export async function updateUserPreferredLocaleInStore(
   saveDb(db);
 }
 
-export async function getGameStateFromStore(
+// ---------- Children of a family account ----------
+
+/** A child profile. Only what the app needs: a first name or nickname, the grade and the hero. */
+export interface StoredChild {
+  id: string;
+  userId: string;
+  name: string;
+  grade: string;
+  hero: string;
+  skin: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** The family-facing shape of a child (no account id). */
+export interface ChildProfile {
+  id: string;
+  name: string;
+  grade: string;
+  hero: string;
+  skin: string;
+}
+
+export const MAX_CHILDREN = 4;
+
+export class ChildLimitError extends Error {}
+
+function toProfile(child: Pick<StoredChild, 'id' | 'name' | 'grade' | 'hero' | 'skin'>): ChildProfile {
+  return { id: child.id, name: child.name, grade: child.grade, hero: child.hero, skin: child.skin };
+}
+
+/** Children of a family, oldest profile first. */
+export async function listChildrenInStore(userId: string, env: RuntimeEnv): Promise<ChildProfile[]> {
+  if (env.DB) {
+    const rows = await createD1DrizzleClient(env.DB)
+      .select()
+      .from(children)
+      .where(eq(children.userId, userId))
+      .orderBy(asc(children.createdAt), asc(children.id));
+    return rows.map(toProfile);
+  }
+  return (loadDb().children || [])
+    .filter((child) => child.userId === userId)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+    .map(toProfile);
+}
+
+/** The child only when it belongs to this family; null otherwise (never leaks other families' children). */
+export async function getChildInStore(userId: string, childId: string, env: RuntimeEnv): Promise<ChildProfile | null> {
+  if (!childId) return null;
+  if (env.DB) {
+    const rows = await createD1DrizzleClient(env.DB)
+      .select()
+      .from(children)
+      .where(and(eq(children.id, childId), eq(children.userId, userId)))
+      .limit(1);
+    return rows[0] ? toProfile(rows[0]) : null;
+  }
+  const child = (loadDb().children || []).find((item) => item.id === childId && item.userId === userId);
+  return child ? toProfile(child) : null;
+}
+
+/** Adds a child with a fresh game state. Throws ChildLimitError when the family already has MAX_CHILDREN. */
+export async function createChildInStore(
   userId: string,
+  input: Omit<ChildProfile, 'id'>,
+  env: RuntimeEnv
+): Promise<ChildProfile> {
+  const now = new Date().toISOString();
+  const id = `child_${crypto.randomUUID()}`;
+
+  if (env.DB) {
+    const d1 = createD1DrizzleClient(env.DB);
+    // The count check and the insert run in one statement, so two parallel requests cannot pass the limit.
+    const inserted = await d1.run(sql`
+      INSERT INTO children (id, user_id, name, grade, hero, skin, created_at, updated_at)
+      SELECT ${id}, ${userId}, ${input.name}, ${input.grade}, ${input.hero}, ${input.skin}, ${now}, ${now}
+      WHERE (SELECT COUNT(*) FROM children WHERE user_id = ${userId}) < ${MAX_CHILDREN}`);
+    const changes = Number((inserted as { meta?: { changes?: number } }).meta?.changes ?? 0);
+    if (changes < 1 && !(await getChildInStore(userId, id, env))) throw new ChildLimitError('Too many children');
+    await d1
+      .insert(childGameState)
+      .values({
+        childId: id,
+        energy: INITIAL_GAME_STATE.energy,
+        stars: INITIAL_GAME_STATE.stars,
+        currentPlanetId: INITIAL_GAME_STATE.currentPlanetId,
+        equippedHat: INITIAL_GAME_STATE.equippedCosmetics.hat,
+        equippedSuit: INITIAL_GAME_STATE.equippedCosmetics.suit,
+        equippedAccessory: INITIAL_GAME_STATE.equippedCosmetics.accessory,
+        stateJson: JSON.stringify(INITIAL_GAME_STATE),
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+    return { id, ...input };
+  }
+
+  const db = loadDb();
+  db.children = db.children || [];
+  if (db.children.filter((child) => child.userId === userId).length >= MAX_CHILDREN) {
+    throw new ChildLimitError('Too many children');
+  }
+  db.children.push({ id, userId, ...input, createdAt: now, updatedAt: now });
+  db.gameStates[id] = { ...INITIAL_GAME_STATE };
+  saveDb(db);
+  return { id, ...input };
+}
+
+/** Changes a child's name, grade or hero. Returns null when the child is not in this family. */
+export async function updateChildInStore(
+  userId: string,
+  childId: string,
+  changes: Partial<Omit<ChildProfile, 'id'>>,
+  env: RuntimeEnv
+): Promise<ChildProfile | null> {
+  const current = await getChildInStore(userId, childId, env);
+  if (!current) return null;
+  const next = { ...current, ...changes, id: current.id };
+  const now = new Date().toISOString();
+  if (env.DB) {
+    await createD1DrizzleClient(env.DB)
+      .update(children)
+      .set({ name: next.name, grade: next.grade, hero: next.hero, skin: next.skin, updatedAt: now })
+      .where(and(eq(children.id, childId), eq(children.userId, userId)));
+    return next;
+  }
+  const db = loadDb();
+  const child = (db.children || []).find((item) => item.id === childId && item.userId === userId);
+  if (!child) return null;
+  Object.assign(child, { name: next.name, grade: next.grade, hero: next.hero, skin: next.skin, updatedAt: now });
+  saveDb(db);
+  return next;
+}
+
+/** Deletes a child for good, together with all of its progress. */
+export async function deleteChildInStore(userId: string, childId: string, env: RuntimeEnv): Promise<boolean> {
+  if (!(await getChildInStore(userId, childId, env))) return false;
+  if (env.DB) {
+    const d1 = createD1DrizzleClient(env.DB);
+    // Explicit deletes in one batch, so nothing stays behind even where foreign keys are not enforced.
+    await d1.batch([
+      d1.delete(childRewards).where(eq(childRewards.childId, childId)),
+      d1.delete(childProgress).where(eq(childProgress.childId, childId)),
+      d1.delete(exerciseAttempts).where(eq(exerciseAttempts.childId, childId)),
+      d1.delete(childGameState).where(eq(childGameState.childId, childId)),
+      d1.delete(children).where(and(eq(children.id, childId), eq(children.userId, userId))),
+    ]);
+    return true;
+  }
+  const db = loadDb();
+  db.children = (db.children || []).filter((item) => !(item.id === childId && item.userId === userId));
+  delete db.gameStates[childId];
+  saveDb(db);
+  return true;
+}
+
+export async function getGameStateFromStore(
+  childId: string,
   env: RuntimeEnv
 ): Promise<PlayerGameState> {
   if (env.DB) {
     const d1 = createD1DrizzleClient(env.DB);
     const rows = await d1
       .select()
-      .from(userGameState)
-      .where(eq(userGameState.userId, userId))
+      .from(childGameState)
+      .where(eq(childGameState.childId, childId))
       .limit(1);
     const row = rows[0];
     if (!row) return { ...INITIAL_GAME_STATE };
@@ -576,21 +720,21 @@ export async function getGameStateFromStore(
   }
 
   const db = loadDb();
-  return db.gameStates[userId] || { ...INITIAL_GAME_STATE };
+  return db.gameStates[childId] || { ...INITIAL_GAME_STATE };
 }
 
 /** Read before loading state; a concurrent write makes the later batch fail atomically. */
-export async function getGameStateRevision(userId: string, env: RuntimeEnv): Promise<string | null> {
+export async function getGameStateRevision(childId: string, env: RuntimeEnv): Promise<string | null> {
   if (env.DB) {
-    const rows = await createD1DrizzleClient(env.DB).select({ revision: userGameState.stateJson })
-      .from(userGameState).where(eq(userGameState.userId, userId)).limit(1);
+    const rows = await createD1DrizzleClient(env.DB).select({ revision: childGameState.stateJson })
+      .from(childGameState).where(eq(childGameState.childId, childId)).limit(1);
     return rows[0]?.revision ?? null;
   }
-  return JSON.stringify(loadDb().gameStates[userId] ?? null);
+  return JSON.stringify(loadDb().gameStates[childId] ?? null);
 }
 
 export async function saveGameStateInStore(
-  userId: string,
+  childId: string,
   state: PlayerGameState,
   env: RuntimeEnv,
   verifiedAttempts: AttemptRecord[] = [],
@@ -602,9 +746,9 @@ export async function saveGameStateInStore(
     const d1 = createD1DrizzleClient(env.DB);
     const queries = [
       d1
-        .insert(userGameState)
+        .insert(childGameState)
         .values({
-          userId,
+          childId,
           energy: state.energy,
           stars: state.stars,
           currentPlanetId: state.currentPlanetId,
@@ -615,11 +759,11 @@ export async function saveGameStateInStore(
           updatedAt: now,
         })
         .onConflictDoUpdate({
-          target: userGameState.userId,
+          target: childGameState.childId,
           set: {
             // A failed compare deliberately violates NOT NULL, rolling back the entire D1 batch.
             energy: expectedRevision !== undefined
-              ? sql`CASE WHEN ${userGameState.stateJson} IS ${expectedRevision} THEN ${state.energy} ELSE NULL END`
+              ? sql`CASE WHEN ${childGameState.stateJson} IS ${expectedRevision} THEN ${state.energy} ELSE NULL END`
               : state.energy,
             stars: state.stars,
             currentPlanetId: state.currentPlanetId,
@@ -635,20 +779,23 @@ export async function saveGameStateInStore(
           .insert(exerciseAttempts)
           .values({
             attemptId: attempt.attemptId,
-            userId,
+            childId,
             topicId: attempt.topicId,
             seed: attempt.seed,
             difficulty: attempt.difficulty,
             submittedAnswer: attempt.userAnswer,
             serverVerifiedCorrect: attempt.isCorrect,
+            source: attempt.source ?? 'trainer',
+            lessonId: attempt.lessonId ?? null,
+            checkIndex: attempt.checkIndex ?? null,
             createdAt: attempt.timestamp || now,
           })
       ),
       ...Object.entries(state.topicMastery || {}).map(([topicId, mastery]) =>
         d1
-          .insert(userProgress)
+          .insert(childProgress)
           .values({
-            userId,
+            childId,
             topicId,
             solvedCount: mastery.solved,
             attemptCount: mastery.attempts,
@@ -656,7 +803,7 @@ export async function saveGameStateInStore(
             updatedAt: now,
           })
           .onConflictDoUpdate({
-            target: [userProgress.userId, userProgress.topicId],
+            target: [childProgress.childId, childProgress.topicId],
             set: {
               solvedCount: mastery.solved,
               attemptCount: mastery.attempts,
@@ -667,20 +814,20 @@ export async function saveGameStateInStore(
       ),
       ...(state.unlockedCosmetics || []).map((cosmeticId) =>
         d1
-          .insert(unlockedRewards)
-          .values({ userId, rewardType: 'cosmetic', rewardId: cosmeticId, unlockedAt: now })
+          .insert(childRewards)
+          .values({ childId, rewardType: 'cosmetic', rewardId: cosmeticId, unlockedAt: now })
           .onConflictDoNothing()
       ),
       ...(state.unlockedPlanets || []).map((planetId) =>
         d1
-          .insert(unlockedRewards)
-          .values({ userId, rewardType: 'planet', rewardId: planetId, unlockedAt: now })
+          .insert(childRewards)
+          .values({ childId, rewardType: 'planet', rewardId: planetId, unlockedAt: now })
           .onConflictDoNothing()
       ),
       ...VEHICLE_TIERS.filter((tier) => state.energy >= tier.requiredEnergy).map((tier) =>
         d1
-          .insert(unlockedRewards)
-          .values({ userId, rewardType: 'vehicle', rewardId: tier.id, unlockedAt: now })
+          .insert(childRewards)
+          .values({ childId, rewardType: 'vehicle', rewardId: tier.id, unlockedAt: now })
           .onConflictDoNothing()
       ),
     ] as const;
@@ -690,10 +837,10 @@ export async function saveGameStateInStore(
   }
 
   const db = loadDb();
-  if (expectedRevision !== undefined && JSON.stringify(db.gameStates[userId] ?? null) !== expectedRevision) {
+  if (expectedRevision !== undefined && JSON.stringify(db.gameStates[childId] ?? null) !== expectedRevision) {
     throw new Error('Concurrent progress update');
   }
-  db.gameStates[userId] = state;
+  db.gameStates[childId] = state;
   for (const attempt of verifiedAttempts) {
     db.processedAttemptIds[attempt.attemptId] = true;
   }
@@ -952,8 +1099,8 @@ export async function getUserAppBundle(
     twoFactorEnabled = Boolean(authUser.twoFactorEnabled || db.twoFactors[authUser.id]?.enabled);
   }
 
-  const [gameState, subscription] = await Promise.all([
-    getGameStateFromStore(authUser.id, env),
+  const [childList, subscription] = await Promise.all([
+    listChildrenInStore(authUser.id, env),
     getSubscriptionFromStore(authUser.id, env),
   ]);
 
@@ -968,7 +1115,7 @@ export async function getUserAppBundle(
       authMethods,
       preferredLocale,
     },
-    gameState,
+    children: childList,
     subscription,
     isPremiumEntitled: isSubscriptionActive(subscription),
   };

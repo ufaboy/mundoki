@@ -823,9 +823,10 @@ a.mk-tile:active {
 
 /* Pictures and texts for every hero are in the page; only the chosen one shows.
    <html data-hero> is set before first paint, so nothing flashes.
-   Each new hero adds one pair of lines here. */
-:root:not([data-hero='lola']) .hero-only--lola { display: none; }
-[data-hero='lola'] .hero-only--tomi { display: none; }
+   Each new hero adds one pair of lines here. !important: layout rules such as
+   `.mk-day__hero .hero-art { display: block }` must never show both heroes. */
+:root:not([data-hero='lola']) .hero-only--lola { display: none !important; }
+:root[data-hero='lola'] .hero-only--tomi { display: none !important; }
 
 /* Big picture choice (hero picker) */
 .mk-pick {

@@ -163,27 +163,56 @@ export const exerciseSessions = sqliteTable('exercise_sessions', {
   expiresAt: text('expires_at').notNull(),
 });
 
-export const exerciseAttempts = sqliteTable('exercise_attempts', {
-  attemptId: text('attempt_id').primaryKey(),
-  userId: text('user_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  topicId: text('topic_id')
-    .notNull()
-    .references(() => topics.id),
-  seed: integer('seed').notNull(),
-  difficulty: integer('difficulty').notNull(),
-  submittedAnswer: text('submitted_answer').notNull(),
-  serverVerifiedCorrect: integer('server_verified_correct', { mode: 'boolean' }).notNull(),
-  createdAt: text('created_at').notNull(),
-});
-
-export const userProgress = sqliteTable(
-  'user_progress',
+/** A child in a family account (up to 4). All progress belongs to a child, not to the account. */
+export const children = sqliteTable(
+  'children',
   {
+    id: text('id').primaryKey(),
     userId: text('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    grade: text('grade').notNull(),
+    hero: text('hero').notNull(),
+    skin: text('skin').notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (table) => [index('idx_children_user').on(table.userId)]
+);
+
+export const exerciseAttempts = sqliteTable(
+  'exercise_attempts',
+  {
+    attemptId: text('attempt_id').primaryKey(),
+    childId: text('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    topicId: text('topic_id')
+      .notNull()
+      .references(() => topics.id),
+    seed: integer('seed').notNull(),
+    difficulty: integer('difficulty').notNull(),
+    submittedAnswer: text('submitted_answer').notNull(),
+    serverVerifiedCorrect: integer('server_verified_correct', { mode: 'boolean' }).notNull(),
+    /** 'trainer' (Jugar/Entrenar), 'practice' (new numbers in a mission) or 'mission'. */
+    source: text('source').notNull().default('trainer'),
+    lessonId: text('lesson_id'),
+    checkIndex: integer('check_index'),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [
+    index('idx_attempts_child_topic').on(table.childId, table.topicId),
+    index('idx_attempts_child_lesson').on(table.childId, table.lessonId),
+  ]
+);
+
+export const childProgress = sqliteTable(
+  'child_progress',
+  {
+    childId: text('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
     topicId: text('topic_id')
       .notNull()
       .references(() => topics.id),
@@ -192,13 +221,13 @@ export const userProgress = sqliteTable(
     guardianDefeated: integer('guardian_defeated', { mode: 'boolean' }).notNull().default(false),
     updatedAt: text('updated_at').notNull(),
   },
-  (table) => [primaryKey({ columns: [table.userId, table.topicId] })]
+  (table) => [primaryKey({ columns: [table.childId, table.topicId] })]
 );
 
-export const userGameState = sqliteTable('user_game_state', {
-  userId: text('user_id')
+export const childGameState = sqliteTable('child_game_state', {
+  childId: text('child_id')
     .primaryKey()
-    .references(() => users.id, { onDelete: 'cascade' }),
+    .references(() => children.id, { onDelete: 'cascade' }),
   energy: integer('energy').notNull().default(20),
   stars: integer('stars').notNull().default(1),
   currentPlanetId: text('current_planet_id').notNull().default('planet-suma'),
@@ -209,17 +238,17 @@ export const userGameState = sqliteTable('user_game_state', {
   updatedAt: text('updated_at').notNull(),
 });
 
-export const unlockedRewards = sqliteTable(
-  'unlocked_rewards',
+export const childRewards = sqliteTable(
+  'child_rewards',
   {
-    userId: text('user_id')
+    childId: text('child_id')
       .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+      .references(() => children.id, { onDelete: 'cascade' }),
     rewardType: text('reward_type', { enum: ['cosmetic', 'planet', 'vehicle'] }).notNull(),
     rewardId: text('reward_id').notNull(),
     unlockedAt: text('unlocked_at').notNull(),
   },
-  (table) => [primaryKey({ columns: [table.userId, table.rewardType, table.rewardId] })]
+  (table) => [primaryKey({ columns: [table.childId, table.rewardType, table.rewardId] })]
 );
 
 export const subscriptions = sqliteTable('subscriptions', {
@@ -324,10 +353,11 @@ export const schema = {
   schoolGrades,
   topics,
   exerciseSessions,
+  children,
   exerciseAttempts,
-  userProgress,
-  userGameState,
-  unlockedRewards,
+  childProgress,
+  childGameState,
+  childRewards,
   subscriptions,
   paymentEvents,
 };

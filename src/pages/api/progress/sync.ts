@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { applyExerciseOutcome, AttemptRecord } from '../../../game/core/gameState';
 import {
   getAuthenticatedSessionUser,
+  getChildInStore,
   getGameStateFromStore,
   getGameStateRevision,
   getSubscriptionFromStore,
@@ -28,6 +29,7 @@ export const prerender = false;
  * - Answers given inside a mission (`source: "practice" | "mission"`) are checked the same
  *   way: a generated exercise is re-created from `(skill, seed)`, an authored question is
  *   looked up in the answer key. Each such exercise earns credit once per child.
+ * - Progress belongs to a child: `childId` must name a child of the signed-in family.
  */
 export const POST: APIRoute = async ({ request }) => {
   const env = await getRuntimeEnv();
@@ -44,11 +46,13 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   if (!body || typeof body !== 'object') return jsonResponse({ error: 'Invalid body' }, 400);
-  const revision = await getGameStateRevision(user.id, env);
+  const child = await getChildInStore(user.id, String(body.childId ?? ''), env);
+  if (!child) return jsonResponse({ error: 'Unknown child for this family.' }, 404);
+  const revision = await getGameStateRevision(child.id, env);
   const incomingAttempts = Array.isArray(body.attempts) ? body.attempts : [];
   const [subscription, initialState] = await Promise.all([
     getSubscriptionFromStore(user.id, env),
-    getGameStateFromStore(user.id, env),
+    getGameStateFromStore(child.id, env),
   ]);
   const isPremium = isSubscriptionActive(subscription);
   let currentState = initialState;
@@ -75,7 +79,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     if (item.source === 'practice' || item.source === 'mission') {
-      const resolved = resolveMissionAttempt(item, user.id);
+      const resolved = resolveMissionAttempt(item, child.id);
       if (!resolved) continue;
       // Secundaria lessons have no trainer topic: access is decided per lesson below.
       if (!isSecondaryLessonId(resolved.lessonId)) {
@@ -155,7 +159,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
-    await saveGameStateInStore(user.id, currentState, env, verifiedAttempts, revision);
+    await saveGameStateInStore(child.id, currentState, env, verifiedAttempts, revision);
   } catch {
     return jsonResponse({ error: 'Progress changed. Retry synchronization.' }, 409);
   }

@@ -3,6 +3,19 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.9.0] - 2026-11-30
+
+### Added
+- Child profiles: a family account can hold up to four children, each with a first name or nickname, a grade and a hero. Right after signing up, the family names the first child before playing; what was played on the browser while signed out moves to that child.
+- "Who is playing now?": a device remembers the last child, and a child button in the header (showing the child's hero) switches between children or adds a new one.
+- Every child keeps their own progress, stars and mission answers, on the device and on the server; the same mission counts once for each child.
+
+### Changed
+- Progress is now stored per child instead of per account. Because the app is still in development, earlier account-level progress is not carried over.
+
+### Fixed
+- Grade 1 mission and day-map pages no longer show both heroes at once when Lola is chosen.
+
 ## [2.8.0] - 2026-11-30
 
 ### Added

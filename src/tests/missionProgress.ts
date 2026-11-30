@@ -19,6 +19,7 @@ const db = store.loadDb();
 for (const id of ['u1', 'u2']) {
   db.users.push({ id, email: `${id}@example.invalid`, name: id, emailVerified: true } as any);
   db.sessions.push({ token: `session-${id}`, userId: id, expiresAt: '2099-01-01T00:00:00Z' });
+  db.children = [...(db.children || []), { id: `child-${id}`, userId: id, name: id, grade: 'grade-3', hero: 'tomi', skin: 'light', createdAt: '2026', updatedAt: '2026' }];
 }
 store.saveDb(db);
 
@@ -27,7 +28,7 @@ const post = async (attempts: unknown[], user = 'u1') => {
     request: new Request('http://localhost:3333/api/progress/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', authorization: `Bearer session-${user}` },
-      body: JSON.stringify({ attempts }),
+      body: JSON.stringify({ attempts, childId: `child-${user}` }),
     }),
   } as any)) as Response;
   assert.equal(response.status, 200);
