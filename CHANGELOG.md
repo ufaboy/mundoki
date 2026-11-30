@@ -3,6 +3,11 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.7.6] - 2026-11-30
+
+### Changed
+- Chispa's garage in Grade 6 now shows a realistic Formula 1-style car: a low body below the top of the tyres, a small air intake and halo over the driver, the rear wing right above the rear axle, a low nose with a two-element front wing, and tyres with a coloured sidewall stripe. Every season upgrade appears in its proper place on the car and lights up as before.
+
 ## [2.7.5] - 2026-11-30
 
 ### Changed
