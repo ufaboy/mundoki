@@ -1,0 +1,60 @@
+---
+const { step } = Astro.props as { step: number };
+---
+<svg viewBox="0 0 280 150" aria-hidden="true" focusable="false" class="gem-market-scene">
+ <ellipse cx="140" cy="135" rx="94" ry="8" fill="#263e5312" />
+ <g stroke="#344b60" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ {step === 0 && <>
+  <path d="M64 57v71h152V57" fill="#f6cc8c" />
+  <path d="M53 56l20-32h134l20 32Z" fill="#f19a91" />
+  <path d="M88 25l-9 31m39-31-3 31m38-31 3 31m28-31 11 31" stroke="#fff4d9" stroke-width="15" />
+  <path d="M53 57h174M61 101h158" />
+  <path d="m86 83 9-10h18l9 10-18 18Z" fill="#50bce6" />
+  <path d="m143 82 8-9h16l8 9-16 17Z" fill="#ab93df" />
+  <rect x="173" y="65" width="34" height="27" rx="5" fill="#fffdf3" />
+  <text x="190" y="85" text-anchor="middle" stroke="none" fill="#344b60" font-size="20" font-weight="800">?</text>
+  <path d="m38 76 4-8 4 8 8 4-8 4-4 8-4-8-8-4Z" fill="#ffd46b" stroke="none" />
+ </>}
+ {step === 1 && <>
+  <path d="M78 127v-18q0-29 29-29t29 29v18" fill="#67b6a4" />
+  <circle cx="107" cy="59" r="25" fill="#f2bd8d" />
+  <path d="M82 55q-5-35 26-29 29 0 24 29l-13-13q-16 10-37 13" fill="#6d493b" />
+  <path d="M98 60v2m18-2v2m-15 10q7 6 13-1" />
+  <path d="M146 29q0-10 12-10h64q12 0 12 12v30q0 12-12 12h-42l-18 15 3-15h-7q-12 0-12-12Z" fill="#fffef4" />
+  <text x="190" y="55" text-anchor="middle" stroke="none" fill="#344b60" font-size="24" font-weight="800">123</text>
+  <path d="M66 112h151v22H66Z" fill="#edc38e" />
+  <path d="m168 99 8-9h16l8 9-16 13Z" fill="#50bce6" />
+ </>}
+ {step === 2 && <>
+  <path d="M107 64V44a33 33 0 0 1 66 0v20" fill="none" stroke="#647b91" stroke-width="13" />
+  <rect x="86" y="58" width="108" height="74" rx="16" fill="#f4c45e" />
+  {[0,1,2].map((v) => <><rect x={101+v*27} y="80" width="24" height="32" rx="5" fill="#fffdf3" /><text x={113+v*27} y="103" text-anchor="middle" stroke="none" fill="#344b60" font-size="23" font-weight="800">{v+1}</text></>)}
+  <path d="m208 38 4-10 4 10 10 4-10 4-4 10-4-10-10-4Z" fill="#af94de" stroke="none" />
+ </>}
+ {step === 3 && <>
+  <path d="M65 62l17-29h116l17 29v66H65Z" fill="#d4a8e8" />
+  <path d="M65 62h150M140 33v29" />
+  {[0,1,2].map(v => <><rect x={77+v*43} y="77" width="36" height="35" rx="6" fill="#fff9e7" /><path d={`m${85+v*43} 92 5-5h10l5 5-10 12Z`} fill={['#70b7db','#bc94df','#edb95b'][v]} stroke-width="2" /></>)}
+  <path d="m48 43 4-9 4 9 9 4-9 4-4 9-4-9-9-4Z" fill="#e7b64b" stroke="none" />
+ </>}
+ {step === 4 && <>
+  <path d="M40 81l12-21h48l12 21v48H40Z" fill="#e8b577" /><path d="M40 81h72M76 60v21" />
+  <text x="76" y="111" text-anchor="middle" stroke="none" fill="#344b60" font-size="20" font-weight="800">100</text>
+  <path d="M92 37q37-22 76 0m-9-15 10 16-20 3" fill="none" stroke="#398578" stroke-width="5" />
+  {Array.from({length:10},(_,v) => { const x=153+(v%5)*18; const y=67+Math.floor(v/5)*32; return <path d={`M${x} ${y}h10l-2 6q13 20-3 20t-3-20Z`} fill="#8bc8ad" stroke-width="2" />; })}
+ </>}
+ {step === 5 && <>
+  <path d="M163 115q61 8 56-47-3-24-24-19-21 6-7 24 15 13-6 26" fill="#d78e50" />
+  <ellipse cx="142" cy="105" rx="28" ry="29" fill="#d78e50" />
+  <ellipse cx="141" cy="109" rx="15" ry="20" fill="#ffe3b4" stroke="none" />
+  <path d="m117 56-1-28 20 18m11-1 19-18-1 32" fill="#d78e50" />
+  <ellipse cx="141" cy="64" rx="30" ry="26" fill="#e7a567" />
+  <path d="M129 61v3m24-3v3m-18 12q6 7 13 0" />
+  <ellipse cx="141" cy="70" rx="4" ry="3" fill="#344b60" stroke="none" />
+  <path d="m119 100-17-15m61 15 14-16M120 131h-8m49 0h9" />
+  <path d="m74 53 4-10 4 10 10 4-10 4-4 10-4-10-10-4Z" fill="#e9ae38" stroke="none" />
+  <path d="m192 23 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z" fill="#e9ae38" stroke="none" />
+  <path d="m63 97 7-6m145 17 8 3M92 26l4 8" stroke="#70aa94" stroke-width="5" />
+ </>}
+ </g>
+</svg>

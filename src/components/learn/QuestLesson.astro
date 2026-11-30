@@ -38,8 +38,8 @@ const epilogue = es
  : 'The wizard’s staff is now just a plain stick. “You won…” Embrollo sighs. {name} comes closer: “Will you come to the festival with us?” The wizard smiles for the first time. Chispa lights the lanterns, and everyone goes to the Lantern Festival together.';
 ---
 <article class="road-trip road-lesson" data-quest-lesson data-locale={locale} data-mission-index={index}>
- <nav class="road-top"><a href={`${buildGradeUrl(locale, 'grade-2')}#quest-${chapter.id}`}>← {es ? 'Mapa de la aventura' : 'Adventure map'}</a><span>{es ? 'MISIÓN' : 'MISSION'} {index + 1} / {QUEST_MISSIONS.length}</span></nav>
- <header class="road-heading"><p class="road-eyebrow">{chapter.icon} {chapter.title[locale]}</p><h1>{mission.title[locale]}</h1><p><HeroText text={mission.introduction[locale]} /></p></header>
+ <nav class="road-top"><a href={`${buildGradeUrl(locale, 'grade-2')}#quest-${chapter.id}`}>← {es ? 'Mapa de la aventura' : 'Adventure map'}</a><h1>{mission.title[locale]}</h1><span>{es ? 'MISIÓN' : 'MISSION'} {index + 1} / {QUEST_MISSIONS.length}</span></nav>
+ <header class="road-heading"><p><HeroText text={mission.introduction[locale]} /></p></header>
  <QuestStage locale={locale} index={index} />
  <section class="road-workbook" aria-label={es ? 'Ejemplo paso a paso' : 'Step-by-step example'}><h2>{es ? 'Miremos un ejemplo' : 'Let’s try an example'}</h2><div class="road-workbook-body"><h2>{lesson.title[locale]}</h2><p>{lesson.story[locale]}</p><figure class="road-example" data-scene><div class="road-example-items" data-scene-items>{lesson.scene.items.map((item, i) => <button type="button" data-scene-item aria-pressed="false" aria-label={`${es ? 'Tarjeta' : 'Card'} ${i + 1}: ${item}`}>{item}</button>)}</div><figcaption>{lesson.scene.caption[locale]}</figcaption><button type="button" class="road-secondary" data-scene-reset>{es ? 'Borrar marcas' : 'Clear marks'}</button></figure><ol>{lesson.steps.map(step => <li>{step[locale]}</li>)}</ol><p>{lesson.misconception[locale]}</p><GradeTwoLab locale={locale} packageId={lesson.packageId} /></div></section>
  <section class="road-challenge">

@@ -3,6 +3,16 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.7.0] - 2026-11-30
+
+### Changed
+- Every Train game has a new, fuller scene: grassy cliffs, a river and a stone base under the Water Locks cylinders; hills and a floating island with a tree for the Sky Balloon; a castle tower and a lake for the Angle Cannon; a lantern-lit crystal mine with a tunnel gate for the Gem Express; a palm island for the Sea Cannon; and a moonlit chasm with a gear machine and a glowing portal for the Gear Bridge.
+- Text in Train is larger and easier for children to read: game tabs, the question under the scene, feedback, and the labels drawn inside every game. Sea Cannon axis numbers are easier to see against the water, and the grid sits lower so the axis titles no longer cover the numbers.
+- Lesson pages in every grade show the mission title in the top bar and the story text in large type; the small chapter label above the title is gone.
+- Grade maps no longer show the small "Choose a mission" link or the mission-count line, and the duplicate top navigation is removed.
+- Grade 2 mission cards on the adventure map show illustrated scenes, including a gem market.
+- Grade 2 place-value blocks (hundreds, tens and ones) are equal squares with large, readable numbers, and the "Let's try an example" heading has proper spacing.
+
 ## [2.6.0] - 2026-11-20
 
 ### Changed

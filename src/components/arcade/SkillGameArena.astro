@@ -186,7 +186,7 @@ const isXY = meta.inputMode === 'xy';
     align-items: center;
     padding: 6px 12px;
     border-radius: var(--mk-radius-pill);
-    font-size: 0.9rem;
+    font-size: 1.05rem;
     font-weight: 800;
     white-space: nowrap;
     text-decoration: none;
@@ -225,7 +225,7 @@ const isXY = meta.inputMode === 'xy';
   }
 
   .mk-skill-stat__label {
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--mk-ink-soft);
   }
@@ -285,7 +285,7 @@ const isXY = meta.inputMode === 'xy';
   .mk-skill-prompt {
     margin: 0;
     font-weight: 700;
-    font-size: 1.08rem;
+    font-size: clamp(1.2rem, 2vw, 1.4rem);
     color: var(--mk-ink);
   }
 
@@ -399,7 +399,7 @@ const isXY = meta.inputMode === 'xy';
   .mk-skill-feedback {
     min-height: 28px;
     font-weight: 800;
-    font-size: 1rem;
+    font-size: 1.2rem;
   }
 
   .mk-skill-feedback[data-tone='ok'] {

@@ -39,8 +39,8 @@ const topicId=GRADES_CATALOG.find(grade=>grade.id==='grade-6')!.primaryTopicId;
 const incoming=mission.rewards.flatMap((reward,question)=>reward.part?[{part:reward.part,question}]:[]);
 ---
 <article class="city-adventure city-lesson race-adventure" data-race-root data-race-lesson data-locale={locale} data-lesson-id={lesson.id} data-topic-id={topicId}>
- <nav class="city-top"><a href={`${buildGradeUrl(locale,'grade-6')}#race-${chapter.id}`}>← {es?'Mapa del campeonato':'Championship map'}</a><span>{es?'MISIÓN':'MISSION'} {index+1} / {GRADE_SIX_LESSONS.length}</span></nav>
- <header class="city-heading"><p class="city-kicker">{chapter.icon} {es?'Etapa':'Stage'} {chapterIndex+1} · {chapter.title[locale]}</p><h1>{mission.title[locale]}</h1><p><HeroText text={mission.introduction[locale]}/></p></header>
+ <nav class="city-top"><a href={`${buildGradeUrl(locale,'grade-6')}#race-${chapter.id}`}>← {es?'Mapa del campeonato':'Championship map'}</a><h1>{mission.title[locale]}</h1><span>{es?'MISIÓN':'MISSION'} {index+1} / {GRADE_SIX_LESSONS.length}</span></nav>
+ <header class="city-heading"><p><HeroText text={mission.introduction[locale]}/></p></header>
  <div class="city-scene-frame"><div class="city-scene-top"><span data-race-emblem-display aria-hidden="true">★</span><span data-race-name-display>Escudería Pampa</span><div class="race-powers" aria-label={es?'Ventajas de esta misión':'This mission’s advantages'}>{mission.rewards.map((reward,i)=><span data-race-power={i} title={RACE_EFFECTS[reward.effect].label[locale]}><span aria-hidden="true">{RACE_EFFECTS[reward.effect].icon}</span><span class="visually-hidden">{RACE_EFFECTS[reward.effect].label[locale]}</span></span>)}</div></div><RaceScene kind={mission.scene} step={mission.step} steps={mission.steps}/><p class="race-scene-caption">{es?'Escena de la carrera · los datos del desafío están abajo.':'Race scene · challenge data are below.'}</p><p class="city-reward race-reward" data-race-reward role="status" aria-live="polite" hidden></p></div>
  <RaceGarage locale={locale} installed={racePartsBefore(index)} incoming={incoming}/>
  <RaceChoices locale={locale}/>

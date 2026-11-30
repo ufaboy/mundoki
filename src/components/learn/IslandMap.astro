@@ -2,7 +2,7 @@
 import type {Locale} from '../../math/core/types';
 import {PLANE_CHAPTERS,PLANE_MISSIONS} from '../../content/grade4/planeAdventure';
 import {GRADE_FOUR_LESSONS,GRADE_FOUR_PROJECT} from '../../content/grade4';
-import {buildCatalogUrl,buildSchoolLessonUrl} from '../../i18n/routes';
+import {buildSchoolLessonUrl} from '../../i18n/routes';
 import PlaneScene from './PlaneScene.astro';
 import IslandChoices from './IslandChoices.astro';
 // Grade 4 map: the plane story (docs/grade-4-plane-scenario.md). Component and
@@ -10,10 +10,9 @@ import IslandChoices from './IslandChoices.astro';
 const {locale}=Astro.props as {locale:Locale};const es=locale==='es-AR';
 ---
 <div class="city-adventure city-map island-adventure" data-island-root data-island-map data-locale={locale}>
-<nav class="city-top"><a href={buildCatalogUrl(locale)}>← {es?'Todos los grados':'All grades'}</a><span>{es?'4.º GRADO':'GRADE 4'}</span><a href="#island-families">{es?'Para familias':'For families'}</a></nav>
-<header class="city-map-hero"><div><p class="city-kicker">{es?'UN AVIÓN PARA RECORRER LA ARGENTINA':'A PLANE TO TOUR ARGENTINA'}</p><h1>La Golondrina</h1><p>{es?'Arreglá un avión viejo con Nina y volá del Obelisco a Iguazú, Humahuaca, el Aconcagua, el Perito Moreno, Ushuaia y Valdés.':'Rebuild an old plane with Nina and fly from the Obelisco to Iguazú, Humahuaca, the Aconcagua, Perito Moreno, Ushuaia, and Valdés.'}</p><a class="city-primary" href={buildSchoolLessonUrl(locale,'grade-4',PLANE_MISSIONS[0].id)}>{es?'¡Al hangar!':'To the hangar!'} →</a><a class="city-pick" href="#island-missions">{es?'Elegir una misión ↓':'Choose a mission ↓'}</a></div><div class="city-map-preview"><span>{es?'Tu próxima aventura':'Your next adventure'}</span><PlaneScene scene={{kind:'hangar',stage:4}} locale={locale} preview/></div></header>
+<header class="city-map-hero"><div><p class="city-kicker">{es?'UN AVIÓN PARA RECORRER LA ARGENTINA':'A PLANE TO TOUR ARGENTINA'}</p><h1>La Golondrina</h1><p>{es?'Arreglá un avión viejo con Nina y volá del Obelisco a Iguazú, Humahuaca, el Aconcagua, el Perito Moreno, Ushuaia y Valdés.':'Rebuild an old plane with Nina and fly from the Obelisco to Iguazú, Humahuaca, the Aconcagua, Perito Moreno, Ushuaia, and Valdés.'}</p><a class="city-primary" href={buildSchoolLessonUrl(locale,'grade-4',PLANE_MISSIONS[0].id)}>{es?'¡Al hangar!':'To the hangar!'} →</a></div><div class="city-map-preview"><span>{es?'Tu próxima aventura':'Your next adventure'}</span><PlaneScene scene={{kind:'hangar',stage:4}} locale={locale} preview/></div></header>
 <IslandChoices locale={locale}/>
-<section id="island-missions"><div class="city-map-section"><h2 data-island-name-display>{es?'Bitácora de vuelo':'Flight logbook'}</h2><span>{PLANE_MISSIONS.length} {es?'misiones · todas disponibles':'missions · all available'}</span></div>
+<section id="island-missions"><div class="city-map-section"><h2 data-island-name-display>{es?'Bitácora de vuelo':'Flight logbook'}</h2></div>
 {PLANE_CHAPTERS.map((chapter,i)=><details class="city-district" id={chapter.id} open={i===0}><summary><span class="city-district-icon" aria-hidden="true">{chapter.icon}</span><span><span class="city-kicker">{es?'ETAPA':'CHAPTER'} {i+1}</span><strong>{chapter.title[locale]}</strong></span><span class="city-district-arrow" aria-hidden="true">⌄</span></summary><ol class="city-mission-list" start={PLANE_MISSIONS.indexOf(chapter.missions[0])+1}>{chapter.missions.map(mission=><li><a data-island-mission-link={mission.id} href={buildSchoolLessonUrl(locale,'grade-4',mission.id)}><span class="city-mission-number">{PLANE_MISSIONS.indexOf(mission)+1}</span><strong>{mission.title[locale]}</strong><span class="city-mission-play">{es?'Jugar':'Play'} →</span></a></li>)}</ol></details>)}
 </section>
 <aside class="city-map-finale"><span aria-hidden="true">✈️ 🗺️ 🎉</span><div><h2>{es?'¡Volvé para el festival!':'Be back for the festival!'}</h2><p>{es?'La última misión abre el festival del aeroclub.':'The last mission opens the aeroclub festival.'}</p></div></aside>

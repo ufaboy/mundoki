@@ -14,6 +14,10 @@ import {
 } from '../canvasUtils';
 import type { SkillScene, SkillSceneContext } from '../sceneTypes';
 
+const WATER_Y = 392;
+const GROUND_Y = 374;
+const TOWER_TOP = 312;
+
 type Phase = 'idle' | 'aiming' | 'flying' | 'won' | 'missed';
 
 export class MultiplicationCannonScene implements SkillScene {
@@ -231,67 +235,11 @@ export class MultiplicationCannonScene implements SkillScene {
   }
 
   render(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    // Sky
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#BAE6FD');
-    sky.addColorStop(0.7, '#F0F9FF');
-    sky.addColorStop(1, '#DCFCE7');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-
-    // Clouds
-    const drift = (this.time * 14) % (w + 180);
-    drawCloud(ctx, drift - 90, 68, 0.85, 0.8);
-    drawCloud(ctx, ((drift + 420) % (w + 180)) - 90, 108, 0.65, 0.65);
-
-    // Water pond in the middle valley
-    ctx.fillStyle = '#38BDF8';
-    ctx.fillRect(260, 388, 360, h - 388);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-    for (let wx = 280; wx < 600; wx += 48) {
-      ctx.fillRect(wx + Math.sin(this.time * 3 + wx) * 6, 396, 24, 4);
-    }
-
-    // Left grassy hill
-    ctx.fillStyle = '#22C55E';
-    ctx.beginPath();
-    ctx.moveTo(0, 365);
-    ctx.quadraticCurveTo(180, 345, 275, 420);
-    ctx.lineTo(0, h);
-    ctx.closePath();
-    ctx.fill();
-
-    // Right stone tower platform
-    ctx.fillStyle = '#64748B';
-    drawRoundedRect(ctx, 645, 305, 100, h - 305, 8);
-    ctx.fill();
-    ctx.fillStyle = '#475569';
-    drawRoundedRect(ctx, 635, 298, 120, 18, 6);
-    ctx.fill();
-
-    // Target (Star Bell / Bullseye)
-    if (!this.targetHit) {
-      const hover = Math.sin(this.time * 4) * 3;
-      const ty = this.targetY + hover;
-      ctx.save();
-      ctx.fillStyle = '#C2410C';
-      ctx.beginPath();
-      ctx.arc(this.targetX, ty, 24, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FFF8EC';
-      ctx.beginPath();
-      ctx.arc(this.targetX, ty, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FFC933';
-      drawStarPath(ctx, this.targetX, ty, 5, 11, 5);
-      ctx.fill();
-      ctx.strokeStyle = '#1C2443';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(this.targetX, ty, 24, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
+    this.drawBackdrop(ctx, w, h);
+    this.drawWater(ctx, w, h);
+    this.drawHill(ctx, h);
+    this.drawTower(ctx, h);
+    this.drawTarget(ctx);
 
     // Protractor arc behind cannon
     ctx.save();
@@ -316,7 +264,7 @@ export class MultiplicationCannonScene implements SkillScene {
       this.phase === 'won' ? 'happy' : this.phase === 'missed' ? 'oops' : 'idle';
     drawHero(ctx, this.ctxInfo.hero, {
       x: 82,
-      y: 365,
+      y: GROUND_Y,
       scale: 0.9,
       mood,
       time: this.time,
@@ -359,13 +307,13 @@ export class MultiplicationCannonScene implements SkillScene {
 
     // Angle badge
     ctx.fillStyle = '#1C2443';
-    drawRoundedRect(ctx, this.cannonX - 24, this.cannonY - 62, 54, 24, 12);
+    drawRoundedRect(ctx, this.cannonX - 33, this.cannonY - 68, 72, 34, 17);
     ctx.fill();
     ctx.fillStyle = '#FFC933';
-    ctx.font = '800 13px Nunito, sans-serif';
+    ctx.font = '800 20px Nunito, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`${Math.round(this.currentAngleDeg)}°`, this.cannonX + 3, this.cannonY - 50);
+    ctx.fillText(`${Math.round(this.currentAngleDeg)}°`, this.cannonX + 3, this.cannonY - 51);
 
     // Cannonball in flight
     if (this.phase === 'flying') {
@@ -406,16 +354,227 @@ export class MultiplicationCannonScene implements SkillScene {
     // Status tag
     if (this.statusTag) {
       ctx.save();
-      ctx.font = '800 18px Nunito, sans-serif';
-      const tw = ctx.measureText(this.statusTag).width + 32;
+      ctx.font = '800 22px Nunito, sans-serif';
+      const tw = ctx.measureText(this.statusTag).width + 40;
       ctx.fillStyle = this.phase === 'won' ? '#15803D' : '#C2410C';
-      drawRoundedRect(ctx, w / 2 - tw / 2, 18, tw, 36, 18);
+      drawRoundedRect(ctx, w / 2 - tw / 2, 18, tw, 44, 22);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(this.statusTag, w / 2, 36);
+      ctx.fillText(this.statusTag, w / 2, 40);
       ctx.restore();
     }
+  }
+
+  private drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
+    sky.addColorStop(0, '#7DD3FC');
+    sky.addColorStop(1, '#E0F2FE');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Sun
+    ctx.fillStyle = 'rgba(255, 201, 51, 0.25)';
+    ctx.beginPath();
+    ctx.arc(560, 78, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFD966';
+    ctx.beginPath();
+    ctx.arc(560, 78, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    const drift = (this.time * 14) % (w + 180);
+    drawCloud(ctx, drift - 90, 68, 0.85, 0.85);
+    drawCloud(ctx, ((drift + 420) % (w + 180)) - 90, 118, 0.65, 0.7);
+
+    // Distant hills on the far shore
+    ctx.fillStyle = '#A7D8B8';
+    ctx.beginPath();
+    ctx.moveTo(0, WATER_Y);
+    ctx.bezierCurveTo(120, 300, 260, 330, 380, 350);
+    ctx.bezierCurveTo(480, 320, 600, 300, 720, 340);
+    ctx.bezierCurveTo(780, 320, 820, 330, w, 335);
+    ctx.lineTo(w, WATER_Y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#86C9A0';
+    ctx.beginPath();
+    ctx.moveTo(240, WATER_Y);
+    ctx.bezierCurveTo(330, 350, 430, 345, 520, 372);
+    ctx.bezierCurveTo(580, 360, 640, 362, 700, WATER_Y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  private drawWater(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const water = ctx.createLinearGradient(0, WATER_Y, 0, h);
+    water.addColorStop(0, '#38BDF8');
+    water.addColorStop(1, '#0369A1');
+    ctx.fillStyle = water;
+    ctx.beginPath();
+    ctx.moveTo(0, WATER_Y);
+    for (let x = 0; x <= w; x += 10) {
+      ctx.lineTo(x, WATER_Y + Math.sin(x * 0.045 + this.time * 2) * 2);
+    }
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      const wx = 290 + i * 58 + Math.sin(this.time * 1.6 + i) * 8;
+      const wy = WATER_Y + 14 + (i % 3) * 11;
+      ctx.beginPath();
+      ctx.moveTo(wx, wy);
+      ctx.quadraticCurveTo(wx + 9, wy - 4, wx + 18, wy);
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+  }
+
+  private drawHill(ctx: CanvasRenderingContext2D, h: number): void {
+    const traceHill = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y - 6);
+      ctx.bezierCurveTo(70, GROUND_Y - 10, 180, GROUND_Y - 8, 225, GROUND_Y + 4);
+      ctx.bezierCurveTo(262, GROUND_Y + 14, 285, WATER_Y - 2, 312, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+    };
+    // Earth cliff edge, then grass on top
+    ctx.fillStyle = '#B45309';
+    traceHill();
+    ctx.fill();
+    ctx.save();
+    traceHill();
+    ctx.clip();
+    // Grass layer: the top curve and the same curve shifted down
+    ctx.fillStyle = '#22C55E';
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y - 6);
+    ctx.bezierCurveTo(70, GROUND_Y - 10, 180, GROUND_Y - 8, 225, GROUND_Y + 4);
+    ctx.bezierCurveTo(250, GROUND_Y + 11, 266, GROUND_Y + 20, 276, GROUND_Y + 30);
+    ctx.bezierCurveTo(240, GROUND_Y + 22, 180, GROUND_Y + 14, 0, GROUND_Y + 14);
+    ctx.closePath();
+    ctx.fill();
+    // Earth texture
+    ctx.fillStyle = 'rgba(69, 26, 3, 0.18)';
+    for (const [sx, sy, r] of [[40, 32, 5], [110, 40, 4], [170, 30, 6], [230, 44, 4], [70, 54, 3]]) {
+      ctx.beginPath();
+      ctx.arc(sx, GROUND_Y + sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle = '#15803D';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y - 6);
+    ctx.bezierCurveTo(70, GROUND_Y - 10, 180, GROUND_Y - 8, 225, GROUND_Y + 4);
+    ctx.stroke();
+    // Small grass tufts
+    ctx.fillStyle = '#15803D';
+    for (const gx of [30, 128, 206]) {
+      ctx.beginPath();
+      ctx.moveTo(gx, GROUND_Y - 6);
+      ctx.lineTo(gx + 4, GROUND_Y - 16);
+      ctx.lineTo(gx + 8, GROUND_Y - 6);
+      ctx.lineTo(gx + 12, GROUND_Y - 13);
+      ctx.lineTo(gx + 15, GROUND_Y - 5);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  private drawTower(ctx: CanvasRenderingContext2D, h: number): void {
+    const left = 650;
+    const right = 740;
+    const top = TOWER_TOP;
+
+    // Rocks at the waterline
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.ellipse(695, WATER_Y + 8, 72, 16, 0, Math.PI, 0);
+    ctx.fill();
+
+    // Tower body
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillRect(left, top, right - left, h - top);
+    ctx.strokeStyle = '#64748B';
+    ctx.lineWidth = 2;
+    for (let row = 0; top + 14 + row * 22 < h; row++) {
+      const y = top + 14 + row * 22;
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
+      ctx.stroke();
+      const offset = row % 2 === 0 ? 0 : 15;
+      for (let x = left + 15 + offset; x < right; x += 30) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, Math.min(y + 22, h));
+        ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(left, top, right - left, h - top + 4);
+
+    // Battlements
+    ctx.fillStyle = '#64748B';
+    for (let i = 0; i < 4; i++) {
+      const bx = left - 6 + i * 28;
+      drawRoundedRect(ctx, bx, top - 14, 18, 16, 3);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#64748B';
+    drawRoundedRect(ctx, left - 8, top - 2, right - left + 16, 12, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Flag
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(right - 2, top - 14);
+    ctx.lineTo(right - 2, top - 66);
+    ctx.stroke();
+    const wave = Math.sin(this.time * 4) * 4;
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.moveTo(right - 1, top - 66);
+    ctx.quadraticCurveTo(right + 18, top - 62 + wave, right + 32, top - 58);
+    ctx.lineTo(right - 1, top - 48);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  private drawTarget(ctx: CanvasRenderingContext2D): void {
+    if (this.targetHit) return;
+    const tx = this.targetX;
+    const ty = this.targetY;
+    // Post holding the target on the tower
+    ctx.fillStyle = '#92400E';
+    ctx.fillRect(tx - 4, ty + 20, 8, TOWER_TOP - 14 - (ty + 20));
+    ctx.fillStyle = '#C2410C';
+    ctx.beginPath();
+    ctx.arc(tx, ty, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF8EC';
+    ctx.beginPath();
+    ctx.arc(tx, ty, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFC933';
+    drawStarPath(ctx, tx, ty, 5, 11, 5);
+    ctx.fill();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 24, 0, Math.PI * 2);
+    ctx.stroke();
   }
 }

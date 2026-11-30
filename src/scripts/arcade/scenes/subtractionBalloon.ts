@@ -174,23 +174,29 @@ export class SubtractionBalloonScene implements SkillScene {
   render(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     // Sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#8ED0F9');
-    sky.addColorStop(0.55, '#DDF2FF');
-    sky.addColorStop(1, '#FFF3D6');
+    sky.addColorStop(0, '#7DD3FC');
+    sky.addColorStop(0.6, '#DDF2FF');
+    sky.addColorStop(1, '#FFF1D6');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Sun
-    ctx.fillStyle = '#FFE07D';
+    // Sun with glow
+    ctx.fillStyle = 'rgba(255, 201, 51, 0.25)';
     ctx.beginPath();
-    ctx.arc(730, 74, 38, 0, Math.PI * 2);
+    ctx.arc(730, 74, 56, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFD966';
+    ctx.beginPath();
+    ctx.arc(730, 74, 36, 0, Math.PI * 2);
     ctx.fill();
 
     // Parallax clouds
     const drift = (this.time * 16) % (w + 200);
-    drawCloud(ctx, drift - 100, 82, 0.9, 0.8);
-    drawCloud(ctx, ((drift + 360) % (w + 200)) - 100, 140, 0.7, 0.65);
-    drawCloud(ctx, ((drift + 620) % (w + 200)) - 100, 355, 0.85, 0.7);
+    drawCloud(ctx, drift - 100, 82, 0.9, 0.85);
+    drawCloud(ctx, ((drift + 360) % (w + 200)) - 100, 140, 0.7, 0.7);
+
+    this.drawLandscape(ctx, w, h);
+    drawCloud(ctx, ((drift * 0.6 + 620) % (w + 200)) - 100, 372, 0.85, 0.75);
 
     // Target altitude dashed guide line
     ctx.save();
@@ -225,51 +231,125 @@ export class SubtractionBalloonScene implements SkillScene {
     // Status tag
     if (this.statusTag) {
       ctx.save();
-      ctx.font = '800 18px Nunito, sans-serif';
-      const tw = ctx.measureText(this.statusTag).width + 32;
+      ctx.font = '800 22px Nunito, sans-serif';
+      const tw = ctx.measureText(this.statusTag).width + 40;
       ctx.fillStyle = this.phase === 'won' ? '#15803D' : '#C2410C';
-      drawRoundedRect(ctx, w / 2 - tw / 2, 18, tw, 36, 18);
+      drawRoundedRect(ctx, w / 2 - tw / 2, 18, tw, 44, 22);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(this.statusTag, w / 2, 36);
+      ctx.fillText(this.statusTag, w / 2, 40);
       ctx.restore();
+    }
+  }
+
+  private drawLandscape(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    // Far hills
+    ctx.fillStyle = '#BFE3C6';
+    ctx.beginPath();
+    ctx.moveTo(0, 400);
+    ctx.bezierCurveTo(160, 370, 300, 380, 430, 398);
+    ctx.bezierCurveTo(580, 372, 720, 376, w, 392);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+    // Near fields
+    ctx.fillStyle = '#86C9A0';
+    ctx.beginPath();
+    ctx.moveTo(0, 420);
+    ctx.bezierCurveTo(200, 404, 420, 426, 600, 414);
+    ctx.bezierCurveTo(700, 408, 780, 412, w, 418);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+    // Tiny far trees
+    for (const [tx, ty] of [[70, 404], [96, 408], [330, 392], [520, 398], [790, 396]]) {
+      ctx.fillStyle = '#6B4F35';
+      ctx.fillRect(tx - 1.5, ty, 3, 7);
+      ctx.fillStyle = '#4FAF73';
+      ctx.beginPath();
+      ctx.arc(tx, ty - 2, 7, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
   private drawSkyDock(ctx: CanvasRenderingContext2D, x: number, y: number): void {
     ctx.save();
-    // Floating rock underside
-    ctx.fillStyle = '#8B6F52';
+    // Floating rock underside: two earth layers
+    ctx.fillStyle = '#92400E';
     ctx.beginPath();
-    ctx.moveTo(x + 10, y + 14);
-    ctx.lineTo(x + 170, y + 14);
-    ctx.lineTo(x + 135, y + 66);
-    ctx.lineTo(x + 85, y + 84);
-    ctx.lineTo(x + 42, y + 60);
+    ctx.moveTo(x + 4, y + 12);
+    ctx.lineTo(x + 176, y + 12);
+    ctx.lineTo(x + 150, y + 52);
+    ctx.lineTo(x + 118, y + 70);
+    ctx.lineTo(x + 92, y + 96);
+    ctx.lineTo(x + 66, y + 72);
+    ctx.lineTo(x + 30, y + 50);
     ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#451A03';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#B45309';
+    ctx.beginPath();
+    ctx.moveTo(x + 8, y + 12);
+    ctx.lineTo(x + 172, y + 12);
+    ctx.lineTo(x + 150, y + 36);
+    ctx.lineTo(x + 30, y + 36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(69, 26, 3, 0.25)';
+    for (const [sx, sy, r] of [[50, 26, 4], [104, 24, 5], [140, 28, 3], [92, 58, 5], [72, 46, 3]]) {
+      ctx.beginPath();
+      ctx.arc(x + sx, y + sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Small tree on the left of the island
+    ctx.fillStyle = '#6B4F35';
+    ctx.fillRect(x + 24, y - 30, 6, 32);
+    ctx.fillStyle = '#16A34A';
+    ctx.beginPath();
+    ctx.arc(x + 27, y - 38, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#22C55E';
+    ctx.beginPath();
+    ctx.arc(x + 22, y - 42, 9, 0, Math.PI * 2);
     ctx.fill();
 
     // Grass top
     ctx.fillStyle = '#22C55E';
-    drawRoundedRect(ctx, x, y, 180, 20, 8);
+    drawRoundedRect(ctx, x, y, 180, 18, 8);
     ctx.fill();
+    ctx.strokeStyle = '#15803D';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-    // Landing pad target sign
-    ctx.fillStyle = '#1C2443';
-    drawRoundedRect(ctx, x + 125, y - 48, 42, 32, 6);
+    // Landing pad: wooden planks
+    ctx.fillStyle = '#C27D38';
+    drawRoundedRect(ctx, x + 52, y - 6, 64, 10, 3);
     ctx.fill();
-    ctx.fillRect(x + 144, y - 16, 4, 16);
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Target sign
+    ctx.fillStyle = '#1C2443';
+    drawRoundedRect(ctx, x + 112, y - 60, 68, 42, 8);
+    ctx.fill();
+    ctx.fillRect(x + 144, y - 18, 4, 18);
 
     ctx.fillStyle = '#FFC933';
-    ctx.font = '800 15px Nunito, sans-serif';
+    ctx.font = '800 22px Nunito, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(
       this.phase === 'won' ? 'OK!' : '? kg',
       x + 146,
-      y - 32
+      y - 39
     );
     ctx.restore();
   }
@@ -303,28 +383,42 @@ export class SubtractionBalloonScene implements SkillScene {
       ctx.fill();
     }
 
-    // Envelope (hot air balloon)
+    // Envelope (hot air balloon) with vertical gores
     const envY = cy - 82;
-    ctx.fillStyle = '#C2410C';
+    ctx.save();
     ctx.beginPath();
     ctx.ellipse(cx, envY, 48, 54, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Stripes
-    ctx.fillStyle = '#FFC933';
-    ctx.beginPath();
-    ctx.ellipse(cx, envY, 26, 54, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#0B79C4';
-    ctx.beginPath();
-    ctx.ellipse(cx, envY, 10, 54, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.clip();
+    const gores = ['#C2410C', '#FFC933', '#0B79C4', '#FFC933', '#C2410C', '#FFC933', '#0B79C4', '#FFC933'];
+    const goreW = 96 / gores.length;
+    gores.forEach((color, i) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(cx - 48 + i * goreW, envY - 56, goreW + 0.5, 112);
+    });
+    // Soft roundness shading
+    const shade = ctx.createRadialGradient(cx - 16, envY - 20, 6, cx, envY, 60);
+    shade.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+    shade.addColorStop(0.6, 'rgba(255, 255, 255, 0)');
+    shade.addColorStop(1, 'rgba(28, 36, 67, 0.3)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(cx - 50, envY - 56, 100, 112);
+    ctx.restore();
 
     ctx.strokeStyle = '#1C2443';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.ellipse(cx, envY, 48, 54, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Skirt under the envelope
+    ctx.fillStyle = '#9A3412';
+    ctx.beginPath();
+    ctx.moveTo(cx - 22, envY + 48);
+    ctx.lineTo(cx + 22, envY + 48);
+    ctx.lineTo(cx + 13, envY + 60);
+    ctx.lineTo(cx - 13, envY + 60);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
     // Hero peeking out of basket
@@ -341,42 +435,52 @@ export class SubtractionBalloonScene implements SkillScene {
 
     // Wicker basket
     ctx.fillStyle = '#B47B44';
-    drawRoundedRect(ctx, cx - 24, cy + 12, 48, 28, 6);
+    drawRoundedRect(ctx, cx - 26, cy + 8, 52, 34, 6);
     ctx.fill();
     ctx.strokeStyle = '#1C2443';
     ctx.lineWidth = 2.5;
     ctx.stroke();
+    ctx.fillStyle = '#8B5A2B';
+    drawRoundedRect(ctx, cx - 28, cy + 6, 56, 7, 3);
+    ctx.fill();
+    ctx.stroke();
 
     // Total weight badge on basket
-    ctx.fillStyle = '#FFF8EC';
-    drawRoundedRect(ctx, cx - 22, cy + 16, 44, 20, 5);
-    ctx.fill();
-    ctx.fillStyle = '#1C2443';
-    ctx.font = '800 13px Nunito, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     const labelWeight =
       this.phase === 'won'
         ? `${this.challenge.answer} kg`
         : `${this.challenge.a} kg`;
-    ctx.fillText(labelWeight, cx, cy + 26);
+    ctx.font = '800 20px Nunito, sans-serif';
+    const badgeW = ctx.measureText(labelWeight).width + 18;
+    ctx.fillStyle = '#FFF8EC';
+    drawRoundedRect(ctx, cx - badgeW / 2, cy + 11, badgeW, 30, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#1C2443';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(labelWeight, cx, cy + 27);
 
     // Sandbag to drop (-B kg)
     if (this.phase !== 'won' && this.bagAlpha > 0.02) {
       ctx.save();
       ctx.globalAlpha = this.bagAlpha;
-      const by = cy + 44 + this.bagDropY;
+      const by = cy + 48 + this.bagDropY;
+      const bagLabel = `-${this.challenge.b} kg`;
+      ctx.font = '800 18px Nunito, sans-serif';
+      const bagW = ctx.measureText(bagLabel).width + 18;
       ctx.fillStyle = '#D97706';
-      drawRoundedRect(ctx, cx - 18, by, 36, 22, 7);
+      drawRoundedRect(ctx, cx - bagW / 2, by, bagW, 30, 8);
       ctx.fill();
       ctx.strokeStyle = '#1C2443';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 12px Nunito, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`-${this.challenge.b} kg`, cx, by + 11);
+      ctx.fillText(bagLabel, cx, by + 15);
       ctx.restore();
     }
 

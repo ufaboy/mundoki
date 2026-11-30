@@ -3,15 +3,14 @@
 import type { Locale } from '../../math/core/types';
 import { DETECTIVE_CHAPTERS, DETECTIVE_MISSIONS } from '../../content/grade7/detectiveStory';
 import { GRADE_SEVEN_LESSONS, GRADE_SEVEN_PROJECT } from '../../content/grade7';
-import { buildCatalogUrl, buildSchoolLessonUrl } from '../../i18n/routes';
+import { buildSchoolLessonUrl } from '../../i18n/routes';
 const { locale } = Astro.props as { locale: Locale };
 const es = locale === 'es-AR';
 // Pins on a stylised city map, in chapter order.
 const pins: [number, number][] = [[150, 250], [430, 130], [330, 170], [520, 230], [610, 300], [250, 60], [180, 140], [380, 250], [470, 70], [120, 70], [90, 270]];
 ---
 <div class="city-adventure city-map detective-adventure" data-detective-root data-detective-map data-locale={locale}>
- <nav class="city-top"><a href={buildCatalogUrl(locale)}>← {es ? 'Todos los grados' : 'All grades'}</a><span>{es ? '7.º GRADO' : 'GRADE 7'}</span><a href="#detective-families">{es ? 'Para familias' : 'For families'}</a></nav>
- <header class="city-map-hero"><div><p class="city-kicker">{es ? 'INVESTIGÁ · DEDUCÍ · COMPROBÁ' : 'INVESTIGATE · DEDUCE · CHECK'}</p><h1>{es ? 'Agencia Lupa y los acertijos de la Esfinge' : 'Agencia Lupa and the Riddles of the Sphinx'}</h1><p>{es ? 'Un sobre misterioso aparece en la biblioteca de la escuela. Seguí los números por Buenos Aires y descubrí quién es la Esfinge.' : 'A mysterious envelope turns up in the school library. Follow the numbers across Buenos Aires and find out who the Sphinx is.'}</p><a class="city-primary" href={buildSchoolLessonUrl(locale, 'grade-7', DETECTIVE_MISSIONS[0].id)}>{es ? '¡Abrir el primer sobre!' : 'Open the first envelope!'} →</a><a class="city-pick" href="#detective-missions">{es ? 'Elegir una misión ↓' : 'Choose a mission ↓'}</a></div>
+ <header class="city-map-hero"><div><p class="city-kicker">{es ? 'INVESTIGÁ · DEDUCÍ · COMPROBÁ' : 'INVESTIGATE · DEDUCE · CHECK'}</p><h1>{es ? 'Agencia Lupa y los acertijos de la Esfinge' : 'Agencia Lupa and the Riddles of the Sphinx'}</h1><p>{es ? 'Un sobre misterioso aparece en la biblioteca de la escuela. Seguí los números por Buenos Aires y descubrí quién es la Esfinge.' : 'A mysterious envelope turns up in the school library. Follow the numbers across Buenos Aires and find out who the Sphinx is.'}</p><a class="city-primary" href={buildSchoolLessonUrl(locale, 'grade-7', DETECTIVE_MISSIONS[0].id)}>{es ? '¡Abrir el primer sobre!' : 'Open the first envelope!'} →</a></div>
   <div class="city-map-preview"><span>{es ? 'El mapa del caso' : 'The case map'}</span>
    <svg class="det-city" viewBox="0 0 700 340" role="img" aria-label={es ? 'Mapa de Buenos Aires con los 11 lugares del caso' : 'Map of Buenos Aires with the 11 places of the case'}>
     <rect width="700" height="340" rx="20" fill="#efe6d4"/><path d="M640 0Q600 170 690 340H700V0Z" fill="#b9d3dc"/>
@@ -21,7 +20,7 @@ const pins: [number, number][] = [[150, 250], [430, 130], [330, 170], [520, 230]
    </svg>
   </div>
  </header>
- <section id="detective-missions"><div class="city-map-section"><h2>{es ? 'El expediente' : 'The case file'}</h2><span>{DETECTIVE_MISSIONS.length} {es ? 'misiones · todas disponibles' : 'missions · all available'}</span></div>
+ <section id="detective-missions"><div class="city-map-section"><h2>{es ? 'El expediente' : 'The case file'}</h2></div>
  {DETECTIVE_CHAPTERS.map((chapter, i) => <details class="city-district" id={chapter.id.toLowerCase()} open={i === 0}><summary><span class="city-district-icon" aria-hidden="true">{chapter.icon}</span><span><span class="city-kicker">{chapter.optional ? (es ? 'EXPEDIENTE EXTRA' : 'SIDE CASE') : (es ? 'CASO' : 'CASE')} {chapter.number} · {chapter.place[locale]}</span><strong>{chapter.title[locale]}</strong></span><span class="city-district-arrow" aria-hidden="true">⌄</span></summary><p class="det-summary">{chapter.summary[locale]}</p><ol class="city-mission-list" start={DETECTIVE_MISSIONS.indexOf(chapter.missions[0]) + 1}>{chapter.missions.map((mission) => <li><a href={buildSchoolLessonUrl(locale, 'grade-7', mission.id)}><span class="city-mission-number">{DETECTIVE_MISSIONS.indexOf(mission) + 1}</span><strong>{mission.title[locale]}</strong><span class="city-mission-play">{es ? 'Jugar' : 'Play'} →</span></a></li>)}</ol></details>)}
  </section>
  <details class="city-notebook" id="detective-families"><summary>{es ? 'Para familias: qué aprendemos' : 'For families: what we learn'}</summary><div>

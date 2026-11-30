@@ -193,70 +193,43 @@ export class AdditionCylindersScene implements SkillScene {
   }
 
   render(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    // Sky background
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#D8F0FF');
-    sky.addColorStop(0.68, '#F6FBFF');
-    sky.addColorStop(1, '#E6F4EA');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-
-    // Drifting clouds
-    const drift = (this.time * 12) % (w + 180);
-    drawCloud(ctx, drift - 90, 62, 0.85, 0.75);
-    drawCloud(ctx, ((drift + 380) % (w + 180)) - 90, 92, 0.65, 0.6);
-
-    // Distant hills
-    ctx.fillStyle = '#BFE3C6';
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.quadraticCurveTo(180, 295, 420, 355);
-    ctx.quadraticCurveTo(640, 290, w, 345);
-    ctx.lineTo(w, h);
-    ctx.closePath();
-    ctx.fill();
-
-    // Stone ledges (left & right)
     const targetFrac = clamp(this.challenge.answer / this.maxCap, 0, 1);
     const cylBottom = 385;
     const cylH = 220;
     const targetSurfY = cylBottom - targetFrac * cylH;
     const ledgeY = targetSurfY - 12;
 
-    // Left stone ledge
-    ctx.fillStyle = '#7A849E';
-    drawRoundedRect(ctx, 20, ledgeY, 170, h - ledgeY, 10);
-    ctx.fill();
-    ctx.fillStyle = '#4B5475';
-    ctx.fillRect(20, ledgeY, 170, 12);
+    this.drawBackdrop(ctx, w, h);
+    this.drawCanyon(ctx, w, h, cylBottom);
+    this.drawCliff(ctx, 0, 192, ledgeY, h, 'left');
+    this.drawCliff(ctx, 638, w, ledgeY, h, 'right');
 
-    // Right stone ledge + goal flag
-    ctx.fillStyle = '#7A849E';
-    drawRoundedRect(ctx, 640, ledgeY, 190, h - ledgeY, 10);
-    ctx.fill();
-    ctx.fillStyle = '#4B5475';
-    ctx.fillRect(640, ledgeY, 190, 12);
-
-    // Victory flag on right ledge
+    // Victory flag on right cliff
     ctx.strokeStyle = '#1C2443';
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(765, ledgeY);
-    ctx.lineTo(765, ledgeY - 68);
+    ctx.moveTo(775, ledgeY);
+    ctx.lineTo(775, ledgeY - 68);
     ctx.stroke();
     ctx.fillStyle = this.phase === 'won' ? '#15803D' : '#FFC933';
     ctx.beginPath();
-    ctx.moveTo(767, ledgeY - 66);
-    ctx.lineTo(804, ledgeY - 52 + Math.sin(this.time * 5) * 3);
-    ctx.lineTo(767, ledgeY - 38);
+    ctx.moveTo(777, ledgeY - 66);
+    ctx.lineTo(814, ledgeY - 52 + Math.sin(this.time * 5) * 3);
+    ctx.lineTo(777, ledgeY - 38);
     ctx.closePath();
     ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
     // Connecting pipe at bottom between cylinders
-    ctx.fillStyle = '#5C6784';
-    ctx.fillRect(280, cylBottom - 26, 240, 20);
+    ctx.fillStyle = '#64748B';
+    drawRoundedRect(ctx, 300, cylBottom - 28, 200, 22, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = '#38BDF8';
-    ctx.fillRect(280, cylBottom - 21, 240, 10);
+    ctx.fillRect(302, cylBottom - 22, 196, 10);
 
     // Draw Left Cylinder (shows A + B)
     this.drawCylinder(ctx, 225, cylBottom - cylH, 110, cylH, this.challenge.answer, true);
@@ -276,14 +249,33 @@ export class AdditionCylindersScene implements SkillScene {
     ctx.stroke();
     ctx.restore();
 
-    // Overhead Faucet above Right Cylinder
+    // Overhead pipe and faucet above the right cylinder
     const faucetX = 520;
-    ctx.fillStyle = '#4B5475';
-    drawRoundedRect(ctx, faucetX - 18, 22, 36, 46, 6);
+    ctx.fillStyle = '#64748B';
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(faucetX - 11, -4, 22, 54);
+    ctx.strokeRect(faucetX - 11, -4, 22, 54);
+    drawRoundedRect(ctx, faucetX - 16, 30, 32, 10, 3);
     ctx.fill();
+    ctx.stroke();
+    // Valve wheel
+    ctx.fillStyle = '#64748B';
+    ctx.fillRect(faucetX + 11, 19, 10, 6);
+    ctx.fillStyle = '#C2410C';
+    ctx.beginPath();
+    ctx.arc(faucetX + 30, 22, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFF8EC';
+    ctx.beginPath();
+    ctx.arc(faucetX + 30, 22, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Spout
     ctx.fillStyle = '#FFC933';
-    drawRoundedRect(ctx, faucetX - 24, 58, 48, 12, 5);
+    drawRoundedRect(ctx, faucetX - 20, 50, 40, 20, 6);
     ctx.fill();
+    ctx.stroke();
 
     // Pouring water stream
     if (this.phase === 'pouring') {
@@ -305,16 +297,28 @@ export class AdditionCylindersScene implements SkillScene {
       this.phase === 'walking' || this.phase === 'won' ? ledgeY : rightSurfY - 12;
 
     // Piston / float rod on right cylinder
-    ctx.fillStyle = '#8B5A2B';
-    ctx.fillRect(514, bridgeY + 12, 12, Math.max(0, rightSurfY - bridgeY));
-
-    // Bridge deck
-    const isAligned = Math.abs(bridgeY - ledgeY) < 2;
-    ctx.fillStyle = isAligned ? '#15803D' : '#C27D38';
-    drawRoundedRect(ctx, 188, bridgeY, 454, 14, 6);
-    ctx.fill();
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillRect(515, bridgeY + 12, 10, Math.max(0, rightSurfY - bridgeY));
     ctx.strokeStyle = '#1C2443';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(515, bridgeY + 12, 10, Math.max(0, rightSurfY - bridgeY));
+
+    // Bridge deck: wooden planks
+    const isAligned = Math.abs(bridgeY - ledgeY) < 2;
+    ctx.fillStyle = '#C27D38';
+    drawRoundedRect(ctx, 186, bridgeY, 458, 14, 5);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(69, 26, 3, 0.45)';
+    ctx.lineWidth = 1.5;
+    for (let px = 210; px < 640; px += 24) {
+      ctx.beginPath();
+      ctx.moveTo(px, bridgeY + 2);
+      ctx.lineTo(px, bridgeY + 12);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = isAligned ? '#15803D' : '#1C2443';
+    ctx.lineWidth = isAligned ? 3 : 2;
+    drawRoundedRect(ctx, 186, bridgeY, 458, 14, 5);
     ctx.stroke();
 
     // Hero character
@@ -356,17 +360,148 @@ export class AdditionCylindersScene implements SkillScene {
     // Status pill inside canvas if any
     if (this.statusTag) {
       ctx.save();
-      ctx.font = '800 18px Nunito, sans-serif';
-      const tw = ctx.measureText(this.statusTag).width + 32;
+      ctx.font = '800 22px Nunito, sans-serif';
+      const tw = ctx.measureText(this.statusTag).width + 40;
       const bx = w / 2 - tw / 2;
       ctx.fillStyle = this.phase === 'won' || this.phase === 'walking' ? '#15803D' : '#C2410C';
-      drawRoundedRect(ctx, bx, 20, tw, 36, 18);
+      drawRoundedRect(ctx, bx, 20, tw, 44, 22);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(this.statusTag, w / 2, 38);
+      ctx.fillText(this.statusTag, w / 2, 42);
       ctx.restore();
+    }
+  }
+
+  private drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#7DD3FC');
+    sky.addColorStop(0.75, '#E0F2FE');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = 'rgba(255, 201, 51, 0.25)';
+    ctx.beginPath();
+    ctx.arc(110, 70, 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFD966';
+    ctx.beginPath();
+    ctx.arc(110, 70, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    const drift = (this.time * 12) % (w + 180);
+    drawCloud(ctx, drift - 90, 62, 0.85, 0.85);
+    drawCloud(ctx, ((drift + 380) % (w + 180)) - 90, 104, 0.65, 0.7);
+
+    // Distant hills
+    ctx.fillStyle = '#A7D8B8';
+    ctx.beginPath();
+    ctx.moveTo(0, 330);
+    ctx.bezierCurveTo(140, 250, 300, 280, 420, 300);
+    ctx.bezierCurveTo(560, 250, 700, 260, w, 300);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  private drawCanyon(ctx: CanvasRenderingContext2D, w: number, h: number, cylBottom: number): void {
+    // River at the bottom of the canyon
+    const river = ctx.createLinearGradient(0, 400, 0, h);
+    river.addColorStop(0, '#38BDF8');
+    river.addColorStop(1, '#0369A1');
+    ctx.fillStyle = river;
+    ctx.beginPath();
+    ctx.moveTo(0, 404);
+    for (let x = 0; x <= w; x += 10) ctx.lineTo(x, 404 + Math.sin(x * 0.05 + this.time * 2) * 2);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stone plinth that holds both cylinders
+    const top = cylBottom + 4;
+    const left = 208;
+    const right = 592;
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillRect(left, top, right - left, h - top);
+    ctx.strokeStyle = '#64748B';
+    ctx.lineWidth = 2;
+    for (let row = 0; top + row * 18 < h; row++) {
+      const y = top + row * 18;
+      if (row > 0) {
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+      }
+      const offset = row % 2 === 0 ? 0 : 24;
+      for (let x = left + 24 + offset; x < right; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, Math.min(y + 18, h));
+        ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = '#1C2443';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(left, top, right - left, h - top + 4);
+  }
+
+  private drawCliff(
+    ctx: CanvasRenderingContext2D,
+    x0: number,
+    x1: number,
+    topY: number,
+    h: number,
+    side: 'left' | 'right'
+  ): void {
+    const inner = side === 'left' ? x1 : x0;
+    const outer = side === 'left' ? x0 - 4 : x1 + 4;
+    const dir = side === 'left' ? -1 : 1;
+    // Earth body with a slightly uneven inner edge
+    ctx.fillStyle = '#B45309';
+    ctx.beginPath();
+    ctx.moveTo(outer, topY);
+    ctx.lineTo(inner, topY);
+    ctx.lineTo(inner + dir * 6, topY + 60);
+    ctx.lineTo(inner - dir * 2, topY + 120);
+    ctx.lineTo(inner + dir * 8, h + 4);
+    ctx.lineTo(outer, h + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#78350F';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // Earth texture
+    ctx.fillStyle = 'rgba(69, 26, 3, 0.2)';
+    const span = x1 - x0;
+    for (let i = 0; i < 7; i++) {
+      const sx = x0 + ((i * 53) % (span - 40)) + 20;
+      const sy = topY + 30 + ((i * 37) % Math.max(20, h - topY - 40));
+      if (sy > h - 6) continue;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3 + (i % 3) * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Grass top
+    ctx.fillStyle = '#22C55E';
+    drawRoundedRect(ctx, x0 - 6, topY - 2, x1 - x0 + 12, 14, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#15803D';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#15803D';
+    for (let gx = x0 + 22; gx < x1 - 22; gx += 46) {
+      ctx.beginPath();
+      ctx.moveTo(gx, topY - 1);
+      ctx.lineTo(gx + 4, topY - 11);
+      ctx.lineTo(gx + 8, topY - 1);
+      ctx.lineTo(gx + 12, topY - 8);
+      ctx.lineTo(gx + 15, topY);
+      ctx.closePath();
+      ctx.fill();
     }
   }
 
@@ -414,10 +549,10 @@ export class AdditionCylindersScene implements SkillScene {
 
       // Labels inside bands
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 16px Nunito, sans-serif';
+      ctx.font = '800 21px Nunito, sans-serif';
       ctx.textAlign = 'center';
-      if (aH > 22) ctx.fillText(`${this.challenge.a} L`, x + w / 2, y + h - aH / 2 + 5);
-      if (bH > 22) ctx.fillText(`+${this.challenge.b} L`, x + w / 2, y + h - aH - bH / 2 + 5);
+      if (aH > 26) ctx.fillText(`${this.challenge.a} L`, x + w / 2, y + h - aH / 2 + 7);
+      if (bH > 26) ctx.fillText(`+${this.challenge.b} L`, x + w / 2, y + h - aH - bH / 2 + 7);
     } else if (value > 0.05) {
       const fillH = clamp(value / this.maxCap, 0, 1.04) * h;
       const topY = y + h - fillH;
@@ -450,10 +585,10 @@ export class AdditionCylindersScene implements SkillScene {
 
       // Numeric readout
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 18px Nunito, sans-serif';
+      ctx.font = '800 23px Nunito, sans-serif';
       ctx.textAlign = 'center';
-      if (fillH > 26) {
-        ctx.fillText(`${Math.round(value)} L`, x + w / 2, y + h - fillH / 2 + 6);
+      if (fillH > 30) {
+        ctx.fillText(`${Math.round(value)} L`, x + w / 2, y + h - fillH / 2 + 8);
       }
     }
     ctx.restore();
