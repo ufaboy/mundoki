@@ -770,7 +770,7 @@ const G1_MAKERS = {
     const filled = rng.nextInt(1, 9);
     const empty = 10 - filled;
     return {
-      prompt: both(`El tablero de diez tiene ${filled} fichas. Poné las que faltan para llenarlo.`, `The ten-board has ${filled} counters. Put in the ones missing to fill it.`),
+      prompt: both(`El tablero de diez tiene ${filled} ${filled === 1 ? 'ficha' : 'fichas'}. Poné las que faltan para llenarlo.`, `The ten-board has ${filled} ${filled === 1 ? 'counter' : 'counters'}. Put in the ones missing to fill it.`),
       correct: same(empty),
       typed: true,
       // "Build N": fill the empty places; the board holds no more than ten.
@@ -783,7 +783,7 @@ const G1_MAKERS = {
         // The board is the "build N" target, so the picture has no rows of its own.
         rows: [],
         intro: both('Otro turno en el tablero de diez. Poné las fichas que faltan.', 'Another turn on the ten-board. Put in the missing counters.'),
-        reward: both(`Con ${empty} fichas más el tablero está lleno.`, `With ${empty} more counters the board is full.`),
+        reward: both(`Con ${empty} ${empty === 1 ? 'ficha' : 'fichas'} más el tablero está lleno.`, `With ${empty} more ${empty === 1 ? 'counter' : 'counters'} the board is full.`),
       },
     };
   },

@@ -10,6 +10,7 @@ import { DAY_MISSION_ICONS, DAY_PLACES } from '../content/grade1/day';
 import { generatePractice, GRADE_ONE_MISSION_SKILLS } from '../math/practice/generators';
 import { resolveMissionAttempt } from '../lib/server/missionAttempts';
 import { dayAnswerHtml, hasWords } from '../lib/dayAnswers';
+import { afterAnswer, countDue, pickReview, REVIEW_SIZE, type ReviewSchedule } from '../lib/review';
 
 export function runGradeOneTests() {
   const counts = [3, 4, 3, 3, 5, 3, 4, 3, 2, 2, 2, 2, 2, 2];
@@ -185,6 +186,36 @@ export function runGradeOneTests() {
     assert(lesson.scene.items.length > 0);
     assert.equal(buildGradeOneLessonUrl('es-AR', lesson.id), `/es-ar/matematicas/grado/1-grado/${lesson.id.toLowerCase()}/`);
     assert.equal(buildGradeOneLessonUrl('en-US', lesson.id), `/en-us/mathematics/grade/grade-1/${lesson.id.toLowerCase()}/`);
+  }
+  // "Let's review": spaced steps of 1, 3, 7, 14 days; a mistake brings a challenge back at once.
+  const DAY = 24 * 60 * 60 * 1000;
+  const now = 1_000 * DAY;
+  let entry = afterAnswer(undefined, true, now);
+  assert.equal(entry.due, now + DAY);
+  entry = afterAnswer(entry, true, now); assert.equal(entry.due, now + 3 * DAY);
+  entry = afterAnswer(entry, true, now); assert.equal(entry.due, now + 7 * DAY);
+  entry = afterAnswer(entry, true, now); assert.equal(entry.due, now + 14 * DAY);
+  entry = afterAnswer(entry, true, now); assert.equal(entry.due, now + 14 * DAY, 'Steps stop at 14 days');
+  entry = afterAnswer(entry, false, now); assert.deepEqual(entry, { due: now, streak: 0, misses: 1 });
+  const solvedKeys = ['G01-01-L01:0', 'G01-01-L01:1', 'G01-03-L01:0', 'G01-05-L01:0', 'G01-06-L01:1', 'G01-07-L02:0', 'G01-08-L01:0'];
+  const schedule: ReviewSchedule = {
+    'G01-01-L01:0': { due: now + DAY, streak: 1, misses: 0 },
+    'G01-01-L01:1': { due: now + 5 * DAY, streak: 2, misses: 0 },
+    'G01-03-L01:0': { due: now - 2 * DAY, streak: 1, misses: 0 },
+    'G01-05-L01:0': { due: now, streak: 0, misses: 2 },
+    'G01-06-L01:1': { due: now + 2 * DAY, streak: 1, misses: 0 },
+  };
+  const picked = pickReview(solvedKeys, schedule, now);
+  assert.equal(picked.length, REVIEW_SIZE);
+  assert.equal(picked[0], 'G01-05-L01:0', 'Mistakes come first');
+  assert.deepEqual(picked.slice(1, 4), ['G01-03-L01:0', 'G01-07-L02:0', 'G01-08-L01:0'], 'Then the oldest due, then never-reviewed ones');
+  assert.equal(picked[4], 'G01-01-L01:0', 'A short session fills up with the ones due soonest');
+  assert.equal(countDue(solvedKeys, schedule, now), 4);
+  assert.deepEqual(pickReview([], schedule, now), [], 'Nothing solved, nothing to review');
+  assert(pickReview(['G01-01-L01:0'], {}, now).every(key => solvedKeys.includes(key)));
+  for (const key of solvedKeys) {
+    const [lessonId, check] = key.split(':');
+    assert(GRADE_ONE_MISSION_SKILLS[lessonId]?.[Number(check)], `${key}: a review needs a generator`);
   }
   assert(hasGradeOneEvidence([true, true, false, true, true]));
   assert(!hasGradeOneEvidence([true, true, true, true, false]), 'Reasoning cannot be skipped');

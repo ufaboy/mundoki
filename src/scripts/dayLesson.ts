@@ -12,6 +12,8 @@ import type { Locale, TopicId } from '../math/core/types';
 import { DEFAULT_HERO, isHeroId, personalize } from '../content/heroes';
 import { localizeScene, storySceneHtml, wireStoryScene, type WiredScene } from '../lib/storyScene';
 import { dayAnswerHtml } from '../lib/dayAnswers';
+import { bindDayAnswers, setDayAnswersDisabled } from './dayAnswerControls';
+import { noteReviewAnswer } from './reviewStore';
 import { generatePractice, isPracticeSkill } from '../math/practice/generators';
 import { recordMissionCheck, recordMissionMiss, recordPracticeAnswer } from './missionProgress';
 import { showStars } from './missionPractice';
@@ -53,9 +55,7 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
     speech.textContent = heroText(template);
   };
   const part = <T extends HTMLElement>(question: HTMLElement, name: string) => question.querySelector<T>(`[data-day-${name}]`)!;
-  // Answer controls only: an option's "listen" button keeps working after the answer.
-  const controls = (question: HTMLElement) => [...part(question, 'answers').querySelectorAll<HTMLButtonElement | HTMLInputElement>('button:not([data-speak]), input')];
-  const setDisabled = (question: HTMLElement, disabled: boolean) => controls(question).forEach((control) => { control.disabled = disabled; });
+  const setDisabled = (question: HTMLElement, disabled: boolean) => setDayAnswersDisabled(part(question, 'answers'), disabled);
 
   const wireScene = (question: HTMLElement, index: number) => {
     const scene = part(question, 'scene').querySelector<HTMLElement>('[data-mk-scene]');
@@ -93,6 +93,8 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
 
   const succeed = (question: HTMLElement, index: number, chosen: HTMLElement) => {
     question.dataset.solved = 'true';
+    // "Let's review": right on the first try comes back in a day; a mistake, at once.
+    if (question.dataset.missed !== 'true') noteReviewAnswer(mission.lessonId, index, true);
     chosen.classList.add('is-correct');
     setDisabled(question, true);
     retry.hidden = true;
@@ -144,6 +146,8 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
 
   const fail = (question: HTMLElement, index: number, chosen: HTMLElement) => {
     paused = true;
+    if (question.dataset.missed !== 'true') noteReviewAnswer(mission.lessonId, index, false);
+    question.dataset.missed = 'true';
     chosen.classList.add('is-retry');
     setDisabled(question, true);
     retry.hidden = false;
@@ -163,65 +167,10 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
     else fail(question, index, chosen);
   };
 
-  /** "Build N": a tap moves an object between the pile and the target; "Done" counts the moved ones. */
-  function bindBuild(question: HTMLElement, index: number, form: HTMLFormElement) {
-    const pile = form.querySelector<HTMLElement>('[data-day-pile]')!;
-    const target = form.querySelector<HTMLElement>('[data-day-target]')!;
-    const slotted = target.querySelector('[data-day-slot]') !== null;
-    form.querySelectorAll<HTMLButtonElement>('[data-day-piece]').forEach((piece) => {
-      piece.addEventListener('click', () => {
-        form.classList.remove('is-retry');
-        if (piece.parentElement === pile) {
-          const slot = target.querySelector('[data-day-slot]');
-          if (slotted && !slot) return; // the board is full
-          if (slot) slot.replaceWith(piece);
-          else target.append(piece);
-        } else {
-          pile.append(piece);
-          if (slotted) target.insertAdjacentHTML('beforeend', '<span class="mk-day__slot" data-day-slot aria-hidden="true">□</span>');
-        }
-        piece.focus();
-      });
-    });
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const moved = target.querySelectorAll('[data-day-piece]').length;
-      if (!moved) {
-        status.textContent = es ? 'Tocá los objetos de arriba para ponerlos abajo.' : 'Tap the objects at the top to put them below.';
-        return;
-      }
-      answer(question, index, moved, form);
-    });
-  }
-
   function bindAnswers(question: HTMLElement, index: number) {
-    const holder = part(question, 'answers');
-    holder.querySelectorAll<HTMLButtonElement>('[data-day-answer]').forEach((button) => {
-      button.addEventListener('click', () => answer(question, index, Number(button.dataset.dayAnswer), button));
-    });
-    const builder = holder.querySelector<HTMLFormElement>('[data-day-build]');
-    if (builder) bindBuild(question, index, builder);
-    const form = holder.querySelector<HTMLFormElement>('[data-day-entry]');
-    if (!form) return;
-    const input = form.querySelector<HTMLInputElement>('[data-day-entry-input]')!;
-    input.addEventListener('input', () => {
-      input.value = input.value.replace(/\D/g, '').slice(0, 3);
-      form.classList.remove('is-retry');
-    });
-    form.querySelectorAll<HTMLButtonElement>('[data-day-key]').forEach((key) => {
-      key.addEventListener('click', () => {
-        const value = key.dataset.dayKey!;
-        input.value = value === 'back' ? input.value.slice(0, -1) : (input.value + value).slice(0, 3);
-      });
-    });
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!input.value) {
-        status.textContent = es ? 'Escribí un número con las teclas.' : 'Type a number with the keys.';
-        input.focus();
-        return;
-      }
-      answer(question, index, Number(input.value), form);
+    bindDayAnswers(part(question, 'answers'), locale, {
+      onAnswer: (value, chosen) => answer(question, index, value, chosen),
+      onNotice: (text) => { status.textContent = text; },
     });
   }
 
@@ -231,6 +180,8 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
     part<HTMLButtonElement>(question, 'new-numbers').addEventListener('click', () => {
       if (paused) return;
       retry.hidden = true;
+      // Practice by choice starts clean for "Let's review".
+      delete question.dataset.missed;
       showVersion(question, index, false);
       say(root.dataset.intro ?? '');
     });

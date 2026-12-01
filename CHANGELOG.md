@@ -12,6 +12,7 @@ Release notes describe user-facing and product impact — never include secrets,
   - **Equal towers**: doubles (6 + 6) and near doubles (6 + 7 is 6 + 6 and one more).
   - **The toy kiosk**: counting $1, $2 and $5 coins and paying an exact price.
   - **Five and some more**: seeing 8 on the ten-board as a full row of five and three more, and building a number on the board.
+- **Let's review** on the Grade 1 map: five short challenges from missions already solved, with new numbers. Challenges answered wrong (in a mission or a review) come back first; ones answered right come back after 1, 3, 7 and then 14 days. Right answers earn stars like "new numbers". The schedule is kept on the device, per student.
 
 ### Changed
 - Grade 1 challenges can no longer be passed by guessing. When the answer is a number the child counts or works out, they type it on a big number pad; every other challenge has three answers, and each wrong one is a typical mistake (counting a toy twice, taking the longer row for "more", counting the starting square as a hop).

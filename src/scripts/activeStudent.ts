@@ -16,7 +16,7 @@ export interface ActiveStudent {
 
 export const STUDENT_STORAGE_KEY = 'mundoki_student';
 /** Browser keys that hold a student's play; see studentScopedKey. */
-export const STUDENT_SCOPED_KEYS = ['mundoki_game_state_v1', 'mundoki_mission_checks_v1'] as const;
+export const STUDENT_SCOPED_KEYS = ['mundoki_game_state_v1', 'mundoki_mission_checks_v1', 'mundoki_review_v1'] as const;
 
 function read(key: string): string | null {
   try {

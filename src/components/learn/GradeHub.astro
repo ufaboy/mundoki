@@ -88,6 +88,7 @@ const allMissions = resumeTokens(chapters.flatMap((chapter) => chapter.missions.
   </header>
 
   <slot name="style" />
+  <slot name="review" />
 
   <section class="mk-stack" aria-labelledby="grade-list">
     <h2 class="mk-title" id="grade-list"><slot name="list-title">{t(locale, 'gradeTopics')}</slot></h2>
