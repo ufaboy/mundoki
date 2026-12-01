@@ -12,7 +12,7 @@ Release notes describe user-facing and product impact — never include secrets,
   - **Equal towers**: doubles (6 + 6) and near doubles (6 + 7 is 6 + 6 and one more).
   - **The toy kiosk**: counting $1, $2 and $5 coins and paying an exact price.
   - **Five and some more**: seeing 8 on the ten-board as a full row of five and three more, and building a number on the board.
-- Three new Grade 1 missions from the CABA curriculum check (43 missions in all): **An equal snack** (equal groups, and sharing cookies by building one share), **The garden balance** (which is heavier on a pan balance, balancing with toy bricks), and **The garden clock** (whole hours on a clock face drawn with its 12 numbers, ordering the day by hours). Grade 1 also gains the cone and the prism among the solids, measuring with a ruler in centimeters, and the months of the year.
+- Three new Grade 1 missions from the CABA curriculum check (43 missions in all): **An equal snack** (equal groups, and sharing cookies by building one share), **The garden balance** (which is heavier on a pan balance, balancing with toy bricks), and **The garden clock** (whole hours on a clock face drawn with its 12 numbers, ordering the day by hours). Grade 1 also gains the cone, the prism and the pyramid among the solids, a calculator to check results in "Everything came back home!", measuring with a ruler in centimeters, and the months of the year.
 - **Let's review** on the Grade 1 map: five short challenges from missions already solved, with new numbers. Challenges answered wrong (in a mission or a review) come back first; ones answered right come back after 1, 3, 7 and then 14 days. Right answers earn stars like "new numbers". The schedule is kept on the device, per student.
 
 ### Changed

@@ -28,6 +28,8 @@ export interface AdventureStep {
   route?: { start: number; goal: number };
   /** "At a glance": the objects show for a moment, then hide (see storyScene.ts). */
   peek?: boolean;
+  /** A calculator to check a result (CABA first grade), below the challenge. */
+  calculator?: boolean;
 }
 export interface GradeOneAdventure {
   id: string;
@@ -40,7 +42,7 @@ export interface GradeOneAdventure {
 const localized = (s: string) => s.includes('|') ? text(s) : text(`${s}|${s}`);
 const row = (label: string, items: string[]): AdventureRow => ({ label: localized(label), items: items.map(localized) });
 const copies = (n: number, item = '●') => Array.from({ length: n }, () => item);
-type StepOptions = Pick<AdventureStep, 'spread' | 'track' | 'route' | 'peek'>;
+type StepOptions = Pick<AdventureStep, 'spread' | 'track' | 'route' | 'peek' | 'calculator'>;
 const step = (introduction: string, kind: AdventureSceneKind, rows: AdventureRow[], reward: string, symbol: string, after?: AdventureRow[], options: StepOptions = {}): AdventureStep => ({ introduction: text(introduction), kind, rows, reward: text(reward), symbol, after, ...options });
 const adventure = (id: string, title: string, place: GradeOneAdventure['place'], a: AdventureStep, b: AdventureStep, intro?: string): GradeOneAdventure => ({ id, title: text(title), place, steps: [a, b], ...(intro ? { intro: text(intro) } : {}) });
 const TOYS = ['🚗', '🧸', '⚽', '🤖', '⛵'];
@@ -231,8 +233,8 @@ export const GRADE_ONE_ADVENTURES: GradeOneAdventure[] = [
     step('La caja de la abuela tiene cuatro hojas y ninguna suelta.|Grandma’s box has four sheets and no loose ones.', 'tens', [row('Hojas|Sheets', copies(4, '10')), row('Sueltas: ninguna|Loose: none', [])], '{name} cierra la caja de 40 figuritas.|{name} closes the box of 40 stickers.', '40'),
     'Ya en casa, {name} guarda todas las figuritas del día. Son muchas: la caja grande necesita su etiqueta.|Back home, {name} puts away all the stickers from the day. There are lots: the big box needs its label.'),
   adventure('G01-14-L02', '¡Todo volvió a casa!|Everything came back home!', 'home',
-    step('{name} revisa una cuenta del álbum: 7 figuritas y 4 más son 11.|{name} checks an album sum: 7 stickers and 4 more make 11.', 'groups', [row('Al principio|At the start', copies(7, '★')), row('Llegaron|Arrived', copies(4, '☆'))], 'Sacando las 4 que llegaron volvemos a 7: ¡la cuenta está bien!|Taking away the 4 that arrived brings us back to 7: the sum is right!', '✓', [row('Volvemos al principio|Back to the start', copies(7, '★')), row('Sacamos las que llegaron|Took away the new ones', copies(4, '×'))]),
-    step('La abuela revisa la lista de la mañana con dos maneras de contar.|Grandma checks the morning list with two ways of counting.', 'cards', [row('Contar desde 8|Count on from 8', ['8', '9', '10', '11', '12', '13']), row('Armar diez|Make ten', ['8', '+ 2', '+ 3', '= 13'])], '¡Volvieron los 5 juguetes, los 4 moldes, los crayones y las figuritas! Fin del día.|The 5 toys, the 4 molds, the crayons, and the stickers all came back! End of the day.', '🏠'),
+    step('{name} revisa una cuenta del álbum: 7 figuritas y 4 más son 11.|{name} checks an album sum: 7 stickers and 4 more make 11.', 'groups', [row('Al principio|At the start', copies(7, '★')), row('Llegaron|Arrived', copies(4, '☆'))], 'Sacando las 4 que llegaron volvemos a 7: ¡la cuenta está bien!|Taking away the 4 that arrived brings us back to 7: the sum is right!', '✓', [row('Volvemos al principio|Back to the start', copies(7, '★')), row('Sacamos las que llegaron|Took away the new ones', copies(4, '×'))], { calculator: true }),
+    step('La abuela revisa la lista de la mañana con dos maneras de contar.|Grandma checks the morning list with two ways of counting.', 'cards', [row('Contar desde 8|Count on from 8', ['8', '9', '10', '11', '12', '13']), row('Armar diez|Make ten', ['8', '+ 2', '+ 3', '= 13'])], '¡Volvieron los 5 juguetes, los 4 moldes, los crayones y las figuritas! Fin del día.|The 5 toys, the 4 molds, the crayons, and the stickers all came back! End of the day.', '🏠', undefined, { calculator: true }),
     'La abuela dice: «Revisemos que todo haya vuelto, como dijimos a la mañana».|Grandma says: “Let’s check that everything came back, as we said this morning.”'),
 ];
 

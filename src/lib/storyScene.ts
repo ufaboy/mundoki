@@ -115,6 +115,12 @@ function clockSvg(hour: number): string {
     + `<line class="mk-scene__clock-long" x1="50" y1="50" x2="50" y2="22" /><line class="mk-scene__clock-short" x1="50" y1="50" x2="${hx}" y2="${hy}" /><circle class="mk-scene__clock-pin" cx="50" cy="50" r="3" /></svg>`;
 }
 
+/** "⟁" stands for a pyramid, drawn here because phones have no pyramid emoji. */
+export const PYRAMID = '⟁';
+const pyramidSvg = '<svg class="mk-scene__solid" viewBox="0 0 100 100" aria-hidden="true">'
+  + '<polygon class="mk-scene__solid-light" points="50,8 12,76 50,92" /><polygon class="mk-scene__solid-dark" points="50,8 50,92 88,76" />'
+  + '<polyline class="mk-scene__solid-hidden" points="12,76 50,62 88,76" /><line class="mk-scene__solid-hidden" x1="50" y1="8" x2="50" y2="62" /></svg>';
+
 /** Names and words get a text-sized card; emoji, digits and shapes stay big. */
 const isWord = (value: string) => /\p{L}{2}/u.test(value);
 
@@ -124,6 +130,9 @@ function itemHtml(kind: StorySceneKind, label: string, value: string, index: num
     return `<button type="button" class="mk-scene__unit" data-mk-scene-item data-value="${escape(value)}" aria-pressed="false" aria-label="${escape(`${label} · ${index + 1}`)}"><span class="mk-scene__mark" aria-hidden="true">✓</span></button>`;
   }
   const isTen = kind === 'tens' && value === '10';
+  if (value === PYRAMID) {
+    return `<button type="button" class="mk-scene__item mk-scene__item--clock" data-mk-scene-item data-value="${escape(value)}" aria-pressed="false" aria-label="${escape(`${label} · ${index + 1}`)}">${pyramidSvg}<span class="mk-scene__mark" aria-hidden="true">✓</span></button>`;
+  }
   const hour = clockHour(value);
   if (hour) {
     return `<button type="button" class="mk-scene__item mk-scene__item--clock" data-mk-scene-item data-value="${escape(value)}" aria-pressed="false" aria-label="${escape(`${label} · ${index + 1}`)}">${clockSvg(hour)}<span class="mk-scene__mark" aria-hidden="true">✓</span></button>`;

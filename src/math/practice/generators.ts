@@ -322,6 +322,8 @@ const SOLIDS = [
   { emoji: '🎲', es: 'el dado', en: 'the die', solid: both('Un cubo', 'A cube'), flat: both('Un cuadrado', 'A square'), why: both('El dado tiene seis caras cuadradas y ocupa lugar: un cubo.', 'The die has six square faces and takes up space: a cube.') },
   { emoji: '🥫', es: 'la lata', en: 'the can', solid: both('Un cilindro', 'A cylinder'), flat: both('Un rectángulo', 'A rectangle'), why: both('La lata tiene dos bases redondas y una parte curva: un cilindro.', 'The can has two round bases and a curved side: a cylinder.') },
   { emoji: '🍦', es: 'el cucurucho', en: 'the ice cream cone', solid: both('Un cono', 'A cone'), flat: both('Un triángulo', 'A triangle'), why: both('El cucurucho tiene una base redonda y termina en punta: un cono.', 'The cone has a round base and ends in a point: a cone.') },
+  // ⟁ is drawn as a pyramid by the scene (lib/storyScene.ts): phones have no pyramid emoji.
+  { emoji: '⟁', es: 'la pirámide de bloques', en: 'the block pyramid', solid: both('Una pirámide', 'A pyramid'), flat: both('Un triángulo', 'A triangle'), why: both('La pirámide tiene una base y caras de triángulo que terminan en punta.', 'The pyramid has a base and triangle faces that meet in a point.') },
   { emoji: '📦', es: 'la caja de zapatos', en: 'the shoebox', solid: both('Un prisma', 'A prism'), flat: both('Un rectángulo', 'A rectangle'), why: both('La caja tiene caras planas, algunas largas: un prisma.', 'The box has flat faces, some of them long: a prism.') },
 ];
 const MONTHS = ['enero|January', 'febrero|February', 'marzo|March', 'abril|April', 'mayo|May', 'junio|June', 'julio|July', 'agosto|August', 'septiembre|September', 'octubre|October', 'noviembre|November', 'diciembre|December']

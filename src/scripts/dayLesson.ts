@@ -14,6 +14,7 @@ import { localizeScene, storySceneHtml, wireStoryScene, type WiredScene } from '
 import { dayAnswerHtml } from '../lib/dayAnswers';
 import { bindDayAnswers, setDayAnswersDisabled } from './dayAnswerControls';
 import { noteReviewAnswer } from './reviewStore';
+import { initDayCalculators } from './dayCalculator';
 import { generatePractice, isPracticeSkill } from '../math/practice/generators';
 import { recordMissionCheck, recordMissionMiss, recordPracticeAnswer } from './missionProgress';
 import { showStars } from './missionPractice';
@@ -210,5 +211,6 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
   });
 
   showProgress();
+  initDayCalculators(root);
   void initListenButtons(root);
 });

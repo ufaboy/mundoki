@@ -34,7 +34,7 @@ export const worldLessons = [
     'Distinguir figuras planas de cuerpos.|Distinguish flat shapes from solids.',
     'Dibujá un círculo sobre papel.|Draw a circle on paper.',
     'En el jardín armamos una ciudad con una pelota, un dado y una lata.|In the garden we build a town with a ball, a die, and a can.',
-    ['La pelota se parece a una esfera; el dado, a un cubo.|The ball looks like a sphere; the die, like a cube.', 'La lata se parece a un cilindro; el cucurucho, a un cono; la caja de zapatos, a un prisma.|The can looks like a cylinder; the ice cream cone, like a cone; the shoebox, like a prism.', 'Una cara del cubo es cuadrada, pero el cubo entero no es un cuadrado plano.|One face of the cube is square, but the whole cube is not a flat square.'],
+    ['La pelota se parece a una esfera; el dado, a un cubo.|The ball looks like a sphere; the die, like a cube.', 'La lata se parece a un cilindro; el cucurucho, a un cono; la caja de zapatos, a un prisma; la pirámide de bloques termina en punta.|The can looks like a cylinder; the ice cream cone, like a cone; the shoebox, like a prism; the block pyramid ends in a point.', 'Una cara del cubo es cuadrada, pero el cubo entero no es un cuadrado plano.|One face of the cube is square, but the whole cube is not a flat square.'],
     ['⚽', '🎲', '🥫'], 'Compará los dibujos con una pelota, un dado y una lata de verdad.|Compare the pictures with a real ball, die, and can.',
     'Un círculo y una esfera no son lo mismo: uno es plano y la otra ocupa lugar.|A circle and a sphere are different: one is flat and the other takes up space.',
     'Buscá un objeto parecido a un cubo y otro a una esfera. Describí una diferencia.|Find a cube-like object and a sphere-like object. Describe one difference.',

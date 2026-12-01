@@ -26,11 +26,11 @@ Not checked: the 2024 primary curriculum (<https://cdn2.buenosaires.gob.ar/educa
 | Numbers read additively (34 = 30 + 4), not as tens and ones | G01-02-L02 and G01-02-L03 rewritten: count by tens, then add the rest (34 = 30 + 4); no "tens and ones" vocabulary | Covered |
 | Addition and subtraction meanings, counting on, repertoire, decompositions | G01-05 to G01-07, doubles, making ten, five and some more | Covered (doubles and making ten go beyond CABA's first grade) |
 | Missing amount and difference (start) | G01-06-L02 | Covered |
-| Calculator to check results | — | Not covered (optional) |
+| Calculator to check results | "Check with the calculator" in G01-14-L02 (two methods and a check): the child types the calculation to check | Covered |
 | Equal groups and sharing (exploration) | G01-07-L05 "Equal shares": plates of equal groups, sharing cookies by building one share | Covered |
 | Location; viewpoints; routes | G01-09 | Covered |
 | Figures by sides, vertices, straight/curved, equal sides | G01-10-L01 | Covered (drawing figures only in the adult exit task) |
-| Solids: cube, prism, sphere, cylinder, pyramid, cone | Sphere, cube, cylinder, cone (ice cream cone), prism (shoebox) in G01-10-L02 and its generator | Partial: no pyramid (no familiar object that phones draw) |
+| Solids: cube, prism, sphere, cylinder, pyramid, cone | Sphere, cube, cylinder, cone (ice cream cone), prism (shoebox), pyramid (a block pyramid drawn by the scene) in G01-10-L02 and its generator | Covered |
 | Length: comparison, non-standard units, rulers | G01-11; the measuring generator also asks for centimeters on a ruler where the ribbon does not start at 0 | Covered |
 | Weight with scales | G01-11-L03 "Which is heavier?": pan balance, heavier / same, balancing with toy bricks | Covered |
 | Before/after; day, week, month, year; calendar durations | G01-12; the calendar generator also asks for the next month (December → January) | Covered |
@@ -39,6 +39,4 @@ Not checked: the 2024 primary curriculum (<https://cdn2.buenosaires.gob.ar/educa
 
 ## Remaining gaps
 
-- Pyramid among the solids.
-- Calculator use to check results.
-- Building figures on squared paper is only suggested to the adult.
+- Building figures on squared paper is only suggested to the adult (exit task of G01-10-L01).

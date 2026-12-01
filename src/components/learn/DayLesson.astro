@@ -136,6 +136,20 @@ const icons = {
             </button>
           </div>
           <div data-day-answers set:html={answers} />
+          {step.calculator && (
+            <details class="mk-details mk-day__calc" data-day-calculator>
+              <summary><span aria-hidden="true">🧮</span> {L('Comprobá con la calculadora', 'Check with the calculator')}</summary>
+              <div class="mk-stack mk-stack--tight">
+                <p class="mk-text">{L('Escribí la cuenta que querés comprobar y tocá =. Por ejemplo: 5 + 3 =', 'Type the calculation you want to check and tap =. For example: 5 + 3 =')}</p>
+                <output class="mk-input mk-input--answer mk-day__calc-screen" data-calc-screen aria-live="polite">0</output>
+                <div class="mk-day__keypad" role="group" aria-label={L('Calculadora', 'Calculator')}>
+                  {['7', '8', '9', '4', '5', '6', '1', '2', '3', 'C', '0', '+', '−', '='].map((key) => (
+                    <button type="button" class:list={['mk-btn mk-day__key', { 'mk-btn--go': key === '=' }]} data-calc-key={key} aria-label={key === 'C' ? L('Borrar todo', 'Clear') : key === '−' ? L('menos', 'minus') : key === '+' ? L('más', 'plus') : key === '=' ? L('igual', 'equals') : undefined}>{key}</button>
+                  ))}
+                </div>
+              </div>
+            </details>
+          )}
           <button type="button" class="mk-btn mk-new-numbers" data-day-new-numbers>
             <svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={icons.shuffle} /></svg>
             {t(locale, 'practiceNew')}

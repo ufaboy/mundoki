@@ -5,7 +5,8 @@ import { buildGradeOneLessonUrl } from '../i18n/routes';
 import { getGradeById } from '../math/curriculum';
 import { GRADE_ONE_ADVENTURES } from '../content/grade1/adventures';
 import { getGradeOneHints } from '../content/grade1/hints';
-import { moveOnMap, storySceneHtml } from '../lib/storyScene';
+import { moveOnMap, PYRAMID, storySceneHtml } from '../lib/storyScene';
+import { evaluate } from '../scripts/dayCalculator';
 import { DAY_MISSION_ICONS, DAY_PLACES } from '../content/grade1/day';
 import { generatePractice, GRADE_ONE_MISSION_SKILLS } from '../math/practice/generators';
 import { resolveMissionAttempt } from '../lib/server/missionAttempts';
@@ -196,6 +197,15 @@ export function runGradeOneTests() {
   const clock = storySceneHtml({ kind: 'groups', rows: [{ label: 'Reloj', items: ['🕔'] }] }, 'es-AR');
   assert.equal((clock.match(/<text /g) ?? []).length, 12, 'A clock shows its 12 numbers');
   assert(clock.includes('mk-scene__clock-short'), 'A clock has its short hand');
+  // The pyramid has no emoji: the scene draws it.
+  assert(storySceneHtml({ kind: 'groups', rows: [{ label: 'Objeto', items: [PYRAMID] }] }, 'es-AR').includes('mk-scene__solid'), 'A pyramid is drawn');
+  // The checking calculator: whole numbers, + and −, left to right.
+  assert.equal(evaluate('11 − 4'), 7);
+  assert.equal(evaluate('8 + 2 + 3'), 13);
+  assert.equal(evaluate('13 - 5'), 8);
+  assert.equal(evaluate('7 +'), null);
+  assert.equal(evaluate('+ 3'), null);
+  assert(GRADE_ONE_ADVENTURES.find(a => a.id === 'G01-14-L02')!.steps.every(step => step.calculator), 'The checking mission has a calculator');
   // "Let's review": spaced steps of 1, 3, 7, 14 days; a mistake brings a challenge back at once.
   const DAY = 24 * 60 * 60 * 1000;
   const now = 1_000 * DAY;
