@@ -61,6 +61,20 @@ const ROUTINES = [
 ];
 const ORDER_WORDS = [both('Primero', 'First'), both('Después', 'Next'), both('Al final', 'Finally')];
 const DIE = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+/** Clock faces for 1 o'clock … 12 o'clock. */
+const CLOCK = ['🕐', '🕑', '🕒', '🕓', '🕔', '🕕', '🕖', '🕗', '🕘', '🕙', '🕚', '🕛'];
+const PAIRS_BY_WEIGHT = [
+  { heavy: { es: 'la sandía', en: 'the watermelon', emoji: '🍉' }, light: { es: 'la manzana', en: 'the apple', emoji: '🍎' } },
+  { heavy: { es: 'el libro', en: 'the book', emoji: '📖' }, light: { es: 'el lápiz', en: 'the pencil', emoji: '✏️' } },
+  { heavy: { es: 'la pelota', en: 'the ball', emoji: '⚽' }, light: { es: 'el globo', en: 'the balloon', emoji: '🎈' } },
+  { heavy: { es: 'la mochila', en: 'the backpack', emoji: '🎒' }, light: { es: 'la hoja', en: 'the leaf', emoji: '🍃' } },
+];
+const DAY_EVENTS = [
+  { hour: 8, es: 'Desayunar', en: 'Have breakfast' },
+  { hour: 12, es: 'Almorzar', en: 'Have lunch' },
+  { hour: 5, es: 'Merendar', en: 'Have a snack' },
+  { hour: 9, es: 'Ir a dormir', en: 'Go to bed' },
+];
 const WORDS_ES = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'];
 const WORDS_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 /** Coins of the toy kiosk, biggest first, as written on them. */
@@ -95,7 +109,9 @@ export type GradeOneSkillId =
   // Missions added for skills the first edition missed.
   | 'g1-die-glance' | 'g1-two-dice' | 'g1-dictation' | 'g1-teen-written'
   | 'g1-double' | 'g1-near-double' | 'g1-coins-total' | 'g1-exact-coins'
-  | 'g1-five-frame' | 'g1-show-on-frame';
+  | 'g1-five-frame' | 'g1-show-on-frame'
+  // Missions added after the CABA check (docs/grade-1-caba-alignment.md).
+  | 'g1-equal-groups' | 'g1-share' | 'g1-heavier' | 'g1-balance-bricks' | 'g1-clock-hour' | 'g1-hour-order';
 
 export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
   // ---------- Place 1: getting ready ----------
@@ -194,7 +210,7 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
       prompt: both(`El regalo de ${friend} necesita ${10 + loose} figuritas. Ya está la hoja de diez. ¿Cuántas sueltas faltan?`, `${friend}’s gift needs ${10 + loose} stickers. The sheet of ten is there. How many loose ones are missing?`),
       correct: same(loose), wrong: [], typed: true,
       hint: both(`Decí «diez» por la hoja y seguí contando hasta ${10 + loose}.`, `Say “ten” for the sheet and count on to ${10 + loose}.`),
-      explanation: both(`${10 + loose} es una decena y ${loose}: 10 + ${loose} = ${10 + loose}.`, `${10 + loose} is one ten and ${loose}: 10 + ${loose} = ${10 + loose}.`),
+      explanation: both(`${10 + loose} = 10 + ${loose}: diez y ${loose}.`, `${10 + loose} = 10 + ${loose}: ten and ${loose}.`),
       scene: {
         kind: 'tens', rows: [row('Hoja', 'Sheet', ['10']), row('Sueltas', 'Loose', repeat(loose, '□'))],
         after: [row('Hoja', 'Sheet', ['10']), row('Sueltas', 'Loose', repeat(loose, '★'))],
@@ -211,7 +227,7 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
       prompt: both(`Otra caja tiene ${tens} hojas de diez y ninguna suelta. ¿Qué número va en la etiqueta?`, `Another box has ${tens} sheets of ten and no loose ones. Which number goes on the label?`),
       correct: same(tens * 10), wrong: [], typed: true,
       hint: both('Contá las hojas de diez en diez. ¿Hay figuritas sueltas?', 'Count the sheets by tens. Are there any loose stickers?'),
-      explanation: both(`${tens} hojas de diez son ${tens * 10}; el 0 dice que no hay sueltas.`, `${tens} sheets of ten are ${tens * 10}; the 0 says there are no loose ones.`),
+      explanation: both(`De diez en diez: ${Array.from({ length: tens }, (_, i) => (i + 1) * 10).join(', ')}. Sin sueltas, termina en 0.`, `By tens: ${Array.from({ length: tens }, (_, i) => (i + 1) * 10).join(', ')}. With none loose, it ends in 0.`),
       scene: {
         kind: 'tens', rows: [row('Hojas', 'Sheets', repeat(tens, '10')), row('Sueltas: ninguna', 'Loose: none', [])],
         intro: both('La otra caja tiene solo hojas completas.', 'The other box has only full sheets.'),
@@ -382,7 +398,7 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
 
   // "{name} is on 3. How many hops to reach 7?" — the start is not a hop.
   'g1-count-hops': (rng) => {
-    const start = rng.nextInt(1, 10);
+    const start = rng.nextInt(1, 90);
     const hops = rng.nextInt(2, 5);
     const end = start + hops;
     return {
@@ -441,13 +457,13 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
 
   // "How do we check that 8 − 2 = 6?"
   'g1-check-difference': (rng) => {
-    const from = rng.nextInt(5, 10);
+    const from = rng.nextInt(5, 95);
     const back = rng.nextInt(1, 3);
     const ball = from - back;
     return {
       prompt: both(`¿Cómo comprobamos que ${from} − ${back} = ${ball}?`, `How do we check that ${from} − ${back} = ${ball}?`),
       correct: same(`${ball} + ${back} = ${from}`),
-      wrong: [same(`${from} + ${back} = ${from + back}`), same(`${ball} + ${from} = ${ball + from}`)],
+      wrong: [same(`${from} + ${back} = ${from + back}`), same(`${ball} + ${back + 1} = ${from + 1}`)],
       hint: both(`Desde el ${ball}, avanzá ${back}. ¿Volvés a la ${from}?`, `From ${ball}, move forward ${back}. Are you back on ${from}?`),
       explanation: both('Si volvemos a sumar lo que sacamos, llegamos al principio.', 'Adding back what we took away brings us to the start.'),
       scene: {
@@ -535,9 +551,9 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
 
   // "The frog went 3, 5, 7, 9. Which rule do we tell Teo?"
   'g1-name-rule': (rng) => {
-    // Within 20: the last stone is first + 3 × step.
-    const step = rng.pick([2, 3, 5]);
-    const first = rng.nextInt(0, 20 - 3 * step);
+    // Up to 100: the last stone is first + 3 × step.
+    const step = rng.pick([2, 3, 5, 10]);
+    const first = rng.nextInt(0, 100 - 3 * step);
     const stones = Array.from({ length: 4 }, (_, i) => first + i * step);
     return {
       prompt: both(`La rana saltó ${stones.join(', ')}. ¿Qué regla le decimos a Teo?`, `The frog hopped ${stones.join(', ')}. Which rule do we tell Teo?`),
@@ -1090,6 +1106,133 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
         kind: 'groups', rows: [],
         intro: both(`Ahora {name} arma el número ${n}.`, `Now {name} builds the number ${n}.`),
         reward: both(`¡${n} en el tablero!`, `${n} on the board!`),
+      },
+    };
+  },
+  // ---------- Missions added after the CABA check ----------
+
+  // "3 plates with 4 cookies each. How many?" — equal groups (exploration, CABA first grade).
+  'g1-equal-groups': (rng) => {
+    const plates = rng.nextInt(2, 4);
+    const each = rng.nextInt(2, 5);
+    const total = plates * each;
+    return {
+      prompt: both(`Hay ${plates} platos con ${each} galletitas cada uno. ¿Cuántas galletitas hay?`, `There are ${plates} plates with ${each} cookies each. How many cookies are there?`),
+      correct: same(total), wrong: [], typed: true,
+      hint: both(`Contá de ${each} en ${each}: un plato, otro plato…`, `Count by ${each}s: one plate, another plate…`),
+      explanation: both(`${Array.from({ length: plates }, () => each).join(' + ')} = ${total}.`, `${Array.from({ length: plates }, () => each).join(' + ')} = ${total}.`),
+      scene: {
+        kind: 'groups', rows: Array.from({ length: plates }, (_, i) => row(`Plato ${i + 1}`, `Plate ${i + 1}`, repeat(each, '🍪'))),
+        intro: both('Otra mesa de merienda, con platos iguales.', 'Another snack table, with equal plates.'),
+        reward: both(`${total} galletitas: alcanzan para todos.`, `${total} cookies: enough for everyone.`),
+      },
+    };
+  },
+
+  // "Share 10 cookies between Ana and Leo, the same for both. Put Ana's share on her plate." — build it.
+  'g1-share': (rng) => {
+    const people = rng.nextInt(2, 3);
+    const each = rng.nextInt(2, people === 2 ? 8 : 5);
+    const total = people * each;
+    const names = shuffled(rng, FRIENDS).slice(0, people);
+    const list = (words: string[], and: string) => words.length === 2 ? `${words[0]} ${and} ${words[1]}` : `${words[0]}, ${words[1]} ${and} ${words[2]}`;
+    return {
+      prompt: both(`Hay ${total} galletitas para ${list(names, 'y')}, igual para todos. Poné en el plato de ${names[0]} su parte.`, `There are ${total} cookies for ${list(names, 'and')}, the same for everyone. Put ${names[0]}’s share on their plate.`),
+      correct: same(each), wrong: [], typed: true,
+      build: { pile: repeat(total, '🍪'), from: both('Galletitas para repartir', 'Cookies to share'), to: both(`Plato de ${names[0]}`, `${names[0]}’s plate`) },
+      hint: both(`Una galletita para cada uno, por turnos: ${names.join(', ')}… Contá las de ${names[0]}.`, `One cookie each, taking turns: ${names.join(', ')}… Count ${names[0]}’s.`),
+      explanation: both(`${Array.from({ length: people }, () => each).join(' + ')} = ${total}: cada uno recibe ${each}.`, `${Array.from({ length: people }, () => each).join(' + ')} = ${total}: each gets ${each}.`),
+      scene: {
+        kind: 'groups', rows: [],
+        intro: both('Repartimos otra vez, en partes iguales.', 'We share again, in equal parts.'),
+        reward: both(`Cada uno recibe ${each}. ¡Partes iguales!`, `Each gets ${each}. Equal shares!`),
+      },
+    };
+  },
+
+  // "The balance goes down on the watermelon's side. Which is heavier?"
+  'g1-heavier': (rng) => {
+    const pair = rng.pick(PAIRS_BY_WEIGHT);
+    const level = rng.nextInt(0, 3) === 0;
+    const heavyLeft = rng.nextInt(0, 1) === 0;
+    const [left, right] = heavyLeft ? [pair.heavy, pair.light] : [pair.light, pair.heavy];
+    const name = (thing: { es: string; en: string }) => cap(both(thing.es, thing.en));
+    if (level) {
+      return {
+        prompt: both(`Ponemos ${left.es} y ${right.es} en la balanza y los platillos quedan parejos. ¿Qué pesa más?`, `We put ${left.en} and ${right.en} on the balance and the pans stay level. Which is heavier?`),
+        correct: both('Pesan lo mismo', 'They weigh the same'),
+        wrong: [name(left), name(right)],
+        hint: both('Si ningún platillo baja, ¿alguno pesa más?', 'If neither pan goes down, is one heavier?'),
+        explanation: both('Los platillos parejos dicen que pesan lo mismo.', 'Level pans say they weigh the same.'),
+        scene: {
+          kind: 'groups', rows: [row('Un platillo', 'One pan', [left.emoji]), row('El otro platillo', 'The other pan', [right.emoji])],
+          intro: both('Mirá los platillos: ¿alguno baja?', 'Look at the pans: does one go down?'),
+          reward: both('¡Pesan lo mismo! La balanza quedó pareja.', 'They weigh the same! The balance stayed level.'),
+        },
+      };
+    }
+    return {
+      prompt: both(`La balanza baja del lado de ${pair.heavy.es} y sube del lado de ${pair.light.es}. ¿Qué pesa más?`, `The balance goes down on the side of ${pair.heavy.en} and up on the side of ${pair.light.en}. Which is heavier?`),
+      correct: name(pair.heavy),
+      wrong: [name(pair.light), both('Pesan lo mismo', 'They weigh the same')],
+      hint: both('El platillo que baja tiene lo más pesado.', 'The pan that goes down holds the heavier thing.'),
+      explanation: both(`Baja el platillo de ${pair.heavy.es}: pesa más.`, `The pan with ${pair.heavy.en} goes down: it is heavier.`),
+      scene: {
+        kind: 'groups', rows: [row('⬇ Baja', '⬇ Goes down', [pair.heavy.emoji]), row('⬆ Sube', '⬆ Goes up', [pair.light.emoji])],
+        intro: both('Otra pesada en la balanza del jardín.', 'Another weighing on the garden balance.'),
+        reward: both(`${name(pair.heavy)['es-AR']} pesa más.`, `${name(pair.heavy)['en-US']} is heavier.`),
+      },
+    };
+  },
+
+  // "The ball balances with 4 equal toy bricks. How many bricks does it weigh?"
+  'g1-balance-bricks': (rng) => {
+    const thing = rng.pick([{ es: 'La pelota', en: 'The ball', emoji: '⚽' }, { es: 'El osito', en: 'The teddy bear', emoji: '🧸' }, { es: 'El autito', en: 'The toy car', emoji: '🚗' }, { es: 'La manzana', en: 'The apple', emoji: '🍎' }]);
+    const bricks = rng.nextInt(2, 9);
+    return {
+      prompt: both(`${thing.es} queda pareja con ${bricks} ladrillitos iguales. ¿Cuántos ladrillitos pesa?`, `${thing.en} balances with ${bricks} equal toy bricks. How many toy bricks does it weigh?`),
+      correct: same(bricks), wrong: [], typed: true, unit: both('ladrillitos', 'toy bricks'),
+      hint: both('Parejos quiere decir que pesan lo mismo. Contá los ladrillitos.', 'Level means they weigh the same. Count the toy bricks.'),
+      explanation: both(`Pesa lo mismo que ${bricks} ladrillitos.`, `It weighs the same as ${bricks} toy bricks.`),
+      scene: {
+        kind: 'groups', rows: [row('Un platillo', 'One pan', [thing.emoji]), row('El otro platillo', 'The other pan', repeat(bricks, '🧱'))],
+        intro: both('Los platillos quedan parejos.', 'The pans stay level.'),
+        reward: both(`Pesa ${bricks} ladrillitos. ¡Medimos con la balanza!`, `It weighs ${bricks} toy bricks. We measured with the balance!`),
+      },
+    };
+  },
+
+  // "What time does the clock show?" — whole hours only.
+  'g1-clock-hour': (rng) => {
+    const hour = rng.nextInt(1, 12);
+    return {
+      prompt: both('Mirá el reloj del jardín. ¿Qué hora es?', 'Look at the garden clock. What time is it?'),
+      correct: same(hour), wrong: [], typed: true,
+      hint: both('Mirá la aguja corta: ¿a qué número señala?', 'Look at the short hand: which number does it point to?'),
+      explanation: both(`La aguja corta señala el ${hour} y la larga el 12: son las ${hour}.`, `The short hand points to ${hour} and the long one to 12: it is ${hour} o’clock.`),
+      scene: {
+        kind: 'groups', rows: [row('Reloj', 'Clock', [CLOCK[hour - 1]])],
+        intro: both('Otra hora en el reloj del jardín.', 'Another time on the garden clock.'),
+        reward: both(`Son las ${hour} en punto.`, `It is ${hour} o’clock.`),
+      },
+    };
+  },
+
+  // "We have lunch at 12 and a snack at 5. What do we do first?"
+  'g1-hour-order': (rng) => {
+    const [first, later] = shuffled(rng, DAY_EVENTS.slice(0, 3)).slice(0, 2).sort((a, b) => DAY_EVENTS.indexOf(a) - DAY_EVENTS.indexOf(b));
+    const clock = (hour: number) => CLOCK[hour - 1];
+    return {
+      prompt: both(`A las ${first.hour} y a las ${later.hour} pasan dos cosas: ${first.es.toLowerCase()} y ${later.es.toLowerCase()}. ¿Qué hacemos primero en el día?`, `At ${first.hour} and at ${later.hour} two things happen: ${first.en.toLowerCase()} and ${later.en.toLowerCase()}. What do we do first in the day?`),
+      correct: both(first.es, first.en),
+      wrong: [both(later.es, later.en), both('Las dos cosas a la vez', 'Both at the same time')],
+      hint: both('Pensá en tu día: ¿qué hacés a la mañana y qué a la tarde?', 'Think about your day: what do you do in the morning and what in the afternoon?'),
+      explanation: both(`${first.es} va antes en el día que ${later.es.toLowerCase()}.`, `${first.en} comes earlier in the day than ${later.en.toLowerCase()}.`),
+      scene: {
+        kind: 'cards', rows: [row('Horas del día', 'Hours of the day', [both(`${clock(later.hour)} ${later.es}`, `${clock(later.hour)} ${later.en}`), both(`${clock(first.hour)} ${first.es}`, `${clock(first.hour)} ${first.en}`)])],
+        after: [row('En orden', 'In order', [both(`${clock(first.hour)} ${first.es}`, `${clock(first.hour)} ${first.en}`), both(`${clock(later.hour)} ${later.es}`, `${clock(later.hour)} ${later.en}`)])],
+        intro: both('Ordenamos dos momentos del día.', 'We order two moments of the day.'),
+        reward: both(`Primero: ${first.es.toLowerCase()}.`, `First: ${first.en.toLowerCase()}.`),
       },
     };
   },

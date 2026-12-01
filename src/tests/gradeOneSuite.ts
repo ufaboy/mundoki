@@ -5,7 +5,7 @@ import { buildGradeOneLessonUrl } from '../i18n/routes';
 import { getGradeById } from '../math/curriculum';
 import { GRADE_ONE_ADVENTURES } from '../content/grade1/adventures';
 import { getGradeOneHints } from '../content/grade1/hints';
-import { moveOnMap } from '../lib/storyScene';
+import { moveOnMap, storySceneHtml } from '../lib/storyScene';
 import { DAY_MISSION_ICONS, DAY_PLACES } from '../content/grade1/day';
 import { generatePractice, GRADE_ONE_MISSION_SKILLS } from '../math/practice/generators';
 import { resolveMissionAttempt } from '../lib/server/missionAttempts';
@@ -13,11 +13,11 @@ import { dayAnswerHtml, hasWords } from '../lib/dayAnswers';
 import { afterAnswer, countDue, pickReview, REVIEW_SIZE, type ReviewSchedule } from '../lib/review';
 
 export function runGradeOneTests() {
-  const counts = [3, 4, 3, 3, 5, 3, 4, 3, 2, 2, 2, 2, 2, 2];
-  assert.equal(GRADE_ONE_LESSONS.length, 40);
-  assert.equal(new Set(GRADE_ONE_LESSONS.map(l => l.id)).size, 40);
+  const counts = [3, 4, 3, 3, 5, 3, 5, 3, 2, 2, 3, 3, 2, 2];
+  assert.equal(GRADE_ONE_LESSONS.length, 43);
+  assert.equal(new Set(GRADE_ONE_LESSONS.map(l => l.id)).size, 43);
   assert.equal(GRADE_ONE_PACKAGES.length, 14);
-  assert.equal(getGradeById('grade-1').lessons.length, 40);
+  assert.equal(getGradeById('grade-1').lessons.length, 43);
   // The day map covers every mission once, in order.
   assert.deepEqual(DAY_PLACES.map(p => p.range), DAY_PLACES.map((p, i) => [i === 0 ? 0 : DAY_PLACES[i - 1].range[1], p.range[1]]));
   assert.equal(DAY_PLACES.at(-1)!.range[1], GRADE_ONE_LESSONS.length);
@@ -35,7 +35,7 @@ export function runGradeOneTests() {
     for (const item of assessment) assert(!guided.has(item.prompt['en-US']), 'Assessment must use a fresh prompt');
   }
   const checks = [...GRADE_ONE_LESSONS.flatMap(l => l.checks), ...Object.values(GRADE_ONE_ASSESSMENTS).flat()];
-  assert.equal(checks.length, 150);
+  assert.equal(checks.length, 156);
   for (const check of checks) {
     const where = check.prompt['en-US'];
     // Two options can be passed by pressing both: a number is typed, anything else has 3 options.
@@ -152,23 +152,26 @@ export function runGradeOneTests() {
       }
     }
   }
-  // Tens up to 100 comes at the end of the day; every mission before it stays within 20.
+  // Numbers: within 20 at home and with the friends; up to 100 from the park on (CABA
+  // first grade reads numbers to about 100). Tens up to 100 still comes late in the day.
   const tensAt = GRADE_ONE_LESSONS.findIndex(l => l.id === 'G01-02-L03');
   assert(tensAt > GRADE_ONE_LESSONS.findIndex(l => l.id === 'G01-14-L01'), 'Tens up to 100 comes after adding and subtracting');
   assert.deepEqual(GRADE_ONE_LESSONS.map(l => l.order), GRADE_ONE_LESSONS.map((_, i) => i + 1), 'Lesson order follows the day');
   const biggest = (texts: string[]) => Math.max(0, ...texts.flatMap(t => (t.match(/\d+/g) ?? []).map(Number)));
-  for (const lesson of GRADE_ONE_LESSONS.slice(0, tensAt)) {
+  const parkAt = DAY_PLACES.find(p => p.id === 'park')!.range[0];
+  for (const [position, lesson] of GRADE_ONE_LESSONS.entries()) {
+    const limit = position < parkAt ? 20 : 100;
     const authored = lesson.checks.flatMap(check => [check.prompt['es-AR'], String(check.answer)]);
-    assert(biggest(authored) <= 20, `${lesson.id}: numbers within 20 before the tens lesson`);
+    assert(biggest(authored) <= limit, `${lesson.id}: numbers within ${limit}`);
     const adventure = GRADE_ONE_ADVENTURES.find(a => a.id === lesson.id)!;
-    assert(biggest(adventure.steps.flatMap(step => [...step.rows, ...(step.after ?? [])].flatMap(r => r.items.map(i => i['es-AR'])))) <= 20, `${lesson.id}: pictures within 20`);
+    assert(biggest(adventure.steps.flatMap(step => [...step.rows, ...(step.after ?? [])].flatMap(r => r.items.map(i => i['es-AR'])))) <= limit, `${lesson.id}: pictures within ${limit}`);
     for (const skill of GRADE_ONE_MISSION_SKILLS[lesson.id]) {
       for (let seed = 1; seed <= 300; seed++) {
         const version = generatePractice(skill, seed);
         const items = [...(version.scene?.rows ?? []), ...(version.scene?.after ?? [])].flatMap(r => r.items.map(i => typeof i === 'string' ? i : i['es-AR']));
         // Wrong options may show a typical slip beyond 20 (writing fifteen as 51).
         const texts = [version.prompt['es-AR'], ...items, version.input === 'number' ? String(version.answerIndex) : ''];
-        assert(biggest(texts) <= 20, `${skill} seed ${seed}: numbers within 20 before the tens lesson`);
+        assert(biggest(texts) <= limit, `${skill} seed ${seed}: numbers within ${limit}`);
       }
     }
   }
@@ -189,6 +192,10 @@ export function runGradeOneTests() {
     assert.equal(buildGradeOneLessonUrl('es-AR', lesson.id), `/es-ar/matematicas/grado/1-grado/${lesson.id.toLowerCase()}/`);
     assert.equal(buildGradeOneLessonUrl('en-US', lesson.id), `/en-us/mathematics/grade/grade-1/${lesson.id.toLowerCase()}/`);
   }
+  // Clock emoji are drawn as a face with its 12 numbers, the short hand on the hour.
+  const clock = storySceneHtml({ kind: 'groups', rows: [{ label: 'Reloj', items: ['🕔'] }] }, 'es-AR');
+  assert.equal((clock.match(/<text /g) ?? []).length, 12, 'A clock shows its 12 numbers');
+  assert(clock.includes('mk-scene__clock-short'), 'A clock has its short hand');
   // "Let's review": spaced steps of 1, 3, 7, 14 days; a mistake brings a challenge back at once.
   const DAY = 24 * 60 * 60 * 1000;
   const now = 1_000 * DAY;
@@ -224,5 +231,5 @@ export function runGradeOneTests() {
   assert(!hasGradeOneEvidence([true, true, true, false, true]), 'Transfer cannot be skipped');
   assert(!hasGradeOneEvidence([false, false, true, true, true]), 'Three correct is below the threshold');
   assert(!hasGradeOneEvidence([]));
-  console.log('PASS [Grade 1] 40 lessons, 14 packages, 150 bilingual checks (typed or 3 options), generators for every challenge, prerequisites, routes, and assessment threshold');
+  console.log('PASS [Grade 1] 43 lessons, 14 packages, 156 bilingual checks (typed or 3 options), generators for every challenge, prerequisites, routes, and assessment threshold');
 }

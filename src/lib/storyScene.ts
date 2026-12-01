@@ -88,8 +88,32 @@ function escape(value: string): string {
   return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
-/** Die faces (⚀–⚅) are drawn extra big so the dot pattern is easy to see. */
-const isDie = (value: string) => /^[⚀-⚅]$/u.test(value);
+/** Die faces (⚀–⚅) and clock faces (🕐–🕛) are drawn extra big so the pattern is easy to see. */
+const isDie = (value: string) => /^[⚀-⚅\u{1F550}-\u{1F55B}]$/u.test(value);
+
+/** Clock emoji 🕐–🕛 → the hour they show (1–12), or 0. */
+const clockHour = (value: string) => {
+  const code = value.codePointAt(0) ?? 0;
+  return value.length <= 2 && code >= 0x1f550 && code <= 0x1f55b ? code - 0x1f550 + 1 : 0;
+};
+
+/**
+ * A clock face with its 12 numbers, drawn instead of the clock emoji (which has no
+ * numbers): the short hand on the hour, the long hand on 12.
+ */
+function clockSvg(hour: number): string {
+  const at = (h: number, r: number) => {
+    const angle = (h / 12) * 2 * Math.PI;
+    return [50 + r * Math.sin(angle), 50 - r * Math.cos(angle)].map((n) => n.toFixed(1));
+  };
+  const numbers = Array.from({ length: 12 }, (_, i) => {
+    const [x, y] = at(i + 1, 37);
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${i + 1}</text>`;
+  }).join('');
+  const [hx, hy] = at(hour, 22);
+  return `<svg class="mk-scene__clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" />${numbers}`
+    + `<line class="mk-scene__clock-long" x1="50" y1="50" x2="50" y2="22" /><line class="mk-scene__clock-short" x1="50" y1="50" x2="${hx}" y2="${hy}" /><circle class="mk-scene__clock-pin" cx="50" cy="50" r="3" /></svg>`;
+}
 
 /** Names and words get a text-sized card; emoji, digits and shapes stay big. */
 const isWord = (value: string) => /\p{L}{2}/u.test(value);
@@ -100,6 +124,10 @@ function itemHtml(kind: StorySceneKind, label: string, value: string, index: num
     return `<button type="button" class="mk-scene__unit" data-mk-scene-item data-value="${escape(value)}" aria-pressed="false" aria-label="${escape(`${label} · ${index + 1}`)}"><span class="mk-scene__mark" aria-hidden="true">✓</span></button>`;
   }
   const isTen = kind === 'tens' && value === '10';
+  const hour = clockHour(value);
+  if (hour) {
+    return `<button type="button" class="mk-scene__item mk-scene__item--clock" data-mk-scene-item data-value="${escape(value)}" aria-pressed="false" aria-label="${escape(`${label} · ${index + 1}`)}">${clockSvg(hour)}<span class="mk-scene__mark" aria-hidden="true">✓</span></button>`;
+  }
   const content = isTen
     ? `<span class="mk-scene__ten" aria-hidden="true">${'<i></i>'.repeat(10)}</span><span>10</span>`
     : `<span class="mk-scene__thing">${escape(value)}</span>`;

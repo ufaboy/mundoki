@@ -212,6 +212,7 @@ export const GRADE_ONE_MISSION_SKILLS: Record<string, [PracticeSkillId, Practice
   'G01-07-L02': ['g1-fill-ten', 'g1-swap-ten'],
   'G01-07-L03': ['g1-make-ten-add', 'g1-left-outside'],
   'G01-07-L04': ['g1-five-frame', 'g1-show-on-frame'],
+  'G01-07-L05': ['g1-equal-groups', 'g1-share'],
   'G01-08-L01': ['g1-garland-next', 'g1-repeating-group'],
   'G01-08-L02': ['g1-skip-count', 'g1-name-rule'],
   'G01-08-L03': ['g1-dance-next', 'g1-follow-rule'],
@@ -221,8 +222,10 @@ export const GRADE_ONE_MISSION_SKILLS: Record<string, [PracticeSkillId, Practice
   'G01-10-L02': ['g1-solid-like', 'g1-solid-not-flat'],
   'G01-11-L01': ['g1-longer-ribbon', 'g1-moved-ribbon'],
   'G01-11-L02': ['g1-measure-blocks', 'g1-gaps'],
+  'G01-11-L03': ['g1-heavier', 'g1-balance-bricks'],
   'G01-12-L01': ['g1-step-before', 'g1-order-word'],
   'G01-12-L02': ['g1-next-day', 'g1-day-changes'],
+  'G01-12-L03': ['g1-clock-hour', 'g1-hour-order'],
   'G01-13-L01': ['g1-sort-box', 'g1-sort-size'],
   'G01-13-L02': ['g1-more-votes', 'g1-votes-count'],
   'G01-14-L01': ['g1-choose-operation', 'g1-answer-means'],
@@ -318,7 +321,12 @@ const SOLIDS = [
   { emoji: '⚽', es: 'la pelota', en: 'the ball', solid: both('Una esfera', 'A sphere'), flat: both('Un círculo', 'A circle'), why: both('La pelota es redonda por todos lados y rueda: una esfera.', 'The ball is round all over and rolls: a sphere.') },
   { emoji: '🎲', es: 'el dado', en: 'the die', solid: both('Un cubo', 'A cube'), flat: both('Un cuadrado', 'A square'), why: both('El dado tiene seis caras cuadradas y ocupa lugar: un cubo.', 'The die has six square faces and takes up space: a cube.') },
   { emoji: '🥫', es: 'la lata', en: 'the can', solid: both('Un cilindro', 'A cylinder'), flat: both('Un rectángulo', 'A rectangle'), why: both('La lata tiene dos bases redondas y una parte curva: un cilindro.', 'The can has two round bases and a curved side: a cylinder.') },
+  { emoji: '🍦', es: 'el cucurucho', en: 'the ice cream cone', solid: both('Un cono', 'A cone'), flat: both('Un triángulo', 'A triangle'), why: both('El cucurucho tiene una base redonda y termina en punta: un cono.', 'The cone has a round base and ends in a point: a cone.') },
+  { emoji: '📦', es: 'la caja de zapatos', en: 'the shoebox', solid: both('Un prisma', 'A prism'), flat: both('Un rectángulo', 'A rectangle'), why: both('La caja tiene caras planas, algunas largas: un prisma.', 'The box has flat faces, some of them long: a prism.') },
 ];
+const MONTHS = ['enero|January', 'febrero|February', 'marzo|March', 'abril|April', 'mayo|May', 'junio|June', 'julio|July', 'agosto|August', 'septiembre|September', 'octubre|October', 'noviembre|November', 'diciembre|December']
+  .map((pair) => { const [es, en] = pair.split('|'); return both(es, en); });
+const cap = (name: LocalizedText) => both(name['es-AR'][0].toUpperCase() + name['es-AR'].slice(1), name['en-US']);
 const WEEK = [
   { long: both('lunes', 'Monday'), short: both('Lun', 'Mon') },
   { long: both('martes', 'Tuesday'), short: both('Mar', 'Tue') },
@@ -466,8 +474,8 @@ const G1_MAKERS = {
       typed: true,
       // Swapping tens and ones, or adding the digits, are the usual slips.
       wrong: [same(swapped), same(tens + ones), same(total + 10)],
-      hint: both('Contá las hojas de diez en diez. Después sumá las sueltas.', 'Count the sheets by tens. Then add the loose ones.'),
-      explanation: both(`${sheetsEs} de diez: ${tens * 10}; ${tens * 10} + ${ones} = ${total}.`, `${sheetsEn} of ten: ${tens * 10}; ${tens * 10} + ${ones} = ${total}.`),
+      hint: both('Contá las hojas de diez en diez: diez, veinte… Después seguí con las sueltas.', 'Count the sheets by tens: ten, twenty… Then go on with the loose ones.'),
+      explanation: both(`De diez en diez hasta ${tens * 10}, y ${ones} más: ${total} = ${tens * 10} + ${ones}.`, `By tens to ${tens * 10}, and ${ones} more: ${total} = ${tens * 10} + ${ones}.`),
       scene: {
         kind: 'tens',
         rows: [sceneRow('Hojas', 'Sheets', repeat(tens, '10')), sceneRow(ones ? 'Sueltas' : 'Sueltas: ninguna', ones ? 'Loose' : 'Loose: none', repeat(ones, '★'))],
@@ -651,7 +659,8 @@ const G1_MAKERS = {
 
   // "Leo is on 3 and hops 4 squares. Which square?"
   'g1-hop-forward': (rng: Rng): Draft => {
-    const start = rng.nextInt(1, 12);
+    // From the park on, tracks go up to 100 (CABA first grade works with numbers to about 100).
+    const start = rng.nextInt(1, 90);
     const hops = rng.nextInt(2, 5);
     const end = start + hops;
     return {
@@ -720,7 +729,7 @@ const G1_MAKERS = {
 
   // "The ball is 2 tiles back from 8. Which tile?"
   'g1-step-back': (rng: Rng): Draft => {
-    const from = rng.nextInt(4, 15);
+    const from = rng.nextInt(4, 95);
     const back = rng.nextInt(1, 3);
     const ball = from - back;
     return {
@@ -835,9 +844,9 @@ const G1_MAKERS = {
 
   // "The frog hops by 5s and is on 15. Which stone next?"
   'g1-skip-count': (rng: Rng): Draft => {
-    // Within 20: hops by 2 from any stone, or by 5 from 0.
-    const step = rng.pick([2, 2, 5]);
-    const first = step === 2 ? rng.nextInt(0, 10) : 0;
+    // Hops by 2 or 5, or by 10 ("ten more") up to 100.
+    const step = rng.pick([2, 5, 10]);
+    const first = step === 10 ? rng.nextInt(0, 5) * 10 + rng.pick([0, 0, 3, 7]) : rng.nextInt(0, step === 2 ? 30 : 12) * (step === 5 ? 5 : 1);
     const stones = Array.from({ length: 5 }, (_, index) => first + index * step);
     const last = stones[3];
     return {
@@ -967,6 +976,28 @@ const G1_MAKERS = {
 
   // "The strip is covered by equal blocks, no gaps. How long is it?"
   'g1-measure-blocks': (rng: Rng): Draft => {
+    if (rng.nextInt(0, 2) === 0) {
+      // A ruler (CABA: instruments of social use). The ribbon does not always start at 0.
+      const start = rng.nextInt(0, 3);
+      const cm = rng.nextInt(2, 8);
+      const end = start + cm;
+      const marks = Array.from({ length: end + 2 }, (_, i) => String(i));
+      const ribbon = marks.map((_, i) => (i >= start && i < end ? '━' : '·'));
+      return {
+        prompt: both(`La cinta empieza en el ${start} de la regla y termina en el ${end}. ¿Cuántos centímetros mide?`, `The ribbon starts at ${start} on the ruler and ends at ${end}. How many centimeters long is it?`),
+        correct: same(cm), wrong: [], typed: true, unit: both('cm', 'cm'),
+        hint: start === 0
+          ? both('Contá los centímetros de la cinta, de una marca a la siguiente.', 'Count the centimeters of the ribbon, from one mark to the next.')
+          : both(`La cinta no empieza en el 0. Contá los saltos desde el ${start} hasta el ${end}.`, `The ribbon does not start at 0. Count the jumps from ${start} to ${end}.`),
+        explanation: both(`Del ${start} al ${end} hay ${cm} centímetros.`, `From ${start} to ${end} there are ${cm} centimeters.`),
+        scene: {
+          kind: 'cards',
+          rows: [sceneRow('Regla (cm)', 'Ruler (cm)', marks), sceneRow('Cinta', 'Ribbon', ribbon)],
+          intro: both('Medimos otra cinta con la regla.', 'We measure another ribbon with the ruler.'),
+          reward: both(`La cinta mide ${cm} cm.`, `The ribbon is ${cm} cm long.`),
+        },
+      };
+    }
     const blocks = rng.nextInt(3, 9);
     const length = (count: number) => both(`${count} bloques`, `${count} blocks`);
     return {
@@ -988,6 +1019,28 @@ const G1_MAKERS = {
 
   // "We come back the day after Wednesday. Which day?"
   'g1-next-day': (rng: Rng): Draft => {
+    if (rng.nextInt(0, 2) === 0) {
+      // Months of the year (CABA: day, week, month, year and the calendar).
+      const month = rng.nextInt(0, 11);
+      const at = (offset: number) => MONTHS[(month + offset + 12) % 12];
+      return {
+        prompt: both(`Este mes es ${at(0)['es-AR']}. ¿Qué mes viene después?`, `This month is ${at(0)['en-US']}. Which month comes next?`),
+        correct: cap(at(1)),
+        // The month before is the usual slip.
+        wrong: [cap(at(-1)), cap(at(2))],
+        hint: both('Decí los meses en orden, desde enero.', 'Say the months in order, starting with January.'),
+        explanation: month === 11
+          ? both('Después de diciembre empieza otro año: enero.', 'After December a new year starts: January.')
+          : both(`Después de ${at(0)['es-AR']} viene ${at(1)['es-AR']}.`, `After ${at(0)['en-US']} comes ${at(1)['en-US']}.`),
+        scene: {
+          kind: 'track',
+          rows: [sceneRow('Meses del año', 'Months of the year', [at(-1), at(0), at(1), at(2)].map((m) => both(m['es-AR'].slice(0, 3), m['en-US'].slice(0, 3))))],
+          track: { start: 1, target: 2, direction: 1, unit: 'step' },
+          intro: both('En el calendario de la pared, buscamos el mes que sigue.', 'On the wall calendar, we look for the next month.'),
+          reward: both(`{name} da vuelta la hoja: ${at(1)['es-AR']}.`, `{name} turns the page: ${at(1)['en-US']}.`),
+        },
+      };
+    }
     const day = rng.nextInt(0, 6);
     const at = (offset: number) => WEEK[(day + offset + 7) % 7];
     const capital = (name: LocalizedText) => both(name['es-AR'][0].toUpperCase() + name['es-AR'].slice(1), name['en-US']);

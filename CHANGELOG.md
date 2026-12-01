@@ -6,12 +6,13 @@ Release notes describe user-facing and product impact — never include secrets,
 ## [2.11.0] - 2026-12-01
 
 ### Added
-- Five new Grade 1 missions for skills the first edition missed (40 missions in all):
+- Five new Grade 1 missions for skills the first edition missed:
   - **The dice game** (with the friends at the gate): the dice show for a moment and hide, so the child names the amount from its pattern instead of counting one by one.
   - **Grandma's list**: Grandma reads a number aloud and the child writes it in digits; fifteen is 15, not 51.
   - **Equal towers**: doubles (6 + 6) and near doubles (6 + 7 is 6 + 6 and one more).
   - **The toy kiosk**: counting $1, $2 and $5 coins and paying an exact price.
   - **Five and some more**: seeing 8 on the ten-board as a full row of five and three more, and building a number on the board.
+- Three new Grade 1 missions from the CABA curriculum check (43 missions in all): **An equal snack** (equal groups, and sharing cookies by building one share), **The garden balance** (which is heavier on a pan balance, balancing with toy bricks), and **The garden clock** (whole hours on a clock face drawn with its 12 numbers, ordering the day by hours). Grade 1 also gains the cone and the prism among the solids, measuring with a ruler in centimeters, and the months of the year.
 - **Let's review** on the Grade 1 map: five short challenges from missions already solved, with new numbers. Challenges answered wrong (in a mission or a review) come back first; ones answered right come back after 1, 3, 7 and then 14 days. Right answers earn stars like "new numbers". The schedule is kept on the device, per student.
 
 ### Changed
@@ -23,7 +24,7 @@ Release notes describe user-facing and product impact — never include secrets,
 - Every Grade 1 answer with words has its own "listen" button, so a child who cannot read yet hears each option before choosing (numbers and shapes need none). It uses the device's own voice, like the other read-aloud buttons.
 - The equals sign in Grade 1 now also means "is the same as": parts and whole are written total first (6 = 2 + 4), and a new challenge asks for the missing number in 8 + 2 = 2 + ?, where answering 10 is the typical slip.
 - Simpler Grade 1 explanations: the shapes lesson no longer says that a square is a special rectangle, and the rules lesson shows Sol adding one and Teo repeating the dance instead of a general statement about rules.
-- Grade 1 order: "Tens up to one hundred" now comes at the end of the day, back home, where the child labels the big sticker box, after adding and subtracting. Every mission before it stays within 20, including the numbers in "new numbers".
+- Grade 1 numbers follow the CABA curriculum (Resolución 5426/2019): numbers up to 100 are read as "thirty and four" (34 = 30 + 4) and through the regularities of the series, not as tens and ones. Missions at home and with the friends stay within 20; from the park on, tracks and counting go up to 100, including counting by tens. "Numbers up to one hundred" comes back home, where the child labels the big sticker box. The check is written up in the project documentation.
 
 ## [2.10.4] - 2026-11-30
 

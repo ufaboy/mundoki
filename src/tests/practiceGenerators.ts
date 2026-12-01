@@ -81,13 +81,17 @@ const PICTURE_ANSWER: Partial<Record<PracticeSkillId, (scene: NonNullable<Return
   'g1-step-back': (scene) => text(scene.rows[0].items[scene.track!.target]),
   'g1-make-ten-add': (scene) => String(count(scene.rows[0].items, '●') + scene.rows[1].items.length),
   'g1-skip-count': (scene) => text(scene.rows[0].items[scene.track!.target]),
-  'g1-measure-blocks': (scene) => String(scene.rows[0].items.length),
+  // Blocks, or a ruler: the ribbon covers the marks between its start and its end.
+  'g1-measure-blocks': (scene) => String(scene.rows.length > 1 ? count(scene.rows[1].items, '━') : scene.rows[0].items.length),
   // Missions added later (gradeOne.ts).
   'g1-die-glance': (scene) => String(['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'].indexOf(text(scene.rows[0].items[0])) + 1),
   'g1-two-dice': (scene) => String(scene.rows[0].items.reduce((sum, die) => sum + ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'].indexOf(text(die)) + 1, 0)),
   'g1-double': (scene) => String(scene.rows[0].items.length + scene.rows[1].items.length),
   'g1-coins-total': (scene) => String(scene.rows[0].items.reduce((sum, coin) => sum + Number(text(coin).slice(1)), 0)),
   'g1-five-frame': (scene) => String(count(scene.rows[0].items, '●') + count(scene.rows[1].items, '●')),
+  'g1-equal-groups': (scene) => String(scene.rows.reduce((sum, row) => sum + row.items.length, 0)),
+  'g1-balance-bricks': (scene) => String(scene.rows[1].items.length),
+  'g1-clock-hour': (scene) => String(['🕐', '🕑', '🕒', '🕓', '🕔', '🕕', '🕖', '🕗', '🕘', '🕙', '🕚', '🕛'].indexOf(text(scene.rows[0].items[0])) + 1),
   // Second challenges (gradeOne.ts).
   'g1-recount': (scene) => String(scene.rows[0].items.length),
   'g1-sheets-and-loose': (scene) => String(scene.rows[0].items.length === 2 ? 20 : (scene.after ?? scene.rows)[1].items.length),

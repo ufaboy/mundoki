@@ -1853,6 +1853,43 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   font-weight: var(--mk-weight-strong);
 }
 
+/* Clock face with its 12 numbers (drawn instead of the clock emoji). */
+.mk-scene__clock {
+  width: calc(11 * var(--mk-rem));
+  height: calc(11 * var(--mk-rem));
+}
+
+.mk-scene__clock circle {
+  fill: var(--mk-surface);
+  stroke: var(--mk-ink);
+  stroke-width: 3;
+}
+
+.mk-scene__clock text {
+  fill: var(--mk-ink);
+  font-family: var(--mk-font-math, inherit);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.mk-scene__clock line {
+  stroke: var(--mk-ink);
+  stroke-linecap: round;
+}
+
+.mk-scene__clock-long {
+  stroke-width: 3;
+}
+
+.mk-scene__clock-short {
+  stroke-width: 6;
+}
+
+.mk-scene__clock .mk-scene__clock-pin {
+  fill: var(--mk-ink);
+  stroke: none;
+}
+
 /* Die faces: big enough to see the dot pattern at a glance. */
 .mk-scene__item--die .mk-scene__thing {
   font-size: calc(5 * var(--mk-rem));

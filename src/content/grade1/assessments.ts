@@ -13,11 +13,11 @@ export const GRADE_ONE_ASSESSMENTS: Record<string, GradeOneCheck[]> = {
     c('Dos filas tienen las mismas cinco fichas, pero una está más separada. ¿Qué fila tiene más?|Two rows use the same five counters, but one is more spread out. Which row has more?', 'Ninguna: solo cambió el espacio|Neither: only the spacing changed', ['La fila más larga|The longer row', 'La fila más corta|The shorter row'], 'No se agregó ni se quitó ninguna ficha.|No counter was added or removed.'),
   ],
   'G01-02': [
-    c('¿Qué representa una decena?|What does one ten represent?', 'Diez unidades|Ten ones', ['Una unidad|One one', 'Cien unidades|One hundred ones'], 'Agrupamos diez unidades para formar una decena.|We group ten ones to make one ten.'),
+    c('¿Con qué cifra empiezan todos los números del veinte: 20, 21, 22… 29?|Which digit do all the twenties start with: 20, 21, 22… 29?', '2|2', ['0|0', '9|9'], 'Los del veinte empiezan con 2; los del treinta, con 3.|The twenties start with 2; the thirties, with 3.'),
     e('¿Qué número corresponde a ● ● ● ● ● ● ● ● ●?|Which number matches ● ● ● ● ● ● ● ● ●?', 9, 'El dibujo contiene nueve puntos.|The picture has nine dots.'),
-    e('Una decena y ocho unidades. ¿Qué número es?|One ten and eight ones. Which number is it?', 18, '10 + 8 = 18.|10 + 8 = 18.'),
+    e('¿Qué número es 10 + 8?|Which number is 10 + 8?', 18, 'Diez y ocho: dieciocho, 18.|Ten and eight: eighteen, 18.'),
     e('Hay seis paquetes de diez semillas y tres semillas sueltas. ¿Cuántas semillas hay?|There are six packs of ten seeds and three loose seeds. How many seeds are there?', 63, 'Los paquetes contienen 60; con tres más son 63.|The packs contain 60; with three more there are 63.'),
-    c('¿Por qué el 2 de 27 vale veinte?|Why does the 2 in 27 mean twenty?', 'Está en el lugar de las decenas: dos grupos de diez|It is in the tens place: two groups of ten', ['Toda cifra 2 vale veinte|Every digit 2 means twenty', 'Porque 2 + 7 = 9|Because 2 + 7 = 9'], 'Su posición indica dos grupos de diez.|Its position indicates two groups of ten.'),
+    c('¿Por qué 27 no es 2 + 7?|Why is 27 not 2 + 7?', 'Se lee veintisiete: es 20 + 7|It reads twenty-seven: it is 20 + 7', ['Sí: 27 es 2 + 7|Yes: 27 is 2 + 7', 'Porque 27 es 7 + 2|Because 27 is 7 + 2'], 'Veintisiete es veinte y siete: 27 = 20 + 7.|Twenty-seven is twenty and seven: 27 = 20 + 7.'),
   ],
   'G01-03': [
     c('¿Qué comparación es correcta?|Which comparison is correct?', '8 es mayor que 5|8 is greater than 5', ['5 es mayor que 8|5 is greater than 8', '8 y 5 son iguales|8 and 5 are equal'], 'Al emparejar sobran tres del grupo de ocho.|Pairing leaves three in the group of eight.'),
