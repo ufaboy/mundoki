@@ -60,6 +60,16 @@ const ROUTINES = [
   { name: both('preparar la merienda', 'making a snack'), steps: [both('Lavar la fruta', 'Wash the fruit'), both('Cortar la fruta', 'Cut the fruit'), both('Comer', 'Eat')] },
 ];
 const ORDER_WORDS = [both('Primero', 'First'), both('Después', 'Next'), both('Al final', 'Finally')];
+const DIE = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+const WORDS_ES = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'];
+const WORDS_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+/** Coins of the toy kiosk, biggest first, as written on them. */
+const coinList = (fives: number, twos: number, ones: number) => [...repeat(fives, '$5'), ...repeat(twos, '$2'), ...repeat(ones, '$1')];
+const coinWords = (coins: string[]) => {
+  const last = coins[coins.length - 1];
+  const head = coins.slice(0, -1).join(', ');
+  return both(coins.length > 1 ? `${head} y ${last}` : last, coins.length > 1 ? `${head}, and ${last}` : last);
+};
 
 /** 3 × 3 map, top row first. The house is always bottom left (cell 6). */
 function mapCells(goal: number, goalEmoji: string): string[] {
@@ -81,7 +91,11 @@ export type GradeOneSkillId =
   | 'g1-turned-shape' | 'g1-solid-not-flat' | 'g1-moved-ribbon' | 'g1-gaps'
   | 'g1-step-before' | 'g1-order-word' | 'g1-day-changes'
   | 'g1-sort-box' | 'g1-sort-size' | 'g1-votes-count'
-  | 'g1-answer-means' | 'g1-who-is-right';
+  | 'g1-answer-means' | 'g1-who-is-right'
+  // Missions added for skills the first edition missed.
+  | 'g1-die-glance' | 'g1-two-dice' | 'g1-dictation' | 'g1-teen-written'
+  | 'g1-double' | 'g1-near-double' | 'g1-coins-total' | 'g1-exact-coins'
+  | 'g1-five-frame' | 'g1-show-on-frame';
 
 export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
   // ---------- Place 1: getting ready ----------
@@ -879,6 +893,202 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
         after: [row('Diez', 'Ten', repeat(10, '★')), row('Al lado', 'Beside it', repeat(sum - 10, '★'))],
         intro: both('{name} revisa las cuentas del álbum en casa.', '{name} checks the album sums at home.'),
         reward: both(`El álbum dice ${sum}: ¡todo volvió a casa!`, `The album says ${sum}: everything came back home!`),
+      },
+    };
+  },
+  // ---------- Missions added for skills the first edition missed ----------
+
+  // "Grandma rolls the die. How many dots did you see?" — the die shows only for a moment.
+  'g1-die-glance': (rng) => {
+    const dots = rng.nextInt(1, 6);
+    return {
+      prompt: both('Ana tira el dado. ¿Cuántos puntos viste?', 'Ana rolls the die. How many dots did you see?'),
+      correct: same(dots), wrong: [], typed: true,
+      hint: both('Mirá la forma de los puntos. Tocá «Mirar otra vez» si hace falta.', 'Look at the dot pattern. Tap “Look again” if you need to.'),
+      explanation: both(`Esa forma de puntos es el ${dots}.`, `That dot pattern is ${dots}.`),
+      scene: {
+        kind: 'groups', rows: [row('Dado', 'Die', [DIE[dots - 1]])], peek: true,
+        intro: both('Otra tirada: mirá rápido.', 'Another roll: look fast.'),
+        reward: both(`¡${dots}! {name} se anota el turno.`, `${dots}! {name} scores the turn.`),
+      },
+    };
+  },
+
+  // "Now two dice. How many dots in all?"
+  'g1-two-dice': (rng) => {
+    const a = rng.nextInt(2, 6);
+    const b = rng.nextInt(1, a);
+    return {
+      prompt: both('Ana tira dos dados. ¿Cuántos puntos hay en total?', 'Ana rolls two dice. How many dots are there in all?'),
+      correct: same(a + b), wrong: [], typed: true,
+      hint: both('Reconocé el dado más grande y seguí contando con el otro.', 'Recognize the bigger die and count on with the other.'),
+      explanation: both(`${a} y ${b} son ${a + b}.`, `${a} and ${b} make ${a + b}.`),
+      scene: {
+        kind: 'groups', rows: [row('Dos dados', 'Two dice', [DIE[a - 1], DIE[b - 1]])], peek: true,
+        intro: both('Dos dados otra vez. Mirá rápido.', 'Two dice again. Look fast.'),
+        reward: both(`${a + b} puntos: ¡{name} gana la vuelta!`, `${a + b} dots: {name} wins the round!`),
+      },
+    };
+  },
+
+  // "Grandma says: «twelve stickers». Write the number." — the word is heard (or read), the numeral is typed.
+  'g1-dictation': (rng) => {
+    const n = rng.nextInt(3, 20);
+    const thing = rng.pick([
+      { es: 'figuritas', en: 'stickers', emoji: '★' },
+      { es: 'crayones', en: 'crayons', emoji: '🖍️' },
+      { es: 'galletitas', en: 'cookies', emoji: '🍪' },
+      { es: 'globos', en: 'balloons', emoji: '🎈' },
+    ]);
+    return {
+      prompt: both(`La abuela dice: «${WORDS_ES[n]} ${thing.es}». Escribí el número en la lista.`, `Grandma says: “${WORDS_EN[n]} ${thing.en}.” Write the number on the list.`),
+      correct: same(n), wrong: [], typed: true,
+      hint: n > 10
+        ? both(`Escuchá otra vez con el botón. ${WORDS_ES[n][0].toUpperCase()}${WORDS_ES[n].slice(1)} es diez y ${WORDS_ES[n - 10]}.`, `Listen again with the button. ${WORDS_EN[n][0].toUpperCase()}${WORDS_EN[n].slice(1)} is ten and ${WORDS_EN[n - 10]}.`)
+        : both('Escuchá otra vez con el botón y escribí la cifra.', 'Listen again with the button and write the digit.'),
+      explanation: both(`«${WORDS_ES[n]}» se escribe ${n}.`, `“${WORDS_EN[n]}” is written ${n}.`),
+      scene: {
+        kind: 'cards', rows: [row('La lista', 'The list', ['🎒 5', `${thing.emoji} ?`])],
+        intro: both('La abuela dicta otra línea de la lista.', 'Grandma reads out another line of the list.'),
+        reward: both(`La lista dice: ${n} ${thing.es}.`, `The list says: ${n} ${thing.en}.`),
+      },
+    };
+  },
+
+  // "Grandma says «fifteen». How is it written?" — 15, not 51 or 105.
+  'g1-teen-written': (rng) => {
+    const ones = rng.nextInt(2, 9);
+    const n = 10 + ones;
+    return {
+      prompt: both(`La abuela dice: «${WORDS_ES[n]}». ¿Cómo se escribe?`, `Grandma says: “${WORDS_EN[n]}.” How is it written?`),
+      correct: same(n),
+      // Writing the digits backwards, or "ten" then "five" as 10 and 5.
+      wrong: [same(ones * 10 + 1), same(100 + ones), same(ones)],
+      hint: both(`${WORDS_ES[n][0].toUpperCase()}${WORDS_ES[n].slice(1)} es diez y ${WORDS_ES[ones]}. ¿Qué cifra va primero?`, `${WORDS_EN[n][0].toUpperCase()}${WORDS_EN[n].slice(1)} is ten and ${WORDS_EN[ones]}. Which digit comes first?`),
+      explanation: both(`Diez y ${WORDS_ES[ones]}: primero el 1, después el ${ones}: ${n}.`, `Ten and ${WORDS_EN[ones]}: first the 1, then the ${ones}: ${n}.`),
+      scene: {
+        kind: 'cards', rows: [row('La lista', 'The list', ['★ 12', '🖍️ ?'])],
+        intro: both('Falta otra línea de la lista. Escuchá bien.', 'Another line of the list is missing. Listen carefully.'),
+        reward: both(`La lista dice ${n}. ¡Lista completa!`, `The list says ${n}. The list is done!`),
+      },
+    };
+  },
+
+  // "Ana has 6 balls and Leo also has 6. How many?"
+  'g1-double': (rng) => {
+    const n = rng.nextInt(2, 10);
+    const thing = rng.pick([{ es: 'pelotas', en: 'balls', emoji: '⚽', many: 'Cuántas' }, { es: 'bloques', en: 'blocks', emoji: '🧱', many: 'Cuántos' }, { es: 'autitos', en: 'toy cars', emoji: '🚗', many: 'Cuántos' }]);
+    const [a, b] = shuffled(rng, FRIENDS).slice(0, 2);
+    return {
+      prompt: both(`${a} tiene ${n} ${thing.es} y ${b} también tiene ${n}. ¿${thing.many} hay en total?`, `${a} has ${n} ${thing.en} and ${b} also has ${n}. How many are there in all?`),
+      correct: same(2 * n), wrong: [], typed: true,
+      hint: both(`Las dos filas son iguales. ¿Cuánto es ${n} + ${n}?`, `Both rows are equal. What is ${n} + ${n}?`),
+      explanation: both(`${n} + ${n} = ${2 * n}: un doble.`, `${n} + ${n} = ${2 * n}: a double.`),
+      scene: {
+        kind: 'groups', rows: [row(a, a, repeat(n, thing.emoji)), row(b, b, repeat(n, thing.emoji))],
+        intro: both('Otros dos amigos traen lo mismo.', 'Two other friends bring the same amount.'),
+        reward: both(`Son ${2 * n}: dos grupos iguales.`, `That is ${2 * n}: two equal groups.`),
+      },
+    };
+  },
+
+  // "For 6 + 7, which double helps?"
+  'g1-near-double': (rng) => {
+    const n = rng.nextInt(2, 9);
+    return {
+      prompt: both(`Para ${n} + ${n + 1}, Sol piensa en un doble. ¿Cuál sirve?`, `For ${n} + ${n + 1}, Sol thinks of a double. Which one works?`),
+      correct: both(`${n} + ${n} = ${2 * n}, y uno más`, `${n} + ${n} = ${2 * n}, and one more`),
+      wrong: [both(`${n} + ${n} = ${2 * n}, y uno menos`, `${n} + ${n} = ${2 * n}, and one less`), both(`${n + 1} + ${n + 1} = ${2 * n + 2}, y uno más`, `${n + 1} + ${n + 1} = ${2 * n + 2}, and one more`)],
+      hint: both(`Tapá un bloque de la fila de ${n + 1}. ¿Qué doble queda?`, `Cover one block in the row of ${n + 1}. Which double is left?`),
+      explanation: both(`${n + 1} es uno más que ${n}: ${n} + ${n + 1} = ${n} + ${n} + 1 = ${2 * n + 1}.`, `${n + 1} is one more than ${n}: ${n} + ${n + 1} = ${n} + ${n} + 1 = ${2 * n + 1}.`),
+      scene: {
+        kind: 'groups', rows: [row('Sol', 'Sol', repeat(n, '🧱')), row('Paz', 'Paz', repeat(n + 1, '🧱'))],
+        intro: both('Sol y Paz arman otra torre. Casi un doble.', 'Sol and Paz build another tower. Almost a double.'),
+        reward: both(`${n} + ${n} + 1 = ${2 * n + 1} bloques en la torre.`, `${n} + ${n} + 1 = ${2 * n + 1} blocks in the tower.`),
+      },
+    };
+  },
+
+  // "{name} has one $5 coin and two $1 coins. How many pesos?"
+  'g1-coins-total': (rng) => {
+    let fives = rng.nextInt(0, 2);
+    const twos = rng.nextInt(0, 3);
+    let ones = rng.nextInt(0, 4);
+    if (fives === 0 && twos === 0) fives = 1;
+    if (fives + twos + ones < 2) ones += 2;
+    const coins = coinList(fives, twos, ones);
+    const total = 5 * fives + 2 * twos + ones;
+    return {
+      prompt: both(`En el monedero hay ${coinWords(coins)['es-AR']}. ¿Cuántos pesos hay?`, `The purse holds ${coinWords(coins)['en-US']}. How many pesos is that?`),
+      correct: same(total), wrong: [], typed: true,
+      hint: both('Empezá por la moneda más grande y seguí contando lo que vale cada una.', 'Start with the biggest coin and count on what each one is worth.'),
+      explanation: both(`${coins.join(' + ')} = $${total}.`, `${coins.join(' + ')} = $${total}.`),
+      scene: {
+        kind: 'groups', rows: [row('Monedero', 'Purse', coins)],
+        intro: both('Otro amigo abre su monedero.', 'Another friend opens their purse.'),
+        reward: both(`Hay $${total} para el kiosco.`, `There is $${total} for the kiosk.`),
+      },
+    };
+  },
+
+  // "The juice costs $8. Which coins pay exactly $8?"
+  'g1-exact-coins': (rng) => {
+    const fives = rng.nextInt(1, 2);
+    const twos = rng.nextInt(0, 2);
+    const ones = rng.nextInt(1, 2);
+    const price = 5 * fives + 2 * twos + ones;
+    const right = coinList(fives, twos, ones);
+    // One coin short, and the $5 traded for a $2 (counting coins, not value).
+    const short = coinList(fives, twos, ones - 1);
+    const swapped = coinList(fives - 1, twos + 1, ones);
+    const item = rng.pick([{ es: 'El jugo', en: 'The juice', emoji: '🥤' }, { es: 'El helado', en: 'The ice cream', emoji: '🍦' }, { es: 'La galletita', en: 'The cookie', emoji: '🍪' }]);
+    return {
+      prompt: both(`${item.es} cuesta $${price}. ¿Qué monedas pagan justo $${price}?`, `${item.en} costs $${price}. Which coins pay exactly $${price}?`),
+      correct: coinWords(right),
+      wrong: [coinWords(short.length ? short : ['$1']), coinWords(swapped.length ? swapped : ['$2'])],
+      hint: both('Sumá cada grupo de monedas, empezando por la más grande.', 'Add up each set of coins, starting with the biggest.'),
+      explanation: both(`${right.join(' + ')} = $${price}.`, `${right.join(' + ')} = $${price}.`),
+      scene: {
+        kind: 'cards', rows: [row('Precio', 'Price', [`${item.emoji} $${price}`])],
+        intro: both('Otra compra en el kiosco: hay que pagar justo.', 'Another purchase at the kiosk: pay exactly.'),
+        reward: both(`{name} paga justo $${price}.`, `{name} pays exactly $${price}.`),
+      },
+    };
+  },
+
+  // "Look at the board for a moment. How many counters?" — five and some more.
+  'g1-five-frame': (rng) => {
+    const n = rng.nextInt(5, 10);
+    return {
+      prompt: both('Mirá el tablero un momento. ¿Cuántas fichas hay?', 'Look at the board for a moment. How many counters are there?'),
+      correct: same(n), wrong: [], typed: true,
+      hint: both('La fila de arriba llena son 5. Contá solo las de abajo.', 'A full top row is 5. Count only the ones below.'),
+      explanation: both(`Fila llena: 5, y ${n - 5} más: ${n}.`, `A full row: 5, and ${n - 5} more: ${n}.`),
+      scene: {
+        kind: 'groups', rows: [row('Arriba', 'Top', repeat(5, '●')), row('Abajo', 'Bottom', [...repeat(n - 5, '●'), ...repeat(10 - n, '□')])], peek: true,
+        intro: both('Otra vuelta del juego rápido.', 'Another round of the quick game.'),
+        reward: both(`¡${n}! Sigue el turno.`, `${n}! Next turn.`),
+      },
+    };
+  },
+
+  // "Show 7 on the ten-board." — build it.
+  'g1-show-on-frame': (rng) => {
+    const n = rng.nextInt(3, 10);
+    return {
+      prompt: both(`Mostrá ${n} en el tablero de diez.`, `Show ${n} on the ten-board.`),
+      correct: same(n), wrong: [], typed: true,
+      build: { pile: repeat(Math.min(10, n + rng.nextInt(1, 3)), '●'), slots: 10, from: both('Fichas', 'Counters'), to: both('Tablero de diez', 'Ten-board') },
+      hint: n > 5
+        ? both(`Llená primero la fila de arriba: 5. ¿Cuántas faltan para ${n}?`, `Fill the top row first: 5. How many more for ${n}?`)
+        : both(`Poné una ficha por vez y contá hasta ${n}.`, `Put one counter at a time and count to ${n}.`),
+      explanation: n > 5
+        ? both(`5 en la fila de arriba y ${n - 5} más: ${n}.`, `5 in the top row and ${n - 5} more: ${n}.`)
+        : both(`${n} fichas en la fila de arriba.`, `${n} counters in the top row.`),
+      scene: {
+        kind: 'groups', rows: [],
+        intro: both(`Ahora {name} arma el número ${n}.`, `Now {name} builds the number ${n}.`),
+        reward: both(`¡${n} en el tablero!`, `${n} on the board!`),
       },
     };
   },

@@ -246,6 +246,8 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
     status.textContent = '';
     showProgress();
     showControls();
+    // An "at a glance" picture starts its moment when the challenge appears.
+    part(questions[current], 'scene').querySelector<HTMLButtonElement>('[data-mk-scene-peek]')?.click();
     part(questions[current], 'title').focus();
   });
 

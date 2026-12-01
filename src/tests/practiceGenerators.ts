@@ -82,6 +82,12 @@ const PICTURE_ANSWER: Partial<Record<PracticeSkillId, (scene: NonNullable<Return
   'g1-make-ten-add': (scene) => String(count(scene.rows[0].items, '●') + scene.rows[1].items.length),
   'g1-skip-count': (scene) => text(scene.rows[0].items[scene.track!.target]),
   'g1-measure-blocks': (scene) => String(scene.rows[0].items.length),
+  // Missions added later (gradeOne.ts).
+  'g1-die-glance': (scene) => String(['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'].indexOf(text(scene.rows[0].items[0])) + 1),
+  'g1-two-dice': (scene) => String(scene.rows[0].items.reduce((sum, die) => sum + ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'].indexOf(text(die)) + 1, 0)),
+  'g1-double': (scene) => String(scene.rows[0].items.length + scene.rows[1].items.length),
+  'g1-coins-total': (scene) => String(scene.rows[0].items.reduce((sum, coin) => sum + Number(text(coin).slice(1)), 0)),
+  'g1-five-frame': (scene) => String(count(scene.rows[0].items, '●') + count(scene.rows[1].items, '●')),
   // Second challenges (gradeOne.ts).
   'g1-recount': (scene) => String(scene.rows[0].items.length),
   'g1-sheets-and-loose': (scene) => String(scene.rows[0].items.length === 2 ? 20 : (scene.after ?? scene.rows)[1].items.length),
@@ -148,7 +154,9 @@ for (const skill of skills) {
     if (exercise.build) {
       if (!typed) fail(`${where}: "build N" answers a number`);
       if (exercise.build.pile.length < exercise.answerIndex) fail(`${where}: the pile is too small`);
-      const empty = exercise.build.slots === undefined ? undefined : exercise.build.slots - (exercise.build.placed?.length ?? 0);
+      // Filling a board that already has counters: the empty places are the answer.
+      const empty = exercise.build.slots === undefined || !exercise.build.placed ? undefined : exercise.build.slots - exercise.build.placed.length;
+      if (exercise.build.slots !== undefined && exercise.answerIndex > exercise.build.slots) fail(`${where}: the board is too small`);
       if (empty !== undefined && empty !== exercise.answerIndex) fail(`${where}: the board shows ${empty} empty places, but ${exercise.answerIndex} is marked`);
       if (skill === 'g1-fill-pocket' && !exercise.prompt['es-AR'].includes(`Guardá ${exercise.answerIndex}.`)) fail(`${where}: the pocket asks for another number`);
     }

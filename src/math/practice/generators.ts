@@ -74,6 +74,8 @@ export interface PracticeScene {
   track?: { start: number; target: number; direction: 1 | -1; unit?: 'page' | 'step' | 'day' };
   /** Route maps: start and goal cells of the 3 × 3 map (cells left to right from the top row). */
   route?: { start: number; goal: number };
+  /** "At a glance": the objects show for a moment, then hide. */
+  peek?: boolean;
   /** What the hero says before this question. */
   intro?: LocalizedText;
   /** What the right answer makes happen in the story. */
@@ -191,20 +193,25 @@ export const GRADE_ONE_MISSION_SKILLS: Record<string, [PracticeSkillId, Practice
   'G01-02-L01': ['g1-label-numeral', 'g1-numeral-means'],
   'G01-02-L02': ['g1-teen-gift', 'g1-sheets-and-loose'],
   'G01-02-L03': ['g1-tens-label', 'g1-full-tens'],
+  'G01-02-L04': ['g1-dictation', 'g1-teen-written'],
   'G01-03-L01': ['g1-compare-pairs', 'g1-enough-hats'],
   'G01-03-L02': ['g1-next-page', 'g1-page-before'],
   'G01-03-L03': ['g1-order-cards', 'g1-middle-card'],
   'G01-04-L01': ['g1-count-line', 'g1-line-change'],
   'G01-04-L02': ['g1-place-in-line', 'g1-ordinal-means'],
+  'G01-04-L03': ['g1-die-glance', 'g1-two-dice'],
   'G01-05-L01': ['g1-birds-arrive', 'g1-which-sign'],
   'G01-05-L02': ['g1-join-signs', 'g1-count-from-other'],
   'G01-05-L03': ['g1-hop-forward', 'g1-count-hops'],
+  'G01-05-L04': ['g1-double', 'g1-near-double'],
+  'G01-05-L05': ['g1-coins-total', 'g1-exact-coins'],
   'G01-06-L01': ['g1-take-away', 'g1-minus-parts'],
   'G01-06-L02': ['g1-missing-stickers', 'g1-unpaired'],
   'G01-06-L03': ['g1-step-back', 'g1-check-difference'],
   'G01-07-L01': ['g1-two-baskets', 'g1-other-basket'],
   'G01-07-L02': ['g1-fill-ten', 'g1-swap-ten'],
   'G01-07-L03': ['g1-make-ten-add', 'g1-left-outside'],
+  'G01-07-L04': ['g1-five-frame', 'g1-show-on-frame'],
   'G01-08-L01': ['g1-garland-next', 'g1-repeating-group'],
   'G01-08-L02': ['g1-skip-count', 'g1-name-rule'],
   'G01-08-L03': ['g1-dance-next', 'g1-follow-rule'],

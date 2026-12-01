@@ -5,6 +5,14 @@ Release notes describe user-facing and product impact — never include secrets,
 
 ## [2.11.0] - 2026-12-01
 
+### Added
+- Five new Grade 1 missions for skills the first edition missed (40 missions in all):
+  - **The dice game** (with the friends at the gate): the dice show for a moment and hide, so the child names the amount from its pattern instead of counting one by one.
+  - **Grandma's list**: Grandma reads a number aloud and the child writes it in digits; fifteen is 15, not 51.
+  - **Equal towers**: doubles (6 + 6) and near doubles (6 + 7 is 6 + 6 and one more).
+  - **The toy kiosk**: counting $1, $2 and $5 coins and paying an exact price.
+  - **Five and some more**: seeing 8 on the ten-board as a full row of five and three more, and building a number on the board.
+
 ### Changed
 - Grade 1 challenges can no longer be passed by guessing. When the answer is a number the child counts or works out, they type it on a big number pad; every other challenge has three answers, and each wrong one is a typical mistake (counting a toy twice, taking the longer row for "more", counting the starting square as a hop).
 - After a wrong answer in a Grade 1 mission, Átomo brings the same challenge with new numbers and a new picture, with the hint open, so pressing every button in turn no longer works. "New numbers" now works on both challenges of every mission.

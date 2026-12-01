@@ -29,6 +29,11 @@ export interface StoryScene {
   track?: StorySceneTrack;
   /** Route maps: 9 cells, left to right from the top row. */
   route?: { start: number; goal: number };
+  /**
+   * "At a glance": the objects show for a moment and then hide, so the child
+   * recognizes the quantity from its pattern instead of counting one by one.
+   */
+  peek?: boolean;
 }
 
 interface LocalizedRow {
@@ -48,7 +53,7 @@ const KIND_OF: Record<string, StorySceneKind> = {
 
 /** Picks one language from authored (localized) or generated (plain) rows. */
 export function localizeScene(
-  scene: { kind: string; rows: LocalizedRow[]; after?: LocalizedRow[]; spread?: boolean; track?: StorySceneTrack; route?: StoryScene['route'] },
+  scene: { kind: string; rows: LocalizedRow[]; after?: LocalizedRow[]; spread?: boolean; track?: StorySceneTrack; route?: StoryScene['route']; peek?: boolean },
   locale: Locale
 ): StoryScene {
   const rows = (list: LocalizedRow[]) =>
@@ -60,18 +65,19 @@ export function localizeScene(
     ...(scene.spread ? { spread: true } : {}),
     ...(scene.track ? { track: scene.track } : {}),
     ...(scene.route ? { route: scene.route } : {}),
+    ...(scene.peek ? { peek: true } : {}),
   };
 }
 
 const WORDS = {
   'es-AR': {
-    empty: 'Vacío · 0', spread: 'Separar', gather: 'Juntar', order: 'Ordenar', mixed: 'Como estaban', change: 'Ver el cambio', before: 'Como estaba', clear: 'Borrar marcas',
+    empty: 'Vacío · 0', peek: 'Mirar otra vez', covered: '¿Cuántos viste?', spread: 'Separar', gather: 'Juntar', order: 'Ordenar', mixed: 'Como estaban', change: 'Ver el cambio', before: 'Como estaba', clear: 'Borrar marcas',
     forward: { page: 'Pasar una página', step: 'Avanzar', day: 'Día siguiente' },
     back: { page: 'Volver una página', step: 'Retroceder', day: 'Día anterior' },
     up: 'Arriba', down: 'Abajo', left: 'Izquierda', right: 'Derecha', restart: 'Volver a la salida',
   },
   'en-US': {
-    empty: 'Empty · 0', spread: 'Spread out', gather: 'Put together', order: 'Put in order', mixed: 'As they were', change: 'See the change', before: 'As before', clear: 'Clear marks',
+    empty: 'Empty · 0', peek: 'Look again', covered: 'How many did you see?', spread: 'Spread out', gather: 'Put together', order: 'Put in order', mixed: 'As they were', change: 'See the change', before: 'As before', clear: 'Clear marks',
     forward: { page: 'Turn one page', step: 'Move forward', day: 'Next day' },
     back: { page: 'Turn back one page', step: 'Move back', day: 'Day before' },
     up: 'Up', down: 'Down', left: 'Left', right: 'Right', restart: 'Back to the start',
@@ -81,6 +87,9 @@ const WORDS = {
 function escape(value: string): string {
   return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
+
+/** Die faces (⚀–⚅) are drawn extra big so the dot pattern is easy to see. */
+const isDie = (value: string) => /^[⚀-⚅]$/u.test(value);
 
 /** Names and words get a text-sized card; emoji, digits and shapes stay big. */
 const isWord = (value: string) => /\p{L}{2}/u.test(value);
@@ -94,7 +103,7 @@ function itemHtml(kind: StorySceneKind, label: string, value: string, index: num
   const content = isTen
     ? `<span class="mk-scene__ten" aria-hidden="true">${'<i></i>'.repeat(10)}</span><span>10</span>`
     : `<span class="mk-scene__thing">${escape(value)}</span>`;
-  const classes = ['mk-scene__item', isTen ? 'mk-scene__item--ten' : '', !isTen && isWord(value) ? 'mk-scene__item--word' : ''].filter(Boolean).join(' ');
+  const classes = ['mk-scene__item', isTen ? 'mk-scene__item--ten' : '', !isTen && isWord(value) ? 'mk-scene__item--word' : '', isDie(value) ? 'mk-scene__item--die' : ''].filter(Boolean).join(' ');
   return `<button type="button" class="${classes}" data-mk-scene-item data-value="${escape(value)}" aria-pressed="false" aria-label="${escape(`${label} · ${index + 1}: ${value}`)}">${content}<span class="mk-scene__mark" aria-hidden="true">✓</span></button>`;
 }
 
@@ -137,6 +146,7 @@ export function storySceneHtml(scene: StoryScene, locale: Locale): string {
   })();
   const unit = scene.track?.unit ?? 'step';
   const tools = [
+    scene.peek ? `<button type="button" class="mk-btn" data-mk-scene-peek>👀 ${words.peek}</button>` : '',
     toggle,
     scene.track ? `<button type="button" class="mk-btn" data-mk-scene-hop>${scene.track.direction < 0 ? `← ${words.back[unit]}` : `${words.forward[unit]} →`}</button>` : '',
     scene.kind === 'route' ? `<button type="button" class="mk-btn mk-btn--quiet" data-mk-scene-clear>${words.restart}</button>` : `<button type="button" class="mk-btn mk-btn--quiet" data-mk-scene-clear>${words.clear}</button>`,
@@ -145,7 +155,8 @@ export function storySceneHtml(scene: StoryScene, locale: Locale): string {
     scene.track ? ` data-track-start="${scene.track.start}" data-track-target="${scene.track.target}" data-track-direction="${scene.track.direction}"` : '',
     scene.route ? ` data-route-start="${scene.route.start}" data-route-goal="${scene.route.goal}"` : '',
   ].join('');
-  return `<div class="mk-scene mk-scene--${scene.kind}" data-mk-scene${attrs}>${views}<div class="mk-scene__tools">${tools}</div><p class="mk-scene__status" data-mk-scene-status role="status" aria-live="polite"></p></div>`;
+  const cover = scene.peek ? `<p class="mk-scene__cover" data-mk-scene-cover hidden>${words.covered}</p>` : '';
+  return `<div class="mk-scene mk-scene--${scene.kind}${scene.peek ? ' mk-scene--peek' : ''}" data-mk-scene${attrs}>${views}${cover}<div class="mk-scene__tools">${tools}</div><p class="mk-scene__status" data-mk-scene-status role="status" aria-live="polite"></p></div>`;
 }
 
 /** One move on a 3 × 3 map, numbered left to right from the top row. Off the map: stays put. */
@@ -158,6 +169,9 @@ export function moveOnMap(position: number, direction: string): number {
   if (direction === 'right' && column < 2) return position + 1;
   return position;
 }
+
+/** How long an "at a glance" picture stays visible. */
+const PEEK_MS = 2000;
 
 export interface WiredScene {
   /** Shows the solved state: the rearranged view, the marker on its target, or the walker at the goal. */
@@ -209,6 +223,24 @@ export function wireStoryScene(element: HTMLElement, locale: Locale): WiredScene
   if (hop) place(start);
   if (cells.length) walk(routeStart, false);
 
+  // "At a glance": show the objects for a moment, then cover them.
+  const peekButton = element.querySelector<HTMLButtonElement>('[data-mk-scene-peek]');
+  const cover = element.querySelector<HTMLElement>('[data-mk-scene-cover]');
+  let peekTimer = 0;
+  const glance = () => {
+    window.clearTimeout(peekTimer);
+    element.classList.remove('is-covered');
+    if (cover) cover.hidden = true;
+    peekTimer = window.setTimeout(() => {
+      element.classList.add('is-covered');
+      if (cover) cover.hidden = false;
+    }, PEEK_MS);
+  };
+  if (peekButton) {
+    glance();
+    peekButton.addEventListener('click', glance);
+  }
+
   element.querySelectorAll<HTMLButtonElement>('[data-mk-scene-item]').forEach((item) => {
     item.addEventListener('click', () => {
       const marked = item.getAttribute('aria-pressed') !== 'true';
@@ -258,6 +290,9 @@ export function wireStoryScene(element: HTMLElement, locale: Locale): WiredScene
 
   return {
     finish() {
+      window.clearTimeout(peekTimer);
+      element.classList.remove('is-covered');
+      if (cover) cover.hidden = true;
       if (views.length > 1) showView(1);
       if (hop && Number.isFinite(target)) place(target);
       if (cells.length && Number.isFinite(routeGoal)) walk(routeGoal, false);

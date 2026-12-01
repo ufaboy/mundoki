@@ -26,6 +26,8 @@ export interface AdventureStep {
   track?: AdventureTrack;
   /** Route maps: start and goal cells of the 3 × 3 map. */
   route?: { start: number; goal: number };
+  /** "At a glance": the objects show for a moment, then hide (see storyScene.ts). */
+  peek?: boolean;
 }
 export interface GradeOneAdventure {
   id: string;
@@ -38,7 +40,7 @@ export interface GradeOneAdventure {
 const localized = (s: string) => s.includes('|') ? text(s) : text(`${s}|${s}`);
 const row = (label: string, items: string[]): AdventureRow => ({ label: localized(label), items: items.map(localized) });
 const copies = (n: number, item = '●') => Array.from({ length: n }, () => item);
-type StepOptions = Pick<AdventureStep, 'spread' | 'track' | 'route'>;
+type StepOptions = Pick<AdventureStep, 'spread' | 'track' | 'route' | 'peek'>;
 const step = (introduction: string, kind: AdventureSceneKind, rows: AdventureRow[], reward: string, symbol: string, after?: AdventureRow[], options: StepOptions = {}): AdventureStep => ({ introduction: text(introduction), kind, rows, reward: text(reward), symbol, after, ...options });
 const adventure = (id: string, title: string, place: GradeOneAdventure['place'], a: AdventureStep, b: AdventureStep, intro?: string): GradeOneAdventure => ({ id, title: text(title), place, steps: [a, b], ...(intro ? { intro: text(intro) } : {}) });
 const TOYS = ['🚗', '🧸', '⚽', '🤖', '⛵'];
@@ -72,6 +74,10 @@ export const GRADE_ONE_ADVENTURES: GradeOneAdventure[] = [
     step('El regalo de Leo: una hoja de diez y siete sueltas. Contá desde diez.|Leo’s gift: one sheet of ten and seven loose ones. Count on from ten.', 'tens', [row('Hoja|Sheet', ['10']), row('Sueltas|Loose', copies(7, '★'))], 'El regalo de Leo dice 17.|Leo’s gift says 17.', '17'),
     step('El regalo de Ana: dos hojas completas.|Ana’s gift: two full sheets.', 'tens', [row('Hojas|Sheets', copies(2, '10')), row('Sueltas: ninguna|Loose: none', [])], 'El regalo de Ana dice 20. ¡Dos regalos listos!|Ana’s gift says 20. Two gifts ready!', '20'),
     '{name} prepara figuritas de regalo para los amigos. Cada regalo lleva su número.|{name} prepares sticker gifts for friends. Each gift gets its number.'),
+  adventure('G01-02-L04', 'La lista de la abuela|Grandma’s list', 'home',
+    step('Escuchá a la abuela y escribí el número en la lista.|Listen to Grandma and write the number on the list.', 'cards', [row('La lista|The list', ['🎒 5', '🖍️ 4', '★ ?'])], 'La lista dice: 12 figuritas.|The list says: 12 stickers.', '12'),
+    step('Falta una línea de la lista. Escuchá bien.|One line of the list is missing. Listen carefully.', 'cards', [row('La lista|The list', ['★ 12', '🖍️ ?'])], 'La lista dice: 15 crayones. ¡Lista completa!|The list says: 15 crayons. The list is done!', '15'),
+    'La abuela dicta lo que llevamos y {name} lo anota con números.|Grandma reads out what we take and {name} writes it down in numbers.'),
   adventure('G01-03-L01', '¿Alcanzan los globos?|Enough balloons?', 'home',
     step('Emparejá cada globo con un amigo. ¿Qué fila se termina primero?|Pair each balloon with a friend. Which row runs out first?', 'groups', [row('Globos|Balloons', copies(4, '🎈')), row('Amigos|Friends', copies(7, '🙂'))], 'Faltan globos. {name} infla 3 más.|There are not enough balloons. {name} blows up 3 more.', '🎈'),
     step('Para el sol, un gorro para cada amigo. Emparejá un gorro con cada amigo.|For the sun, one hat for each friend. Pair one hat with each friend.', 'groups', [row('Gorros|Hats', copies(7, '🧢')), row('Amigos|Friends', copies(7, '🙂'))], 'Un gorro para cada amigo. ¡Listos para la plaza!|One hat for each friend. Ready for the park!', '🧢'),
@@ -95,6 +101,10 @@ export const GRADE_ONE_ADVENTURES: GradeOneAdventure[] = [
     'La abuela dice: «El amigo del cuarto lugar lleva la bandera del paseo».|Grandma says: “The friend in fourth place carries the walk flag.”'),
 
   // Place 3: let's play (the park).
+  adventure('G01-04-L03', 'El juego del dado|The dice game', 'yard',
+    step('Mirá rápido: el dado se tapa enseguida.|Look fast: the die gets covered right away.', 'groups', [row('Dado|Die', ['⚄'])], '¡5! {name} gana el primer turno.|5! {name} wins the first turn.', '⚄', undefined, { peek: true }),
+    step('Ahora son dos dados. Mirá rápido otra vez.|Now there are two dice. Look fast again.', 'groups', [row('Dos dados|Two dice', ['⚃', '⚂'])], '7 puntos: ¡{name} gana el juego y entramos a la plaza!|7 dots: {name} wins the game and we go into the park!', '⚂', undefined, { peek: true }),
+    'Mientras esperan en la puerta, Ana trae un dado: hay que decir rápido cuántos puntos tiene.|While they wait at the gate, Ana brings a die: you must say quickly how many dots it has.'),
   adventure('G01-05-L01', 'Pájaros en la plaza|Birds in the park', 'playground',
     step('Cinco pájaros comen en la plaza. Llega uno más: mirá el cambio.|Five birds are eating in the park. One more arrives: watch the change.', 'groups', [row('Ya estaban|Already here', copies(5, '🐦')), row('Llega|Arriving', ['🐦'])], '{name} pone 6 montoncitos de alpiste, uno por pájaro.|{name} puts down 6 piles of seed, one for each bird.', '6', [row('Ahora juntos|Now together', copies(6, '🐦'))]),
     step('Llegó un pájaro nuevo y no se fue ninguno.|A new bird arrived and none flew away.', 'groups', [row('Antes|Before', copies(5, '🐦')), row('Se suma|Joins them', ['🐦'])], '{name} anota 5 + 1 = 6 en la libreta del día.|{name} writes 5 + 1 = 6 in the day’s notebook.', '+'),
@@ -107,6 +117,14 @@ export const GRADE_ONE_ADVENTURES: GradeOneAdventure[] = [
     step('Tocá «Avanzar» y contá los saltos, no la salida.|Tap “Move forward” and count the hops, not the start.', 'track', [row('Rayuela|Hopscotch', ['3', '4', '5', '6', '7'])], '{name} llega al 7 y junta la piedrita.|{name} reaches 7 and picks up the pebble.', '7', undefined, { track: { start: 0, target: 4, direction: 1 } }),
     step('Otra piedrita cayó en el 5. {name} está en el 2. Contá los saltos, no la salida.|Another pebble landed on 5. {name} is on 2. Count the hops, not the start.', 'track', [row('Rayuela|Hopscotch', ['2', '3', '4', '5'])], 'Del 2 al 5 hay 3 saltos. ¡La salida no es un salto!|From 2 to 5 is 3 hops. The start is not a hop!', '👟', undefined, { track: { start: 0, target: 3, direction: 1 } }),
     'La piedrita cayó en la casilla 7. {name} salta para buscarla.|The pebble landed on square 7. {name} hops to get it.'),
+  adventure('G01-05-L04', 'Torres iguales|Equal towers', 'playground',
+    step('Ana y Leo traen la misma cantidad de pelotas.|Ana and Leo bring the same number of balls.', 'groups', [row('Ana', ['⚽', '⚽', '⚽', '⚽', '⚽', '⚽']), row('Leo', ['⚽', '⚽', '⚽', '⚽', '⚽', '⚽'])], 'Son 12 pelotas: una para cada hoyo del juego.|That is 12 balls: one for each hole in the game.', '12'),
+    step('Sol pone 6 bloques y Paz pone 7. Casi un doble.|Sol puts 6 blocks and Paz puts 7. Almost a double.', 'groups', [row('Sol', copies(6, '🧱')), row('Paz', copies(7, '🧱'))], '6 + 6 + 1 = 13 bloques: la torre más alta de la plaza.|6 + 6 + 1 = 13 blocks: the tallest tower in the park.', '13'),
+    'En la plaza, los amigos juegan a tener lo mismo que el otro.|In the park, the friends play at having the same as each other.'),
+  adventure('G01-05-L05', 'El kiosco de juguete|The toy kiosk', 'playground',
+    step('{name} abre el monedero y cuenta lo que vale cada moneda.|{name} opens the purse and counts what each coin is worth.', 'groups', [row('Monedero|Purse', ['$5', '$1', '$1'])], '{name} tiene $7 para el kiosco.|{name} has $7 for the kiosk.', '$'),
+    step('El jugo cuesta $8. Hay que pagar justo.|The juice costs $8. We must pay exactly.', 'cards', [row('Precio|Price', ['🥤 $8'])], 'Con $5, $2 y $1 {name} paga justo el jugo.|With $5, $2, and $1 {name} pays exactly for the juice.', '🥤'),
+    'Después de jugar, los amigos tienen sed. En el kiosco de juguete se paga con monedas.|After playing, the friends are thirsty. At the toy kiosk you pay with coins.'),
   adventure('G01-06-L01', 'Abrimos la calle|Clear the road', 'playground',
     step('Hay 6 vallas en la calle de juguete. {name} saca 2 para que pase el autito.|There are 6 barriers on the toy road. {name} takes 2 away so the toy car can pass.', 'groups', [row('En la calle|On the road', copies(6, '🚧'))], 'Quedan 4 vallas y el autito pasa por el hueco.|4 barriers are left and the toy car drives through the gap.', '4', [row('Quedan|Left', copies(4, '🚧')), row('Guardadas|Put away', copies(2, '×'))]),
     step('En otra calle había 7 vallas y guardamos 2.|On another road there were 7 barriers and we put 2 away.', 'groups', [row('Quedan|Left', copies(5, '🚧')), row('Guardadas|Put away', copies(2, '×'))], '{name} guarda justo 2 vallas en la caja.|{name} puts exactly 2 barriers in the box.', '📦'),
@@ -131,6 +149,10 @@ export const GRADE_ONE_ADVENTURES: GradeOneAdventure[] = [
     step('En la caja de 10 hay 9 fichas y llegan 3. Una completa la caja.|The 10-box has 9 counters and 3 arrive. One fills the box.', 'groups', [row('Caja|Box', [...copies(9), '□']), row('Llegan|Arriving', copies(3))], '10 en la caja y 2 al lado: 12 fichas.|10 in the box and 2 beside it: 12 counters.', '12', [row('Caja llena|Full box', copies(10)), row('Al lado|Beside it', copies(2))]),
     step('Otro turno: 7 + 5. Pasamos 3 de las 5 para llenar la caja.|Another turn: 7 + 5. We move 3 of the 5 to fill the box.', 'groups', [row('Caja|Box', [...copies(7), ...copies(3, '□')]), row('Para sumar|To add', copies(5))], 'Las 2 que sobran van al bolsillo chico.|The 2 left over go in the small pocket.', '2', [row('Caja llena|Full box', copies(10)), row('Quedan de las 5|Left from the 5', copies(2))]),
     'Leo inventa un juego: primero llenamos la caja de 10 y después contamos lo que queda.|Leo invents a game: first fill the 10-box, then count what is left.'),
+  adventure('G01-07-L04', 'Cinco y algo más|Five and some more', 'playground',
+    step('Mirá el tablero un momento: se tapa enseguida.|Look at the board for a moment: it gets covered right away.', 'groups', [row('Arriba|Top', copies(5)), row('Abajo|Bottom', [...copies(3), ...copies(2, '□')])], '¡8! Paz le pasa el turno a {name}.|8! Paz passes the turn to {name}.', '8', undefined, { peek: true }),
+    step('Ahora {name} arma el número en el tablero: 6.|Now {name} builds the number on the board: 6.', 'groups', [], '5 arriba y 1 abajo: ¡6! Ganan los dos.|5 on top and 1 below: 6! They both win.', '6'),
+    'Paz inventa un juego rápido: mirar el tablero un momento y decir cuántas fichas hay.|Paz invents a quick game: look at the board for a moment and say how many counters there are.'),
   adventure('G01-08-L01', 'La guirnalda|The garland', 'playground',
     step('La guirnalda repite círculo, cuadrado. Ayudá a {name} a seguirla.|The garland repeats circle, square. Help {name} continue it.', 'cards', [row('Guirnalda|Garland', ['○', '□', '○', '□', '?'])], '{name} cuelga el círculo que sigue.|{name} hangs the next circle.', '○', [row('Guirnalda|Garland', ['○', '□', '○', '□', '○'])]),
     step('Otra guirnalda tiene un grupo más largo. Buscá el grupo que se repite.|Another garland has a longer group. Find the group that repeats.', 'cards', [row('Otra guirnalda|Another garland', ['△', '△', '○', '△', '△', '○'])], 'Los amigos agregan un grupo entero: △ △ ○.|The friends add a whole group: △ △ ○.', '△', [row('Guirnalda terminada|Finished garland', ['△', '△', '○', '△', '△', '○', '△', '△', '○'])]),

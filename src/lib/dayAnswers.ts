@@ -33,9 +33,10 @@ export const isLongAnswer = (options: string[]) => options.some((option) => opti
 
 /**
  * Options with words get their own "listen" button: a child who cannot read yet
- * hears each answer before choosing. Numbers, shapes and calculations need none.
+ * hears each answer before choosing. Numbers, shapes and calculations need none;
+ * amounts of money ("$5, $2 y $1") get one too.
  */
-export const hasWords = (options: string[]) => options.some((option) => /\p{L}{2}/u.test(option));
+export const hasWords = (options: string[]) => options.some((option) => /\p{L}{2}|\$/u.test(option));
 
 export function dayAnswerHtml(spec: DayAnswerSpec, locale: Locale, labelledBy: string): string {
   const es = locale === 'es-AR';

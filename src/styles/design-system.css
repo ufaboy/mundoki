@@ -1853,6 +1853,24 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   font-weight: var(--mk-weight-strong);
 }
 
+/* Die faces: big enough to see the dot pattern at a glance. */
+.mk-scene__item--die .mk-scene__thing {
+  font-size: calc(5 * var(--mk-rem));
+  line-height: 1;
+}
+
+/* "At a glance": the objects hide after a moment; the rows keep their size. */
+.mk-scene--peek.is-covered .mk-scene__items {
+  visibility: hidden;
+}
+
+.mk-scene__cover {
+  margin: 0;
+  text-align: center;
+  font-weight: var(--mk-weight-strong);
+  color: var(--mk-ink-soft);
+}
+
 /* Page track: the marker sits on one page. */
 .mk-scene--track .mk-scene__items,
 .mk-scene--cards .mk-scene__items {

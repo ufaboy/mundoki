@@ -45,7 +45,7 @@ export function runGradeTwoTests() {
   assert.equal(GRADE_TWO_PACKAGES.length, 13);
   assert.equal(getGradeById('grade-2').lessons.length, 36);
   const allLessons = SCHOOL_COURSES.filter(c => c.gradeNumber <= 2).flatMap(c => c.lessons);
-  assert.equal(new Set(allLessons.map(l => l.id)).size, 71, 'IDs must not collide with Grade 1');
+  assert.equal(new Set(allLessons.map(l => l.id)).size, allLessons.length, 'IDs must not collide with Grade 1');
   const complete = new Set<string>();
   const checkGraph = (id: string, visiting = new Set<string>()) => {
     assert(!visiting.has(id), `Prerequisite cycle: ${id}`);
