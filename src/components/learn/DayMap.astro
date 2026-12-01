@@ -10,9 +10,15 @@ import { personalize } from '../../content/heroes';
 import GradeHub from './GradeHub.astro';
 import HeroCharacter from '../shared/HeroCharacter.astro';
 import HeroText from '../shared/HeroText.astro';
+import MascotSvg from '../play/MascotSvg.astro';
+import { GRADES_CATALOG } from '../../math/curriculum';
+import { REVIEW_SIZE } from '../../lib/review';
 
 const { locale } = Astro.props as { locale: Locale };
 const es = locale === 'es-AR';
+
+const topicId = GRADES_CATALOG.find((grade) => grade.id === 'grade-1')!.primaryTopicId;
+const sound = 'M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6';
 
 const chapters = DAY_PLACES.map((place) => ({
   id: place.id,
@@ -63,14 +69,49 @@ const chapters = DAY_PLACES.map((place) => ({
     <div class="mk-day-map__hero"><HeroCharacter /></div>
   </div>
 
+  <section slot="review" class="mk-card mk-stack mk-review" data-day-review data-locale={locale} data-topic-id={topicId} aria-labelledby="review-title">
+    <div class="mk-row mk-row--between">
+      <h2 class="mk-heading" id="review-title"><span aria-hidden="true">🔁</span> {es ? 'Repasemos' : 'Let’s review'}</h2>
+      <span class="mk-chip mk-chip--sun" data-review-due hidden></span>
+      <span class="mk-chip mk-chip--sun" data-mission-stars hidden><span aria-hidden="true">★</span> <span data-mission-stars-value></span></span>
+    </div>
+    <p class="mk-text" data-review-intro>{es
+      ? `${REVIEW_SIZE} desafíos cortos de lo que ya resolviste. Primero vuelven los que costaron y los que hace días no repasás.`
+      : `${REVIEW_SIZE} short challenges from what you already solved. First come the ones that were hard and the ones you have not reviewed for days.`}</p>
+    <button type="button" class="mk-btn mk-btn--primary" data-review-start>{es ? 'Repasar' : 'Review'}</button>
+    <div class="mk-stack" data-review-stage hidden>
+      <ol class="mk-steps" data-review-progress aria-label={es ? 'Desafíos del repaso' : 'Review challenges'}>
+        {Array.from({ length: REVIEW_SIZE }, () => <li></li>)}
+      </ol>
+      <p class="mk-text mk-day__instruction" data-review-step-text></p>
+      <div data-review-scene></div>
+      <div class="mk-day__ask">
+        <h3 class="mk-heading" id="review-question" tabindex="-1" data-review-title></h3>
+        <button type="button" class="mk-btn mk-btn--icon" data-speak-target="#review-question" aria-label={es ? 'Escuchar la pregunta' : 'Listen to the question'}>
+          <svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={sound} /></svg>
+        </button>
+      </div>
+      <div data-review-answers></div>
+      <div class="mk-feedback mk-feedback--hint" data-review-hint hidden>
+        <span class="mk-day__fox" aria-hidden="true"><MascotSvg mood="thinking" size={56} idPrefix="review-hint" /></span>
+        <span class="mk-feedback__text" data-review-hint-text></span>
+      </div>
+      <div class="mk-feedback mk-feedback--correct" data-review-explanation hidden>
+        <span class="mk-feedback__text" data-review-explanation-text></span>
+      </div>
+      <button type="button" class="mk-btn mk-btn--go" data-review-next hidden>{es ? 'Siguiente' : 'Next'}</button>
+    </div>
+    <p class="mk-text" data-review-status role="status" aria-live="polite"></p>
+  </section>
+
   <span slot="list-title"><HeroText text={es ? 'El día de {name}' : '{name}’s day'} /></span>
 
   <details class="mk-details" id="day-families" slot="families">
     <summary>{t(locale, 'homeFamilyTitle')}</summary>
     <div class="mk-card mk-stack">
       <p class="mk-text">{es
-        ? '35 misiones con dos desafíos cada una. Contamos, comparamos, sumamos y restamos; exploramos formas, medidas y datos. Cada desafío es un paso de la historia: lo que el chico o la chica responde cambia lo que pasa.'
-        : '35 missions with two challenges each. We count, compare, add, and subtract; explore shapes, measurement, and data. Each challenge is a step of the story: the child’s answer changes what happens.'}</p>
+        ? `${GRADE_ONE_LESSONS.length} misiones con dos desafíos cada una. Contamos, comparamos, sumamos y restamos; exploramos formas, medidas y datos. Cada desafío es un paso de la historia: lo que el chico o la chica responde cambia lo que pasa.`
+        : `${GRADE_ONE_LESSONS.length} missions with two challenges each. We count, compare, add, and subtract; explore shapes, measurement, and data. Each challenge is a step of the story: the child’s answer changes what happens.`}</p>
       <p class="mk-text">{es
         ? 'Las respuestas correctas suman estrellas. Al final de cada unidad hay cinco preguntas más. Los dibujos y las explicaciones se revisan conversando con un adulto.'
         : 'Right answers add stars. Each unit ends with five more questions. Review drawings and explanations together with a grown-up.'}</p>
@@ -91,6 +132,10 @@ const chapters = DAY_PLACES.map((place) => ({
     </div>
   </details>
 </GradeHub>
+
+<script>
+  import '../../scripts/dayReview';
+</script>
 
 <script>
   // Open the place (or the family notes) a link points to, e.g. "#park" from a mission page.

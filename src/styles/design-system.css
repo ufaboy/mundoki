@@ -1853,6 +1853,88 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   font-weight: var(--mk-weight-strong);
 }
 
+/* Clock face with its 12 numbers (drawn instead of the clock emoji). */
+.mk-scene__clock {
+  width: calc(11 * var(--mk-rem));
+  height: calc(11 * var(--mk-rem));
+}
+
+.mk-scene__clock circle {
+  fill: var(--mk-surface);
+  stroke: var(--mk-ink);
+  stroke-width: 3;
+}
+
+.mk-scene__clock text {
+  fill: var(--mk-ink);
+  font-family: var(--mk-font-math, inherit);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.mk-scene__clock line {
+  stroke: var(--mk-ink);
+  stroke-linecap: round;
+}
+
+.mk-scene__clock-long {
+  stroke-width: 3;
+}
+
+.mk-scene__clock-short {
+  stroke-width: 6;
+}
+
+.mk-scene__clock .mk-scene__clock-pin {
+  fill: var(--mk-ink);
+  stroke: none;
+}
+
+/* A pyramid drawn as a solid (two faces in light and shade). */
+.mk-scene__solid {
+  width: calc(6 * var(--mk-rem));
+  height: calc(6 * var(--mk-rem));
+}
+
+.mk-scene__solid polygon {
+  stroke: var(--mk-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.mk-scene__solid-light {
+  fill: var(--mk-sun);
+}
+
+.mk-scene__solid-dark {
+  fill: var(--mk-sun-deep);
+}
+
+.mk-scene__solid-hidden {
+  fill: none;
+  stroke: var(--mk-ink-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+/* Die faces: big enough to see the dot pattern at a glance. */
+.mk-scene__item--die .mk-scene__thing {
+  font-size: calc(5 * var(--mk-rem));
+  line-height: 1;
+}
+
+/* "At a glance": the objects hide after a moment; the rows keep their size. */
+.mk-scene--peek.is-covered .mk-scene__items {
+  visibility: hidden;
+}
+
+.mk-scene__cover {
+  margin: 0;
+  text-align: center;
+  font-weight: var(--mk-weight-strong);
+  color: var(--mk-ink-soft);
+}
+
 /* Page track: the marker sits on one page. */
 .mk-scene--track .mk-scene__items,
 .mk-scene--cards .mk-scene__items {
@@ -2080,6 +2162,182 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
 .mk-day__fox {
   flex: none;
   display: inline-flex;
+}
+
+/* "Build N": tap objects from the pile into the target (and back). */
+.mk-day__build {
+  display: grid;
+  gap: var(--mk-s3);
+}
+
+.mk-day__build .mk-label {
+  margin: 0;
+}
+
+.mk-day__pile,
+.mk-day__target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mk-s2);
+  min-height: calc(var(--mk-control) * 1.3);
+  padding: var(--mk-s3);
+  border: var(--mk-border) dashed var(--mk-line-strong);
+  border-radius: var(--mk-radius);
+}
+
+.mk-day__target {
+  border-style: solid;
+  background: var(--mk-sky-tint);
+}
+
+/* A ten-board: two rows of five places. */
+.mk-day__target--slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, calc(3.5 * var(--mk-rem))));
+  justify-content: center;
+}
+
+.mk-day__piece,
+.mk-day__slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.mk-day__piece {
+  padding: 0;
+  border: var(--mk-border) solid var(--mk-line-strong);
+  border-radius: var(--mk-radius-sm);
+  background: var(--mk-surface);
+  color: var(--mk-ink);
+  cursor: pointer;
+}
+
+.mk-day__piece:hover:not(:disabled) {
+  border-color: var(--mk-sky);
+  background: var(--mk-sky-tint);
+}
+
+.mk-day__piece.is-fixed {
+  border-style: dashed;
+  cursor: default;
+}
+
+.mk-day__slot {
+  color: var(--mk-line-strong);
+}
+
+.mk-day__build .mk-day__entry-box {
+  justify-content: center;
+}
+
+.mk-day__build.is-correct .mk-day__target {
+  border-color: var(--mk-leaf);
+  background: var(--mk-leaf-tint);
+}
+
+.mk-day__build.is-retry .mk-day__target {
+  border-color: var(--mk-coral);
+  background: var(--mk-coral-tint);
+}
+
+.mk-day__build.is-correct .mk-icon--correct,
+.mk-day__build.is-retry .mk-icon--retry {
+  display: block;
+}
+
+/* A choice with words and its own "listen" button beside it. */
+.mk-day__option {
+  display: flex;
+  align-items: center;
+  gap: var(--mk-s2);
+  min-width: 0;
+}
+
+.mk-day__option .mk-choice {
+  flex: 1;
+  min-width: 0;
+}
+
+.mk-day__listen {
+  flex: none;
+}
+
+/* Calculator to check a result: a wide screen and the same big keys. */
+.mk-day__calc-screen {
+  display: block;
+  max-width: none;
+  width: 100%;
+  line-height: calc(var(--mk-control) * 1.3);
+  text-align: right;
+}
+
+/* Typed answer: one big box and a number pad the child taps (no phone keyboard needed). */
+.mk-day__entry {
+  display: grid;
+  justify-items: center;
+  gap: var(--mk-s4);
+}
+
+.mk-day__entry-box {
+  display: flex;
+  align-items: center;
+  gap: var(--mk-s3);
+}
+
+.mk-day__entry-box .mk-icon {
+  display: none;
+  font-size: 1.6rem;
+}
+
+.mk-day__entry-box .mk-icon--correct {
+  color: var(--mk-leaf-deep);
+}
+
+.mk-day__entry-box .mk-icon--retry {
+  color: var(--mk-coral-deep);
+}
+
+.mk-day__entry.is-correct .mk-input--answer {
+  border-color: var(--mk-leaf);
+  background: var(--mk-leaf-tint);
+  color: var(--mk-leaf-deep);
+}
+
+.mk-day__entry.is-retry .mk-input--answer {
+  border-color: var(--mk-coral);
+  background: var(--mk-coral-tint);
+  color: var(--mk-coral-deep);
+}
+
+.mk-day__entry.is-correct .mk-icon--correct,
+.mk-day__entry.is-retry .mk-icon--retry {
+  display: block;
+}
+
+.mk-day__unit {
+  font-size: var(--mk-text-body);
+  font-weight: var(--mk-weight-strong);
+}
+
+.mk-day__keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, calc(5 * var(--mk-rem))));
+  gap: var(--mk-s2);
+  width: 100%;
+  justify-content: center;
+}
+
+.mk-day__key {
+  justify-content: center;
+  min-height: calc(var(--mk-control) * 1.1);
+  font-size: calc(var(--mk-text-body) * 1.25);
+  font-weight: var(--mk-weight-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .mk-day__controls {

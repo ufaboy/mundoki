@@ -144,9 +144,9 @@ export const GRADES_CATALOG: GradeMetadata[] = [
     ageRange: { 'es-AR': '6–7 años', 'en-US': 'Ages 6–7' },
     summary: {
       'es-AR':
-        '35 lecciones para contar, sumar, restar, explorar formas, medir, leer datos y explicar tus ideas.',
+        `${GRADE_ONE_LESSONS.length} lecciones para contar, sumar, restar, pagar con monedas, explorar formas, medir, leer datos y explicar tus ideas.`,
       'en-US':
-        '35 lessons to count, add, subtract, explore shapes, measure, read data, and explain your ideas.',
+        `${GRADE_ONE_LESSONS.length} lessons to count, add, subtract, pay with coins, explore shapes, measure, read data, and explain your ideas.`,
     },
     planetSector: { 'es-AR': 'Planeta Suma-1 · Sector Alfa', 'en-US': 'Planet Suma-1 · Alpha Sector' },
     guardianTitle: { 'es-AR': 'Comandante Ábaco', 'en-US': 'Commander Abacus' },

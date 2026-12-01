@@ -7,6 +7,7 @@
 
 import { createSeededRng, type LocalizedText, type TopicId } from '../core/types';
 import { G6_MAKERS, G6_MISSION_PRACTICE, type GradeSixSkillId } from './gradeSix';
+import { G1_MAKERS_MORE, type GradeOneSkillId } from './gradeOne';
 
 export type PracticeSkillId =
   | 'place-value-digit'
@@ -52,6 +53,8 @@ export type PracticeSkillId =
   | 'g1-more-votes'
   | 'g1-choose-operation'
   | 'g1-check-sum'
+  // Grade 1 second challenges (and the map, planting and sorting missions): see gradeOne.ts.
+  | GradeOneSkillId
   // Grade 6 Math Racing: see gradeSix.ts.
   | GradeSixSkillId;
 
@@ -63,31 +66,58 @@ export interface PracticeSceneRow {
 }
 
 export interface PracticeScene {
-  kind: 'groups' | 'tens' | 'track' | 'cards' | 'bars';
+  kind: 'groups' | 'tens' | 'track' | 'cards' | 'bars' | 'route';
   rows: PracticeSceneRow[];
   /** Same objects rearranged (spread out or put in order). */
   after?: PracticeSceneRow[];
   spread?: boolean;
   track?: { start: number; target: number; direction: 1 | -1; unit?: 'page' | 'step' | 'day' };
+  /** Route maps: start and goal cells of the 3 × 3 map (cells left to right from the top row). */
+  route?: { start: number; goal: number };
+  /** "At a glance": the objects show for a moment, then hide. */
+  peek?: boolean;
   /** What the hero says before this question. */
   intro?: LocalizedText;
   /** What the right answer makes happen in the story. */
   reward?: LocalizedText;
 }
 
+/**
+ * "Build N" (Grade 1): instead of naming a number, the child taps objects from a pile
+ * into a target (a pocket, a ten-board). The answer is how many they moved, checked
+ * like a typed number.
+ */
+export interface BuildSpec {
+  /** Objects in the pile, one string each (emoji or a shape). */
+  pile: string[];
+  /** Objects already in the target; they stay put. */
+  placed?: string[];
+  /** Places in the target (e.g. 10 on a ten-board); empty ones show as □. */
+  slots?: number;
+  from: LocalizedText;
+  to: LocalizedText;
+}
+
 export interface PracticeExercise {
   skill: PracticeSkillId;
   seed: number;
   prompt: LocalizedText;
-  /** Always three options, already shuffled. */
+  /** Three options, already shuffled; empty when the child types the answer. */
   options: LocalizedText[];
+  /** Index of the right option, or the expected number when `input` is 'number'. */
   answerIndex: number;
+  /** The child types a whole number instead of choosing (Grade 1 counting and calculating). */
+  input?: 'number';
+  /** Shown after the typed number, e.g. "bloques". */
+  unit?: LocalizedText;
+  /** The number is answered by moving objects instead of typing it. */
+  build?: BuildSpec;
   hint: LocalizedText;
   explanation: LocalizedText;
   scene?: PracticeScene;
 }
 
-/** Which question of a mission gets new numbers (the others are "why" questions with nothing to vary). */
+/** Which question of a mission gets new numbers (the others are "why" questions with nothing to vary). Grade 1 varies both: see GRADE_ONE_MISSION_SKILLS. */
 export const MISSION_PRACTICE_CHECK = 0;
 
 /** Where solved practice is counted in the child's results. */
@@ -133,6 +163,7 @@ export const PRACTICE_TOPIC: Record<PracticeSkillId, TopicId> = {
   'g1-more-votes': 'addition-subtraction',
   'g1-choose-operation': 'addition-subtraction',
   'g1-check-sum': 'addition-subtraction',
+  ...(Object.fromEntries(Object.keys(G1_MAKERS_MORE).map((skill) => [skill, 'addition-subtraction'])) as Record<GradeOneSkillId, TopicId>),
   // Grade 6: the grade's results bucket (GRADES_CATALOG grade-6 primaryTopicId).
   ...(Object.fromEntries(Object.keys(G6_MAKERS).map((skill) => [skill, 'percentages-proportions'])) as Record<GradeSixSkillId, TopicId>),
 };
@@ -148,39 +179,57 @@ export const MISSION_PRACTICE: Record<string, PracticeSkillId> = {
   'G03-03-L01': 'subtract-with-exchange',
   'G03-03-L02': 'subtract-across-zeros',
   'G03-03-L03': 'check-subtraction',
-  'G01-01-L01': 'g1-count-toys',
-  'G01-01-L02': 'g1-zero-pocket',
-  'G01-01-L03': 'g1-spread-molds',
-  'G01-02-L01': 'g1-label-numeral',
-  'G01-02-L02': 'g1-teen-gift',
-  'G01-02-L03': 'g1-tens-label',
-  'G01-03-L01': 'g1-compare-pairs',
-  'G01-03-L02': 'g1-next-page',
-  'G01-03-L03': 'g1-order-cards',
-  'G01-04-L01': 'g1-count-line',
-  'G01-04-L02': 'g1-place-in-line',
-  'G01-05-L01': 'g1-birds-arrive',
-  'G01-05-L02': 'g1-join-signs',
-  'G01-05-L03': 'g1-hop-forward',
-  'G01-06-L01': 'g1-take-away',
-  'G01-06-L02': 'g1-missing-stickers',
-  'G01-06-L03': 'g1-step-back',
-  'G01-07-L01': 'g1-two-baskets',
-  'G01-07-L02': 'g1-fill-ten',
-  'G01-07-L03': 'g1-make-ten-add',
-  'G01-08-L01': 'g1-garland-next',
-  'G01-08-L02': 'g1-skip-count',
-  'G01-08-L03': 'g1-dance-next',
-  'G01-09-L01': 'g1-between',
-  'G01-10-L01': 'g1-shape-for',
-  'G01-10-L02': 'g1-solid-like',
-  'G01-11-L01': 'g1-longer-ribbon',
-  'G01-11-L02': 'g1-measure-blocks',
-  'G01-12-L02': 'g1-next-day',
-  'G01-13-L02': 'g1-more-votes',
-  'G01-14-L01': 'g1-choose-operation',
-  'G01-14-L02': 'g1-check-sum',
   ...G6_MISSION_PRACTICE,
+};
+
+/**
+ * Grade 1: the generator of each mission's two challenges. After a wrong answer the
+ * mission shows a version with new numbers (and its picture); "new numbers" too.
+ */
+export const GRADE_ONE_MISSION_SKILLS: Record<string, [PracticeSkillId, PracticeSkillId]> = {
+  'G01-01-L01': ['g1-count-toys', 'g1-recount'],
+  'G01-01-L02': ['g1-zero-pocket', 'g1-fill-pocket'],
+  'G01-01-L03': ['g1-spread-molds', 'g1-spread-same'],
+  'G01-02-L01': ['g1-label-numeral', 'g1-numeral-means'],
+  'G01-02-L02': ['g1-teen-gift', 'g1-sheets-and-loose'],
+  'G01-02-L03': ['g1-tens-label', 'g1-full-tens'],
+  'G01-02-L04': ['g1-dictation', 'g1-teen-written'],
+  'G01-03-L01': ['g1-compare-pairs', 'g1-enough-hats'],
+  'G01-03-L02': ['g1-next-page', 'g1-page-before'],
+  'G01-03-L03': ['g1-order-cards', 'g1-middle-card'],
+  'G01-04-L01': ['g1-count-line', 'g1-line-change'],
+  'G01-04-L02': ['g1-place-in-line', 'g1-ordinal-means'],
+  'G01-04-L03': ['g1-die-glance', 'g1-two-dice'],
+  'G01-05-L01': ['g1-birds-arrive', 'g1-which-sign'],
+  'G01-05-L02': ['g1-join-signs', 'g1-count-from-other'],
+  'G01-05-L03': ['g1-hop-forward', 'g1-count-hops'],
+  'G01-05-L04': ['g1-double', 'g1-near-double'],
+  'G01-05-L05': ['g1-coins-total', 'g1-exact-coins'],
+  'G01-06-L01': ['g1-take-away', 'g1-minus-parts'],
+  'G01-06-L02': ['g1-missing-stickers', 'g1-unpaired'],
+  'G01-06-L03': ['g1-step-back', 'g1-check-difference'],
+  'G01-07-L01': ['g1-two-baskets', 'g1-other-basket'],
+  'G01-07-L02': ['g1-fill-ten', 'g1-swap-ten'],
+  'G01-07-L03': ['g1-make-ten-add', 'g1-left-outside'],
+  'G01-07-L04': ['g1-five-frame', 'g1-show-on-frame'],
+  'G01-07-L05': ['g1-equal-groups', 'g1-share'],
+  'G01-08-L01': ['g1-garland-next', 'g1-repeating-group'],
+  'G01-08-L02': ['g1-skip-count', 'g1-name-rule'],
+  'G01-08-L03': ['g1-dance-next', 'g1-follow-rule'],
+  'G01-09-L01': ['g1-between', 'g1-left-of'],
+  'G01-09-L02': ['g1-route', 'g1-route-other'],
+  'G01-10-L01': ['g1-shape-for', 'g1-turned-shape'],
+  'G01-10-L02': ['g1-solid-like', 'g1-solid-not-flat'],
+  'G01-11-L01': ['g1-longer-ribbon', 'g1-moved-ribbon'],
+  'G01-11-L02': ['g1-measure-blocks', 'g1-gaps'],
+  'G01-11-L03': ['g1-heavier', 'g1-balance-bricks'],
+  'G01-12-L01': ['g1-step-before', 'g1-order-word'],
+  'G01-12-L02': ['g1-next-day', 'g1-day-changes'],
+  'G01-12-L03': ['g1-clock-hour', 'g1-hour-order'],
+  'G01-13-L01': ['g1-sort-box', 'g1-sort-size'],
+  'G01-13-L02': ['g1-more-votes', 'g1-votes-count'],
+  'G01-14-L01': ['g1-choose-operation', 'g1-answer-means'],
+  'G01-14-L02': ['g1-check-sum', 'g1-who-is-right'],
 };
 
 type Rng = ReturnType<typeof createSeededRng>;
@@ -188,17 +237,32 @@ type Rng = ReturnType<typeof createSeededRng>;
 const both = (es: string, en: string): LocalizedText => ({ 'es-AR': es, 'en-US': en });
 const same = (value: string | number): LocalizedText => both(String(value), String(value));
 
-interface Draft {
+export interface Draft {
   prompt: LocalizedText;
+  /** The right option; for a typed answer, the number itself (same in both languages). */
   correct: LocalizedText;
   /** Wrong options, most instructive first; duplicates of the correct one are dropped. */
   wrong: LocalizedText[];
   hint: LocalizedText;
   explanation: LocalizedText;
   scene?: PracticeScene;
+  /** The child types the number in `correct`; `wrong` is then ignored. */
+  typed?: boolean;
+  unit?: LocalizedText;
+  /** With `typed`: the child builds the number by moving objects. */
+  build?: BuildSpec;
 }
 
 function build(skill: PracticeSkillId, seed: number, rng: Rng, draft: Draft): PracticeExercise {
+  if (draft.typed) {
+    const value = Number(draft.correct['es-AR']);
+    if (!Number.isInteger(value) || value < 0) throw new Error(`Practice "${skill}" (seed ${seed}) types a whole number, not "${draft.correct['es-AR']}".`);
+    return {
+      skill, seed, prompt: draft.prompt, options: [], answerIndex: value, input: 'number',
+      ...(draft.unit ? { unit: draft.unit } : {}), ...(draft.build ? { build: draft.build } : {}), hint: draft.hint, explanation: draft.explanation,
+      ...(draft.scene ? { scene: draft.scene } : {}),
+    };
+  }
   const seen = new Set([draft.correct['es-AR']]);
   const wrong: LocalizedText[] = [];
   for (const option of draft.wrong) {
@@ -257,7 +321,14 @@ const SOLIDS = [
   { emoji: '⚽', es: 'la pelota', en: 'the ball', solid: both('Una esfera', 'A sphere'), flat: both('Un círculo', 'A circle'), why: both('La pelota es redonda por todos lados y rueda: una esfera.', 'The ball is round all over and rolls: a sphere.') },
   { emoji: '🎲', es: 'el dado', en: 'the die', solid: both('Un cubo', 'A cube'), flat: both('Un cuadrado', 'A square'), why: both('El dado tiene seis caras cuadradas y ocupa lugar: un cubo.', 'The die has six square faces and takes up space: a cube.') },
   { emoji: '🥫', es: 'la lata', en: 'the can', solid: both('Un cilindro', 'A cylinder'), flat: both('Un rectángulo', 'A rectangle'), why: both('La lata tiene dos bases redondas y una parte curva: un cilindro.', 'The can has two round bases and a curved side: a cylinder.') },
+  { emoji: '🍦', es: 'el cucurucho', en: 'the ice cream cone', solid: both('Un cono', 'A cone'), flat: both('Un triángulo', 'A triangle'), why: both('El cucurucho tiene una base redonda y termina en punta: un cono.', 'The cone has a round base and ends in a point: a cone.') },
+  // ⟁ is drawn as a pyramid by the scene (lib/storyScene.ts): phones have no pyramid emoji.
+  { emoji: '⟁', es: 'la pirámide de bloques', en: 'the block pyramid', solid: both('Una pirámide', 'A pyramid'), flat: both('Un triángulo', 'A triangle'), why: both('La pirámide tiene una base y caras de triángulo que terminan en punta.', 'The pyramid has a base and triangle faces that meet in a point.') },
+  { emoji: '📦', es: 'la caja de zapatos', en: 'the shoebox', solid: both('Un prisma', 'A prism'), flat: both('Un rectángulo', 'A rectangle'), why: both('La caja tiene caras planas, algunas largas: un prisma.', 'The box has flat faces, some of them long: a prism.') },
 ];
+const MONTHS = ['enero|January', 'febrero|February', 'marzo|March', 'abril|April', 'mayo|May', 'junio|June', 'julio|July', 'agosto|August', 'septiembre|September', 'octubre|October', 'noviembre|November', 'diciembre|December']
+  .map((pair) => { const [es, en] = pair.split('|'); return both(es, en); });
+const cap = (name: LocalizedText) => both(name['es-AR'][0].toUpperCase() + name['es-AR'].slice(1), name['en-US']);
 const WEEK = [
   { long: both('lunes', 'Monday'), short: both('Lun', 'Mon') },
   { long: both('martes', 'Tuesday'), short: both('Mar', 'Tue') },
@@ -276,6 +347,7 @@ const G1_MAKERS = {
     return {
       prompt: both('¿Cuántos juguetes van a la mochila?', 'How many toys go in the backpack?'),
       correct: same(count),
+      typed: true,
       // Counting one toy twice is the mission's own slip.
       wrong: [same(count + 1), same(count - 1), same(count + 2)],
       hint: both('Tocá un juguete por cada número que decís.', 'Tap one toy for each number you say.'),
@@ -298,6 +370,7 @@ const G1_MAKERS = {
     return {
       prompt: both('¿Cuántos juguetes hay dentro del bolsillo?', 'How many toys are inside the pocket?'),
       correct: same(inside),
+      typed: true,
       // Counting the toys outside is the likely slip.
       wrong: [same(outside), same(inside + outside), same(inside + 1), same(inside + 2)],
       hint: both('Mirá solo la fila «Dentro del bolsillo».', 'Look only at the “Inside the pocket” row.'),
@@ -323,6 +396,7 @@ const G1_MAKERS = {
     return {
       prompt: both(`Separamos los ${count} moldes. ¿Cuántos moldes hay ahora?`, `We spread out the ${count} molds. How many molds are there now?`),
       correct: same(count),
+      typed: true,
       // "The row is longer, so there are more."
       wrong: [same(count * 2), same(count + 1), same(count + 2)],
       hint: both('Tocá «Separar». Después tocá cada molde mientras contás.', 'Tap “Spread out.” Then tap each mold as you count.'),
@@ -344,6 +418,7 @@ const G1_MAKERS = {
     return {
       prompt: both('¿Qué número va en la etiqueta de los crayones?', 'Which number goes on the crayon label?'),
       correct: same(count),
+      typed: true,
       wrong: [same(count + 1), same(count - 1), same(count + 2)],
       hint: both('Tocá cada crayón y su punto. Contá los puntos.', 'Tap each crayon and its dot. Count the dots.'),
       explanation: both(`Hay ${count} crayones y ${count} puntos: escribimos ${count}.`, `There are ${count} crayons and ${count} dots: we write ${count}.`),
@@ -367,6 +442,7 @@ const G1_MAKERS = {
         `For ${friend} there is one sheet of ten and ${loose} loose. How many stickers is that?`
       ),
       correct: same(total),
+      typed: true,
       // Forgetting the sheet of ten is the mission's own slip.
       wrong: [same(loose), same(total + 1), same(total - 1)],
       hint: both('Decí «diez» por la hoja y seguí contando las sueltas.', 'Say “ten” for the sheet and count on with the loose ones.'),
@@ -397,10 +473,11 @@ const G1_MAKERS = {
         `The box has ${sheetsEn} of ten and ${looseEn}. Which number goes on the label?`
       ),
       correct: same(total),
+      typed: true,
       // Swapping tens and ones, or adding the digits, are the usual slips.
       wrong: [same(swapped), same(tens + ones), same(total + 10)],
-      hint: both('Contá las hojas de diez en diez. Después sumá las sueltas.', 'Count the sheets by tens. Then add the loose ones.'),
-      explanation: both(`${sheetsEs} de diez: ${tens * 10}; ${tens * 10} + ${ones} = ${total}.`, `${sheetsEn} of ten: ${tens * 10}; ${tens * 10} + ${ones} = ${total}.`),
+      hint: both('Contá las hojas de diez en diez: diez, veinte… Después seguí con las sueltas.', 'Count the sheets by tens: ten, twenty… Then go on with the loose ones.'),
+      explanation: both(`De diez en diez hasta ${tens * 10}, y ${ones} más: ${total} = ${tens * 10} + ${ones}.`, `By tens to ${tens * 10}, and ${ones} more: ${total} = ${tens * 10} + ${ones}.`),
       scene: {
         kind: 'tens',
         rows: [sceneRow('Hojas', 'Sheets', repeat(tens, '10')), sceneRow(ones ? 'Sueltas' : 'Sueltas: ninguna', ones ? 'Loose' : 'Loose: none', repeat(ones, '★'))],
@@ -439,10 +516,12 @@ const G1_MAKERS = {
 
   // "The numbers are on the page after {n}: which page?"
   'g1-next-page': (rng: Rng): Draft => {
-    const page = rng.nextInt(5, 89);
+    // Within 20: the tens lesson comes at the end of the day.
+    const page = rng.nextInt(2, 18);
     return {
       prompt: both(`Los teléfonos están en la página que sigue a la ${page}. ¿Qué página abrimos?`, `The phone numbers are on the page after ${page}. Which page do we open?`),
       correct: same(page + 1),
+      typed: true,
       // Going back a page, or jumping ten, are the usual slips.
       wrong: [same(page - 1), same(page + 10), same(page + 2)],
       hint: both(`Empezá en la página ${page}. Tocá «Pasar una página».`, `Start on page ${page}. Tap “Turn one page.”`),
@@ -488,6 +567,7 @@ const G1_MAKERS = {
     return {
       prompt: both('¿Cuántos amigos esperan en la puerta de la plaza?', 'How many friends are waiting at the park gate?'),
       correct: same(count),
+      typed: true,
       // Answering with the last friend's name is the mission's own slip.
       wrong: [same(line[count - 1]), same(count + 1), same(count - 1)],
       hint: both('Tocá a cada amigo una vez mientras contás.', 'Tap each friend once as you count.'),
@@ -532,13 +612,16 @@ const G1_MAKERS = {
     const total = here + arriving;
     return {
       prompt: both(
-        `Había ${here} pájaros y ${arriving === 1 ? 'llega 1' : `llegan ${arriving}`}. ¿Cuántos montoncitos de alpiste hacen falta?`,
-        `There were ${here} birds and ${arriving} ${arriving === 1 ? 'arrives' : 'arrive'}. How many piles of seed are needed?`
+        `Había ${here} pájaros y ${arriving === 1 ? 'llega 1' : `llegan ${arriving}`}. Poné un montoncito de alpiste para cada pájaro.`,
+        `There were ${here} birds and ${arriving} ${arriving === 1 ? 'arrives' : 'arrive'}. Put down one pile of seed for each bird.`
       ),
       correct: same(total),
+      typed: true,
+      // "Build N": one pile of seed per bird, from a bigger bag.
+      build: { pile: repeat(total + rng.nextInt(2, 3), '🌾'), from: both('Alpiste', 'Birdseed'), to: both('Para los pájaros', 'For the birds') },
       // Forgetting the ones arriving is the usual slip.
       wrong: [same(here), same(total + 1), same(total - 1)],
-      hint: both('Contá los que ya estaban y seguí con los que llegan.', 'Count the birds already there and keep going with the ones arriving.'),
+      hint: both('Poné un montoncito por cada pájaro: los que estaban y los que llegan.', 'Put down one pile for each bird: the ones already there and the ones arriving.'),
       explanation: both(`${here} + ${arriving} = ${total}: un montoncito por pájaro.`, `${here} + ${arriving} = ${total}: one pile for each bird.`),
       scene: {
         kind: 'groups',
@@ -561,6 +644,7 @@ const G1_MAKERS = {
         `Sol brings ${first} ${first === 1 ? 'sign' : 'signs'} and Leo brings ${second}. How many signs are there for the town?`
       ),
       correct: same(total),
+      typed: true,
       // Taking only the bigger group is the usual slip.
       wrong: [same(Math.max(first, second)), same(total + 1), same(total - 1)],
       hint: both('Contá las señales de Sol y seguí con las de Leo.', 'Count Sol’s signs and keep going with Leo’s.'),
@@ -577,12 +661,14 @@ const G1_MAKERS = {
 
   // "Leo is on 3 and hops 4 squares. Which square?"
   'g1-hop-forward': (rng: Rng): Draft => {
-    const start = rng.nextInt(1, 12);
+    // From the park on, tracks go up to 100 (CABA first grade works with numbers to about 100).
+    const start = rng.nextInt(1, 90);
     const hops = rng.nextInt(2, 5);
     const end = start + hops;
     return {
       prompt: both(`Leo está en el ${start} de la rayuela y salta ${hops} casillas. ¿A qué casilla llega?`, `Leo is on ${start} on the hopscotch and hops ${hops} squares. Which square is that?`),
       correct: same(end),
+      typed: true,
       // Counting the starting square as a hop lands one short.
       wrong: [same(end - 1), same(end + 1), same(end + 2)],
       hint: both(`Empezá en el ${start}. Tocá «Avanzar» ${hops} veces.`, `Start on ${start}. Tap “Move forward” ${hops} times.`),
@@ -605,6 +691,7 @@ const G1_MAKERS = {
     return {
       prompt: both(`Hay ${all} vallas en la calle y sacamos ${away}. ¿Cuántas quedan?`, `There are ${all} barriers on the road and we take away ${away}. How many are left?`),
       correct: same(left),
+      typed: true,
       // Answering with the ones taken away is the mission's own slip.
       wrong: [same(away), same(all + away), same(left + 1)],
       hint: both('Tocá «Ver el cambio». Contá solo las que quedan en la calle.', 'Tap “See the change.” Count only the ones left on the road.'),
@@ -627,6 +714,7 @@ const G1_MAKERS = {
     return {
       prompt: both(`La fila del álbum tiene ${spaces} lugares y hay ${have} figuritas. ¿Cuántas faltan?`, `The album row has ${spaces} spaces and there are ${have} stickers. How many are missing?`),
       correct: same(missing),
+      typed: true,
       // Adding both numbers is the mission's own slip.
       wrong: [same(spaces + have), same(have), same(missing + 1)],
       hint: both('Contá los lugares vacíos de la fila.', 'Count the empty spaces in the row.'),
@@ -643,7 +731,7 @@ const G1_MAKERS = {
 
   // "The ball is 2 tiles back from 8. Which tile?"
   'g1-step-back': (rng: Rng): Draft => {
-    const from = rng.nextInt(4, 15);
+    const from = rng.nextInt(4, 95);
     const back = rng.nextInt(1, 3);
     const ball = from - back;
     return {
@@ -652,6 +740,7 @@ const G1_MAKERS = {
         `The ball is ${back} ${back === 1 ? 'tile' : 'tiles'} back from ${from}. Which tile is it on?`
       ),
       correct: same(ball),
+      typed: true,
       // Moving forward instead of back is the usual slip.
       wrong: [same(from + back), same(ball + 1), same(ball - 1)],
       hint: both(`Empezá en la ${from}. Tocá «Retroceder» ${back} ${back === 1 ? 'vez' : 'veces'}.`, `Start on ${from}. Tap “Move back” ${back} ${back === 1 ? 'time' : 'times'}.`),
@@ -670,7 +759,8 @@ const G1_MAKERS = {
   'g1-two-baskets': (rng: Rng): Draft => {
     const total = rng.nextInt(5, 10);
     const first = rng.nextInt(1, total - 1);
-    const pair = (a: number, b: number) => both(`${a} y ${b}`, `${a} and ${b}`);
+    // Written with the total first (8 = 3 + 5): "=" means "is the same as", not "the answer comes next".
+    const pair = (a: number, b: number) => same(`${total} = ${a} + ${b}`);
     return {
       prompt: both(`Hay ${total} pelotitas para dos canastas. ¿Qué par sirve?`, `There are ${total} balls for two baskets. Which pair works?`),
       correct: pair(first, total - first),
@@ -692,17 +782,20 @@ const G1_MAKERS = {
     const filled = rng.nextInt(1, 9);
     const empty = 10 - filled;
     return {
-      prompt: both(`El tablero de diez tiene ${filled} fichas. ¿Cuántas faltan para llenarlo?`, `The ten-board has ${filled} counters. How many more fill it?`),
+      prompt: both(`El tablero de diez tiene ${filled} ${filled === 1 ? 'ficha' : 'fichas'}. Poné las que faltan para llenarlo.`, `The ten-board has ${filled} ${filled === 1 ? 'counter' : 'counters'}. Put in the ones missing to fill it.`),
       correct: same(empty),
+      typed: true,
+      // "Build N": fill the empty places; the board holds no more than ten.
+      build: { pile: repeat(empty + rng.nextInt(1, 3), '●'), placed: repeat(filled, '●'), slots: 10, from: both('Fichas', 'Counters'), to: both('Tablero de diez', 'Ten-board') },
       wrong: [same(empty + 1), same(empty - 1), same(filled)],
-      hint: both('Tocá los lugares vacíos del tablero, uno por uno.', 'Tap the empty spaces on the board, one at a time.'),
+      hint: both('Poné una ficha en cada lugar vacío. ¿Queda alguno?', 'Put a counter in each empty space. Is any left?'),
       explanation: both(`${filled} + ${empty} = 10.`, `${filled} + ${empty} = 10.`),
       scene: {
         kind: 'groups',
-        rows: [sceneRow('Tablero de diez', 'Ten-board', [...repeat(filled, '●'), ...repeat(empty, '□')])],
-        after: [sceneRow('Tablero lleno', 'Full board', repeat(10, '●'))],
-        intro: both('Otro turno en el tablero de diez.', 'Another turn on the ten-board.'),
-        reward: both(`Con ${empty} fichas más el tablero está lleno.`, `With ${empty} more counters the board is full.`),
+        // The board is the "build N" target, so the picture has no rows of its own.
+        rows: [],
+        intro: both('Otro turno en el tablero de diez. Poné las fichas que faltan.', 'Another turn on the ten-board. Put in the missing counters.'),
+        reward: both(`Con ${empty} ${empty === 1 ? 'ficha' : 'fichas'} más el tablero está lleno.`, `With ${empty} more ${empty === 1 ? 'counter' : 'counters'} the board is full.`),
       },
     };
   },
@@ -715,6 +808,7 @@ const G1_MAKERS = {
     return {
       prompt: both(`En la caja de 10 hay ${inBox} fichas y llegan ${arriving}. ¿Cuántas fichas hay en total?`, `The 10-box has ${inBox} counters and ${arriving} arrive. How many counters are there in all?`),
       correct: same(total),
+      typed: true,
       wrong: [same(total + 1), same(total - 1), same(10 + arriving)],
       hint: both(`Al ${inBox} le faltan ${10 - inBox} para llenar la caja. Contá las que quedan afuera.`, `${inBox} needs ${10 - inBox} to fill the box. Count the ones left outside.`),
       explanation: both(`${inBox} + ${10 - inBox} = 10, y quedan ${total - 10}: ${total}.`, `${inBox} + ${10 - inBox} = 10, with ${total - 10} left: ${total}.`),
@@ -752,13 +846,15 @@ const G1_MAKERS = {
 
   // "The frog hops by 5s and is on 15. Which stone next?"
   'g1-skip-count': (rng: Rng): Draft => {
+    // Hops by 2 or 5, or by 10 ("ten more") up to 100.
     const step = rng.pick([2, 5, 10]);
-    const first = rng.nextInt(0, step === 2 ? 6 : 4) * step;
+    const first = step === 10 ? rng.nextInt(0, 5) * 10 + rng.pick([0, 0, 3, 7]) : rng.nextInt(0, step === 2 ? 30 : 12) * (step === 5 ? 5 : 1);
     const stones = Array.from({ length: 5 }, (_, index) => first + index * step);
     const last = stones[3];
     return {
       prompt: both(`La rana salta de ${step} en ${step} y está en la piedra ${last}. ¿A qué piedra salta?`, `The frog hops by ${step}s and is on stone ${last}. Which stone does it hop to?`),
       correct: same(last + step),
+      typed: true,
       // Adding one instead of the agreed hop is the mission's own slip.
       wrong: [same(last + 1), same(last + 2 * step), same(last + step + 1)],
       hint: both(`La rana está en el ${last}. Sumá ${step}.`, `The frog is on ${last}. Add ${step}.`),
@@ -786,6 +882,7 @@ const G1_MAKERS = {
         `The dance repeats steps ${unit.join(', ')}. They have danced ${shown.join(', ')}. Which step comes next?`
       ),
       correct: same(next),
+      typed: true,
       // "Add one" instead of repeating is the mission's own slip.
       wrong: [same(shown[shown.length - 1] + 1), same(length + 1), same((extra + 1) % length + 1)],
       hint: both('Cuando termina el grupo, volvé al primer paso.', 'When the group ends, go back to the first step.'),
@@ -881,12 +978,36 @@ const G1_MAKERS = {
 
   // "The strip is covered by equal blocks, no gaps. How long is it?"
   'g1-measure-blocks': (rng: Rng): Draft => {
+    if (rng.nextInt(0, 2) === 0) {
+      // A ruler (CABA: instruments of social use). The ribbon does not always start at 0.
+      const start = rng.nextInt(0, 3);
+      const cm = rng.nextInt(2, 8);
+      const end = start + cm;
+      const marks = Array.from({ length: end + 2 }, (_, i) => String(i));
+      const ribbon = marks.map((_, i) => (i >= start && i < end ? '━' : '·'));
+      return {
+        prompt: both(`La cinta empieza en el ${start} de la regla y termina en el ${end}. ¿Cuántos centímetros mide?`, `The ribbon starts at ${start} on the ruler and ends at ${end}. How many centimeters long is it?`),
+        correct: same(cm), wrong: [], typed: true, unit: both('cm', 'cm'),
+        hint: start === 0
+          ? both('Contá los centímetros de la cinta, de una marca a la siguiente.', 'Count the centimeters of the ribbon, from one mark to the next.')
+          : both(`La cinta no empieza en el 0. Contá los saltos desde el ${start} hasta el ${end}.`, `The ribbon does not start at 0. Count the jumps from ${start} to ${end}.`),
+        explanation: both(`Del ${start} al ${end} hay ${cm} centímetros.`, `From ${start} to ${end} there are ${cm} centimeters.`),
+        scene: {
+          kind: 'cards',
+          rows: [sceneRow('Regla (cm)', 'Ruler (cm)', marks), sceneRow('Cinta', 'Ribbon', ribbon)],
+          intro: both('Medimos otra cinta con la regla.', 'We measure another ribbon with the ruler.'),
+          reward: both(`La cinta mide ${cm} cm.`, `The ribbon is ${cm} cm long.`),
+        },
+      };
+    }
     const blocks = rng.nextInt(3, 9);
     const length = (count: number) => both(`${count} bloques`, `${count} blocks`);
     return {
       prompt: both('La tira del puente se cubre con bloques iguales, sin huecos. ¿Cuánto mide?', 'The bridge strip is covered by equal blocks, with no gaps. How long is it?'),
-      correct: length(blocks),
+      correct: same(blocks),
       wrong: [length(blocks - 1), length(blocks + 1), length(blocks + 2)],
+      typed: true,
+      unit: both('bloques', 'blocks'),
       hint: both('Tocá cada bloque una vez y contá de punta a punta.', 'Tap each block once and count from end to end.'),
       explanation: both(`Cada bloque es una unidad de largo: ${blocks}.`, `Each block is one unit of length: ${blocks}.`),
       scene: {
@@ -900,6 +1021,28 @@ const G1_MAKERS = {
 
   // "We come back the day after Wednesday. Which day?"
   'g1-next-day': (rng: Rng): Draft => {
+    if (rng.nextInt(0, 2) === 0) {
+      // Months of the year (CABA: day, week, month, year and the calendar).
+      const month = rng.nextInt(0, 11);
+      const at = (offset: number) => MONTHS[(month + offset + 12) % 12];
+      return {
+        prompt: both(`Este mes es ${at(0)['es-AR']}. ¿Qué mes viene después?`, `This month is ${at(0)['en-US']}. Which month comes next?`),
+        correct: cap(at(1)),
+        // The month before is the usual slip.
+        wrong: [cap(at(-1)), cap(at(2))],
+        hint: both('Decí los meses en orden, desde enero.', 'Say the months in order, starting with January.'),
+        explanation: month === 11
+          ? both('Después de diciembre empieza otro año: enero.', 'After December a new year starts: January.')
+          : both(`Después de ${at(0)['es-AR']} viene ${at(1)['es-AR']}.`, `After ${at(0)['en-US']} comes ${at(1)['en-US']}.`),
+        scene: {
+          kind: 'track',
+          rows: [sceneRow('Meses del año', 'Months of the year', [at(-1), at(0), at(1), at(2)].map((m) => both(m['es-AR'].slice(0, 3), m['en-US'].slice(0, 3))))],
+          track: { start: 1, target: 2, direction: 1, unit: 'step' },
+          intro: both('En el calendario de la pared, buscamos el mes que sigue.', 'On the wall calendar, we look for the next month.'),
+          reward: both(`{name} da vuelta la hoja: ${at(1)['es-AR']}.`, `{name} turns the page: ${at(1)['en-US']}.`),
+        },
+      };
+    }
     const day = rng.nextInt(0, 6);
     const at = (offset: number) => WEEK[(day + offset + 7) % 7];
     const capital = (name: LocalizedText) => both(name['es-AR'][0].toUpperCase() + name['es-AR'].slice(1), name['en-US']);
@@ -1022,6 +1165,7 @@ function distinctDigits(rng: Rng, count: number): number[] {
 
 const MAKERS: Record<PracticeSkillId, (rng: Rng) => Draft> = {
   ...G1_MAKERS,
+  ...G1_MAKERS_MORE,
   ...G6_MAKERS,
   // "What is the value of 5 in 3528?"
   'place-value-digit': (rng) => {

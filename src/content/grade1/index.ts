@@ -3,7 +3,18 @@ import { operationLessons } from './operations';
 import { worldLessons } from './world';
 import { text } from './model';
 
-export const GRADE_ONE_LESSONS = [...numberLessons, ...operationLessons, ...worldLessons];
+/**
+ * Lessons in the order of the day. Ids keep their package (saved progress uses them),
+ * but "Tens up to one hundred" (G01-02-L03) comes at the end, back home, after the
+ * child has added and subtracted within 20: missions before it stay within 20.
+ */
+const LATE = 'G01-02-L03';
+const AFTER = 'G01-14-L01';
+const planOrder = [...numberLessons, ...operationLessons, ...worldLessons];
+const late = planOrder.find((lesson) => lesson.id === LATE)!;
+const dayOrder = planOrder.filter((lesson) => lesson.id !== LATE);
+dayOrder.splice(dayOrder.findIndex((lesson) => lesson.id === AFTER) + 1, 0, late);
+export const GRADE_ONE_LESSONS = dayOrder.map((lesson, index) => ({ ...lesson, order: index + 1 }));
 export const GRADE_ONE_PACKAGES = [
   ['Contar objetos|Counting objects', []],
   ['Leer y escribir números|Reading and writing numbers', [1]],
