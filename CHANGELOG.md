@@ -21,6 +21,8 @@ Release notes describe user-facing and product impact — never include secrets,
 - The five-question Grade 1 chapter checks use typed numbers and three options as well.
 - "Build N" in Grade 1: in three missions the child shows a number by doing it, tapping objects from a pile into a target (4 sand toys into the pocket, one pile of seed for each bird, the counters missing on the ten-board). There is no counter on screen: the child counts what they move. New versions after a mistake work the same way.
 - Every Grade 1 answer with words has its own "listen" button, so a child who cannot read yet hears each option before choosing (numbers and shapes need none). It uses the device's own voice, like the other read-aloud buttons.
+- The equals sign in Grade 1 now also means "is the same as": parts and whole are written total first (6 = 2 + 4), and a new challenge asks for the missing number in 8 + 2 = 2 + ?, where answering 10 is the typical slip.
+- Simpler Grade 1 explanations: the shapes lesson no longer says that a square is a special rectangle, and the rules lesson shows Sol adding one and Teo repeating the dance instead of a general statement about rules.
 - Grade 1 order: "Tens up to one hundred" now comes at the end of the day, back home, where the child labels the big sticker box, after adding and subtracting. Every mission before it stays within 20, including the numbers in "new numbers".
 
 ## [2.10.4] - 2026-11-30

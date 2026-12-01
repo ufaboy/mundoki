@@ -24,6 +24,7 @@ Use this skill together with `.agents/skills/lesson-authoring/SKILL.md` for ever
 - Use short sentences and one direction at a time. Prefer common, concrete words and familiar contexts. Avoid unexplained abstract or specialist vocabulary; when a mathematical word is needed, explain it with the example or model.
 - For counting, make clear which objects are counted and support one number word per object. Include zero only with a visible empty set or an explicit “none” situation. When objects are rearranged, help the learner see that moving them does not change how many there are.
 - For addition and subtraction, make the action clear: joining, adding, taking away, finding how many are missing, or comparing two groups. Do not treat all subtraction questions as “take away.”
+- Write the equals sign both ways: not only 4 + 2 = 6 but also 6 = 4 + 2 and 8 + 2 = 2 + ?, and say it as "is the same as". A child who reads = as "the answer comes next" writes 10 in 8 + 2 = 2 + ?.
 - Keep quantities, pictures, labels, answer choices, and narration consistent. A visual model must not imply a different count or operation from the wording.
 
 ## Practice and feedback

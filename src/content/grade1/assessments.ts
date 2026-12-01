@@ -48,8 +48,8 @@ export const GRADE_ONE_ASSESSMENTS: Record<string, GradeOneCheck[]> = {
     c('¿Por qué 6 + 3 comprueba 9 − 3 = 6?|Why does 6 + 3 check 9 − 3 = 6?', 'Devuelve los tres que quitamos|It puts back the three we removed', ['Quita otros tres|It removes three more', 'Porque 6 y 3 son números chicos|Because 6 and 3 are small numbers'], 'Volvemos a la cantidad inicial de nueve.|We return to the starting quantity of nine.'),
   ],
   'G01-07': [
-    c('¿Qué dos partes forman nueve?|Which two parts make nine?', '4 y 5|4 and 5', ['4 y 6|4 and 6', '3 y 5|3 and 5'], '4 + 5 = 9.|4 + 5 = 9.'),
-    e('¿Qué número falta en 4 + __ = 10?|Which number is missing in 4 + __ = 10?', 6, 'Diez menos cuatro deja seis lugares.|Ten minus four leaves six spaces.'),
+    c('¿Qué cuenta es verdadera?|Which calculation is true?', '9 = 4 + 5|9 = 4 + 5', ['9 = 4 + 6|9 = 4 + 6', '9 + 4 = 5|9 + 4 = 5'], 'Nueve es lo mismo que cuatro y cinco.|Nine is the same as four and five.'),
+    e('¿Qué número falta en 10 = 4 + __?|Which number is missing in 10 = 4 + __?', 6, 'Diez es lo mismo que cuatro y seis.|Ten is the same as four and six.'),
     e('¿Cuánto es 8 + 4? Completá diez primero.|What is 8 + 4? Make ten first.', 12, '4 = 2 + 2; 8 + 2 + 2 = 12.|4 = 2 + 2; 8 + 2 + 2 = 12.'),
     e('Hay nueve pasajeros y suben seis. Completá diez: ¿cuántos hay en total?|There are nine passengers and six board. Make ten: how many are there altogether?', 15, 'De los seis usamos uno; quedan cinco. 10 + 5 = 15.|We use one of the six; five remain. 10 + 5 = 15.'),
     c('Para 8 + 6, alguien escribe 10 + 6. ¿Qué olvidó?|For 8 + 6, someone writes 10 + 6. What did they forget?', 'Que usó dos del seis para completar diez|That they used two of the six to make ten', ['Nada: 10 + 6 está bien|Nothing: 10 + 6 is right', 'Que hay que sumar 8 + 10|That they must add 8 + 10'], 'Quedan cuatro, así que corresponde 10 + 4.|Four remain, so it should be 10 + 4.'),

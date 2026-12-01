@@ -144,7 +144,9 @@ export function runGradeOneTests() {
         assert(numbers.every(Number.isFinite));
         assert(numbers.every((n, i) => i === 0 || n > numbers[i - 1]), 'Track must increase from left to right');
       }
-      if (['sorting', 'people', 'cards'].includes(step.kind) && step.after && !adventure.id.startsWith('G01-08')) {
+      // A "?" revealed by the change (a missing number or the next piece) is not a rearrangement.
+      const reveals = step.rows.some(r => r.items.some(i => i['en-US'] === '?'));
+      if (['sorting', 'people', 'cards'].includes(step.kind) && step.after && !reveals && !adventure.id.startsWith('G01-08')) {
         const values = (rows: typeof step.rows) => rows.flatMap(r => r.items.map(i => i['en-US'])).sort();
         assert.deepEqual(values(step.rows), values(step.after), 'Rearranging must preserve objects');
       }

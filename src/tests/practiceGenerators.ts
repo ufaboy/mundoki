@@ -99,6 +99,7 @@ const PICTURE_ANSWER: Partial<Record<PracticeSkillId, (scene: NonNullable<Return
   'g1-count-hops': (scene) => String(scene.track!.target - scene.track!.start),
   'g1-unpaired': (scene) => String(scene.rows[0].items.length - scene.rows[1].items.length),
   'g1-other-basket': (scene) => String(scene.rows[1].items.length),
+  'g1-swap-ten': (scene) => text(scene.after![0].items[6]),
   'g1-left-outside': (scene) => String(scene.after![1].items.length),
   'g1-follow-rule': (scene) => text(scene.after![0].items[3]),
   'g1-day-changes': (scene) => String(scene.track!.target - scene.track!.start),
@@ -112,7 +113,7 @@ const PICTURE_ANSWER: Partial<Record<PracticeSkillId, (scene: NonNullable<Return
   'g1-more-votes': (scene) => (scene.rows[0].items.length > scene.rows[1].items.length ? 'El círculo' : 'El triángulo'),
   'g1-two-baskets': (scene) => {
     const [a, b] = scene.after!.map((row) => row.items.length);
-    return `${a} y ${b}`;
+    return `${a + b} = ${a} + ${b}`;
   },
   'g1-garland-next': (scene) => text(scene.after![0].items[scene.after![0].items.length - 1]),
   'g1-dance-next': (scene) => text(scene.after![0].items[scene.after![0].items.length - 1]),

@@ -464,7 +464,7 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
     const total = rng.nextInt(4, 10);
     const inA = rng.nextInt(1, total - 1);
     return {
-      prompt: both(`Hay ${total} pelotitas. En la canasta A pusimos ${inA}. ¿Cuántas van en la canasta B?`, `There are ${total} balls. We put ${inA} in basket A. How many go in basket B?`),
+      prompt: both(`Hay ${total} pelotitas. En la canasta A pusimos ${inA}. ¿Cuántas van en la canasta B? ${total} = ${inA} + ?`, `There are ${total} balls. We put ${inA} in basket A. How many go in basket B? ${total} = ${inA} + ?`),
       correct: same(total - inA), wrong: [], typed: true,
       hint: both(`Contá desde ${inA} hasta ${total}.`, `Count on from ${inA} to ${total}.`),
       explanation: both(`${inA} + ${total - inA} = ${total}: entran todas.`, `${inA} + ${total - inA} = ${total}: they all fit.`),
@@ -476,20 +476,21 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
     };
   },
 
-  // "8 and 2 fill the board. If they put 2 and 8, what happens?"
+  // "8 + 2 = 2 + ?" — "=" means "is worth the same as"; 10 (the result) is the usual slip.
   'g1-swap-ten': (rng) => {
     const a = rng.nextInt(1, 9);
+    const b = rng.nextInt(1, 10 - a);
+    const friend = rng.pick(FRIENDS);
     return {
-      prompt: both(`Ponen ${a} y ${10 - a} fichas y el tablero se llena. Si ponen ${10 - a} y ${a}, ¿qué pasa?`, `They put ${a} and ${10 - a} counters and the board fills. If they put ${10 - a} and ${a}, what happens?`),
-      correct: both('Se llena igual: son 10', 'It fills the same: that is 10'),
-      wrong: [both('Faltan fichas', 'Some counters are missing'), both('Sobran fichas', 'Some counters are left over')],
-      hint: both('Las fichas son las mismas. ¿Cambió cuántas hay?', 'They are the same counters. Did the number change?'),
-      explanation: both(`${a} + ${10 - a} = ${10 - a} + ${a} = 10: cambiar el orden no cambia el total.`, `${a} + ${10 - a} = ${10 - a} + ${a} = 10: changing the order does not change the total.`),
+      prompt: both(`Ponen ${a} y ${b} fichas. ${friend} pone las mismas al revés. ¿Qué número falta? ${a} + ${b} = ${b} + ?`, `They put ${a} and ${b} counters. ${friend} puts the same ones the other way round. Which number is missing? ${a} + ${b} = ${b} + ?`),
+      correct: same(a), wrong: [], typed: true,
+      hint: both(`Los dos lados tienen que valer lo mismo. ${a} y ${b} son ${a + b}; ¿${b} y cuánto son ${a + b}?`, `Both sides must be worth the same. ${a} and ${b} make ${a + b}; ${b} and how many make ${a + b}?`),
+      explanation: both(`${a} + ${b} = ${b} + ${a}: los dos lados valen ${a + b}.`, `${a} + ${b} = ${b} + ${a}: both sides are worth ${a + b}.`),
       scene: {
-        kind: 'groups', rows: [row('Primero', 'First', repeat(a, '●')), row('Después', 'Then', repeat(10 - a, '●'))],
-        after: [row('Primero', 'First', repeat(10 - a, '●')), row('Después', 'Then', repeat(a, '●'))],
-        intro: both('Otro turno en el tablero de diez.', 'Another turn on the ten-board.'),
-        reward: both('El tablero se llena de las dos maneras. ¡A jugar!', 'The board fills both ways. Let’s play!'),
+        kind: 'cards', rows: [row('Dos partes', 'Two parts', [String(a), '+', String(b), '=', String(b), '+', '?'])],
+        after: [row(`Los dos lados valen ${a + b}`, `Both sides are worth ${a + b}`, [String(a), '+', String(b), '=', String(b), '+', String(a)])],
+        intro: both('Otro turno en el tablero. Tocá «Ordenar» para ver los dos lados.', 'Another turn on the board. Tap “Put in order” to see both sides.'),
+        reward: both(`${a} + ${b} = ${b} + ${a}. ¡Los dos lados valen lo mismo!`, `${a} + ${b} = ${b} + ${a}. Both sides are worth the same!`),
       },
     };
   },

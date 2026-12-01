@@ -748,7 +748,8 @@ const G1_MAKERS = {
   'g1-two-baskets': (rng: Rng): Draft => {
     const total = rng.nextInt(5, 10);
     const first = rng.nextInt(1, total - 1);
-    const pair = (a: number, b: number) => both(`${a} y ${b}`, `${a} and ${b}`);
+    // Written with the total first (8 = 3 + 5): "=" means "is the same as", not "the answer comes next".
+    const pair = (a: number, b: number) => same(`${total} = ${a} + ${b}`);
     return {
       prompt: both(`Hay ${total} pelotitas para dos canastas. ¿Qué par sirve?`, `There are ${total} balls for two baskets. Which pair works?`),
       correct: pair(first, total - first),

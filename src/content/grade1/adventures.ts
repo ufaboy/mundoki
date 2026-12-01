@@ -143,7 +143,7 @@ export const GRADE_ONE_ADVENTURES: GradeOneAdventure[] = [
     'El juego de embocar necesita dos canastas con todas las pelotitas.|The toss game needs two baskets holding all the balls.'),
   adventure('G01-07-L02', 'Llenamos el tablero|Fill the board', 'playground',
     step('El tablero tiene 10 lugares, en dos filas de 5. Hay 6 fichas. Poné las que faltan.|The board has 10 spaces, in two rows of 5. There are 6 counters. Put in the missing ones.', 'groups', [], 'Con 4 fichas más el tablero está lleno. ¡A jugar!|With 4 more counters the board is full. Let’s play!', '10'),
-    step('En otro turno ponen 8 y 2. Probá cambiar el orden.|On another turn they put 8 and 2. Try swapping the order.', 'cards', [row('Dos partes|Two parts', ['8', '+', '2'])], 'El tablero se llena igual con 2 + 8.|The board fills just the same with 2 + 8.', '✓', [row('Las mismas partes|The same parts', ['2', '+', '8'])]),
+    step('En otro turno ponen 8 y 2. Leo las pone al revés. Tocá «Ordenar» para verlo.|On another turn they put 8 and 2. Leo puts them the other way round. Tap “Put in order” to see it.', 'cards', [row('Dos partes|Two parts', ['8', '+', '2', '=', '2', '+', '?'])], 'El tablero se llena igual: 8 + 2 = 2 + 8.|The board fills just the same: 8 + 2 = 2 + 8.', '=', [row('Los dos lados valen 10|Both sides are worth 10', ['8', '+', '2', '=', '2', '+', '8'])]),
     'Para jugar al tablero de diez, todos los lugares tienen que estar llenos.|To play the ten-board game, every space must be filled.'),
   adventure('G01-07-L03', 'Llenamos primero la caja|Fill the box first', 'playground',
     step('En la caja de 10 hay 9 fichas y llegan 3. Una completa la caja.|The 10-box has 9 counters and 3 arrive. One fills the box.', 'groups', [row('Caja|Box', [...copies(9), '□']), row('Llegan|Arriving', copies(3))], '10 en la caja y 2 al lado: 12 fichas.|10 in the box and 2 beside it: 12 counters.', '12', [row('Caja llena|Full box', copies(10)), row('Al lado|Beside it', copies(2))]),
@@ -163,7 +163,7 @@ export const GRADE_ONE_ADVENTURES: GradeOneAdventure[] = [
     'Juegan a la rana: cada salto tiene que seguir la misma regla.|They play frog: every hop must follow the same rule.'),
   adventure('G01-08-L03', '¡A bailar!|Let’s dance!', 'playground',
     step('Los pasos tienen números. El baile repite 1, 2, 3.|The steps have numbers. The dance repeats 1, 2, 3.', 'cards', [row('Regla: repetir 1, 2, 3|Rule: repeat 1, 2, 3', ['1', '2', '3', '?'])], 'Todos vuelven al paso 1 y empieza otra vuelta.|Everyone goes back to step 1 and starts another round.', '♫', [row('Baile|Dance', ['1', '2', '3', '1'])]),
-    step('Hay dos ideas. Cada una necesita una regla que explique todos sus pasos.|There are two ideas. Each needs a rule that explains every step.', 'cards', [row('Sumar uno|Add one', ['1', '2', '3', '4', '5']), row('Repetir|Repeat', ['1', '2', '3', '1', '2'])], 'Los amigos eligen una regla y bailan juntos.|The friends choose a rule and dance together.', '💃'),
+    step('Sol tiene otra idea: sumar uno. Seguí su regla.|Sol has another idea: add one. Follow that rule.', 'cards', [row('Regla de Sol: sumar uno|Sol’s rule: add one', ['1', '2', '3', '?'])], 'Con la regla dicha, todos siguen: 1, 2, 3, 4. ¡A bailar!|With the rule said aloud, everyone goes on: 1, 2, 3, 4. Let’s dance!', '💃', [row('Sigue|Next', ['1', '2', '3', '4'])]),
     'Para terminar en la plaza, los amigos inventan un baile.|To end the park visit, the friends invent a dance.'),
 
   // Place 4: the garden.

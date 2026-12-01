@@ -25,7 +25,7 @@ export const worldLessons = [
     'Reconocer figuras por sus bordes y lados.|Recognize shapes by their boundaries and sides.',
     'Buscá una forma redonda cerca tuyo.|Find a round shape near you.',
     'Para el cartel del jardín, la abuela recorta un círculo, un triángulo, un cuadrado y un rectángulo.|For the garden sign, Grandma cuts out a circle, a triangle, a square, and a rectangle.',
-    ['El círculo tiene un borde curvo. El triángulo tiene tres lados rectos.|A circle has a curved edge. A triangle has three straight sides.', 'El cuadrado tiene cuatro lados iguales y cuatro esquinas rectas.|A square has four equal sides and four square corners.', 'El rectángulo tiene cuatro esquinas rectas. El cuadrado es un rectángulo especial.|A rectangle has four square corners. A square is a special rectangle.'],
+    ['El círculo tiene un borde curvo. El triángulo tiene tres lados rectos.|A circle has a curved edge. A triangle has three straight sides.', 'El cuadrado tiene cuatro lados iguales y cuatro esquinas rectas.|A square has four equal sides and four square corners.', 'El rectángulo también tiene cuatro esquinas rectas, pero dos lados largos y dos cortos.|A rectangle also has four square corners, but two long sides and two short ones.'],
     ['○', '△', '□', '▭'], 'Mirá los lados y las esquinas, no solo el tamaño.|Look at sides and corners, not just size.',
     'Un triángulo girado sigue siendo un triángulo: conserva sus tres lados.|A turned triangle is still a triangle: it keeps its three sides.',
     'Dibujá dos triángulos diferentes y explicá qué tienen en común.|Draw two different triangles and explain what they share.',
