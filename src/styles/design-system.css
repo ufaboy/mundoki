@@ -2082,6 +2082,109 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   display: inline-flex;
 }
 
+/* "Build N": tap objects from the pile into the target (and back). */
+.mk-day__build {
+  display: grid;
+  gap: var(--mk-s3);
+}
+
+.mk-day__build .mk-label {
+  margin: 0;
+}
+
+.mk-day__pile,
+.mk-day__target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mk-s2);
+  min-height: calc(var(--mk-control) * 1.3);
+  padding: var(--mk-s3);
+  border: var(--mk-border) dashed var(--mk-line-strong);
+  border-radius: var(--mk-radius);
+}
+
+.mk-day__target {
+  border-style: solid;
+  background: var(--mk-sky-tint);
+}
+
+/* A ten-board: two rows of five places. */
+.mk-day__target--slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, calc(3.5 * var(--mk-rem))));
+  justify-content: center;
+}
+
+.mk-day__piece,
+.mk-day__slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.mk-day__piece {
+  padding: 0;
+  border: var(--mk-border) solid var(--mk-line-strong);
+  border-radius: var(--mk-radius-sm);
+  background: var(--mk-surface);
+  color: var(--mk-ink);
+  cursor: pointer;
+}
+
+.mk-day__piece:hover:not(:disabled) {
+  border-color: var(--mk-sky);
+  background: var(--mk-sky-tint);
+}
+
+.mk-day__piece.is-fixed {
+  border-style: dashed;
+  cursor: default;
+}
+
+.mk-day__slot {
+  color: var(--mk-line-strong);
+}
+
+.mk-day__build .mk-day__entry-box {
+  justify-content: center;
+}
+
+.mk-day__build.is-correct .mk-day__target {
+  border-color: var(--mk-leaf);
+  background: var(--mk-leaf-tint);
+}
+
+.mk-day__build.is-retry .mk-day__target {
+  border-color: var(--mk-coral);
+  background: var(--mk-coral-tint);
+}
+
+.mk-day__build.is-correct .mk-icon--correct,
+.mk-day__build.is-retry .mk-icon--retry {
+  display: block;
+}
+
+/* A choice with words and its own "listen" button beside it. */
+.mk-day__option {
+  display: flex;
+  align-items: center;
+  gap: var(--mk-s2);
+  min-width: 0;
+}
+
+.mk-day__option .mk-choice {
+  flex: 1;
+  min-width: 0;
+}
+
+.mk-day__listen {
+  flex: none;
+}
+
 /* Typed answer: one big box and a number pad the child taps (no phone keyboard needed). */
 .mk-day__entry {
   display: grid;

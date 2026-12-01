@@ -80,6 +80,22 @@ export interface PracticeScene {
   reward?: LocalizedText;
 }
 
+/**
+ * "Build N" (Grade 1): instead of naming a number, the child taps objects from a pile
+ * into a target (a pocket, a ten-board). The answer is how many they moved, checked
+ * like a typed number.
+ */
+export interface BuildSpec {
+  /** Objects in the pile, one string each (emoji or a shape). */
+  pile: string[];
+  /** Objects already in the target; they stay put. */
+  placed?: string[];
+  /** Places in the target (e.g. 10 on a ten-board); empty ones show as □. */
+  slots?: number;
+  from: LocalizedText;
+  to: LocalizedText;
+}
+
 export interface PracticeExercise {
   skill: PracticeSkillId;
   seed: number;
@@ -92,6 +108,8 @@ export interface PracticeExercise {
   input?: 'number';
   /** Shown after the typed number, e.g. "bloques". */
   unit?: LocalizedText;
+  /** The number is answered by moving objects instead of typing it. */
+  build?: BuildSpec;
   hint: LocalizedText;
   explanation: LocalizedText;
   scene?: PracticeScene;
@@ -221,6 +239,8 @@ export interface Draft {
   /** The child types the number in `correct`; `wrong` is then ignored. */
   typed?: boolean;
   unit?: LocalizedText;
+  /** With `typed`: the child builds the number by moving objects. */
+  build?: BuildSpec;
 }
 
 function build(skill: PracticeSkillId, seed: number, rng: Rng, draft: Draft): PracticeExercise {
@@ -229,7 +249,7 @@ function build(skill: PracticeSkillId, seed: number, rng: Rng, draft: Draft): Pr
     if (!Number.isInteger(value) || value < 0) throw new Error(`Practice "${skill}" (seed ${seed}) types a whole number, not "${draft.correct['es-AR']}".`);
     return {
       skill, seed, prompt: draft.prompt, options: [], answerIndex: value, input: 'number',
-      ...(draft.unit ? { unit: draft.unit } : {}), hint: draft.hint, explanation: draft.explanation,
+      ...(draft.unit ? { unit: draft.unit } : {}), ...(draft.build ? { build: draft.build } : {}), hint: draft.hint, explanation: draft.explanation,
       ...(draft.scene ? { scene: draft.scene } : {}),
     };
   }
@@ -479,7 +499,8 @@ const G1_MAKERS = {
 
   // "The numbers are on the page after {n}: which page?"
   'g1-next-page': (rng: Rng): Draft => {
-    const page = rng.nextInt(5, 89);
+    // Within 20: the tens lesson comes at the end of the day.
+    const page = rng.nextInt(2, 18);
     return {
       prompt: both(`Los teléfonos están en la página que sigue a la ${page}. ¿Qué página abrimos?`, `The phone numbers are on the page after ${page}. Which page do we open?`),
       correct: same(page + 1),
@@ -574,14 +595,16 @@ const G1_MAKERS = {
     const total = here + arriving;
     return {
       prompt: both(
-        `Había ${here} pájaros y ${arriving === 1 ? 'llega 1' : `llegan ${arriving}`}. ¿Cuántos montoncitos de alpiste hacen falta?`,
-        `There were ${here} birds and ${arriving} ${arriving === 1 ? 'arrives' : 'arrive'}. How many piles of seed are needed?`
+        `Había ${here} pájaros y ${arriving === 1 ? 'llega 1' : `llegan ${arriving}`}. Poné un montoncito de alpiste para cada pájaro.`,
+        `There were ${here} birds and ${arriving} ${arriving === 1 ? 'arrives' : 'arrive'}. Put down one pile of seed for each bird.`
       ),
       correct: same(total),
       typed: true,
+      // "Build N": one pile of seed per bird, from a bigger bag.
+      build: { pile: repeat(total + rng.nextInt(2, 3), '🌾'), from: both('Alpiste', 'Birdseed'), to: both('Para los pájaros', 'For the birds') },
       // Forgetting the ones arriving is the usual slip.
       wrong: [same(here), same(total + 1), same(total - 1)],
-      hint: both('Contá los que ya estaban y seguí con los que llegan.', 'Count the birds already there and keep going with the ones arriving.'),
+      hint: both('Poné un montoncito por cada pájaro: los que estaban y los que llegan.', 'Put down one pile for each bird: the ones already there and the ones arriving.'),
       explanation: both(`${here} + ${arriving} = ${total}: un montoncito por pájaro.`, `${here} + ${arriving} = ${total}: one pile for each bird.`),
       scene: {
         kind: 'groups',
@@ -740,17 +763,19 @@ const G1_MAKERS = {
     const filled = rng.nextInt(1, 9);
     const empty = 10 - filled;
     return {
-      prompt: both(`El tablero de diez tiene ${filled} fichas. ¿Cuántas faltan para llenarlo?`, `The ten-board has ${filled} counters. How many more fill it?`),
+      prompt: both(`El tablero de diez tiene ${filled} fichas. Poné las que faltan para llenarlo.`, `The ten-board has ${filled} counters. Put in the ones missing to fill it.`),
       correct: same(empty),
       typed: true,
+      // "Build N": fill the empty places; the board holds no more than ten.
+      build: { pile: repeat(empty + rng.nextInt(1, 3), '●'), placed: repeat(filled, '●'), slots: 10, from: both('Fichas', 'Counters'), to: both('Tablero de diez', 'Ten-board') },
       wrong: [same(empty + 1), same(empty - 1), same(filled)],
-      hint: both('Tocá los lugares vacíos del tablero, uno por uno.', 'Tap the empty spaces on the board, one at a time.'),
+      hint: both('Poné una ficha en cada lugar vacío. ¿Queda alguno?', 'Put a counter in each empty space. Is any left?'),
       explanation: both(`${filled} + ${empty} = 10.`, `${filled} + ${empty} = 10.`),
       scene: {
         kind: 'groups',
-        rows: [sceneRow('Tablero de diez', 'Ten-board', [...repeat(filled, '●'), ...repeat(empty, '□')])],
-        after: [sceneRow('Tablero lleno', 'Full board', repeat(10, '●'))],
-        intro: both('Otro turno en el tablero de diez.', 'Another turn on the ten-board.'),
+        // The board is the "build N" target, so the picture has no rows of its own.
+        rows: [],
+        intro: both('Otro turno en el tablero de diez. Poné las fichas que faltan.', 'Another turn on the ten-board. Put in the missing counters.'),
         reward: both(`Con ${empty} fichas más el tablero está lleno.`, `With ${empty} more counters the board is full.`),
       },
     };
@@ -802,8 +827,9 @@ const G1_MAKERS = {
 
   // "The frog hops by 5s and is on 15. Which stone next?"
   'g1-skip-count': (rng: Rng): Draft => {
-    const step = rng.pick([2, 5, 10]);
-    const first = rng.nextInt(0, step === 2 ? 6 : 4) * step;
+    // Within 20: hops by 2 from any stone, or by 5 from 0.
+    const step = rng.pick([2, 2, 5]);
+    const first = step === 2 ? rng.nextInt(0, 10) : 0;
     const stones = Array.from({ length: 5 }, (_, index) => first + index * step);
     const last = stones[3];
     return {

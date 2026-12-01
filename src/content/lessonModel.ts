@@ -1,4 +1,5 @@
 import type { LocalizedText } from '../math/core/types';
+import type { BuildSpec } from '../math/practice/generators';
 
 export const text = (value: string): LocalizedText => {
   const [es, en] = value.split('|');
@@ -24,6 +25,8 @@ export interface GradeOneCheck {
   value?: string;
   /** Unit shown after the typed number, e.g. "cm" or "gemas". */
   unit?: LocalizedText;
+  /** Grade 1 "build N": with input 'number', the child moves objects instead of typing. */
+  build?: BuildSpec;
 }
 
 // Alternate the answer position; the author always supplies the correct option first.
@@ -93,3 +96,9 @@ return function lesson(
 
 }
 export const lesson = createLessonFactory(1);
+
+/** "Build N" (Grade 1): the child moves `value` objects from the pile into the target. */
+export function build(prompt: string, value: number, explanation: string, spec: BuildSpec): GradeOneCheck {
+  if (spec.pile.length < value) throw new Error(`The pile needs at least ${value} objects: ${prompt}`);
+  return { ...entry(prompt, value, explanation), build: spec };
+}

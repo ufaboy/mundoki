@@ -107,17 +107,18 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
   // "{name} puts the sand toys in, counting 1, 2, 3. How many are in the pocket?"
   'g1-fill-pocket': (rng) => {
     const count = rng.nextInt(2, 6);
-    const sand = ['🐚', '⭐', '🦀', '🐚', '⭐', '🦀'].slice(0, count);
-    const said = Array.from({ length: count }, (_, i) => i + 1).join(', ');
+    const sand = ['🐚', '⭐', '🦀'];
+    const pile = Array.from({ length: count + rng.nextInt(2, 3) }, (_, i) => sand[i % sand.length]);
     return {
-      prompt: both(`{name} guarda los juguetes de arena y cuenta ${said}. ¿Cuántos hay en el bolsillo?`, `{name} puts the sand toys in and counts ${said}. How many are in the pocket?`),
+      prompt: both(`En el bolsillo entran ${count} juguetes. Guardá ${count}.`, `The pocket holds ${count} toys. Put in ${count}.`),
       correct: same(count), wrong: [], typed: true,
-      hint: both('Escuchá el último número que dijo {name}.', 'Listen for the last number {name} said.'),
-      explanation: both(`El último número que dijimos es el total: ${count}.`, `The last number we said is the total: ${count}.`),
+      build: { pile, from: both('Juguetes de arena', 'Sand toys'), to: both('Bolsillo', 'Pocket') },
+      hint: both(`Tocá un juguete por vez y contá en voz alta. Pará cuando digas ${count}.`, `Tap one toy at a time and count aloud. Stop when you say ${count}.`),
+      explanation: both(`El último número que decimos es el total: ${count}.`, `The last number we say is the total: ${count}.`),
       scene: {
-        kind: 'groups',
-        rows: [row('Dentro del bolsillo', 'Inside the pocket', sand), row('Afuera', 'Outside', [])],
-        intro: both('{name} llena el bolsillo, uno por uno.', '{name} fills the pocket, one by one.'),
+        // The pile and the pocket are the picture ("build N").
+        kind: 'groups', rows: [],
+        intro: both(`Otro bolsillo: entran ${count}. Tocá un juguete por vez para guardarlo.`, `Another pocket: it holds ${count}. Tap one toy at a time to put it in.`),
         reward: both(`La etiqueta del bolsillo dice ${count}.`, `The pocket label says ${count}.`),
       },
     };
@@ -236,7 +237,7 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
 
   // "Ana's number is on the page before 7. Which page?"
   'g1-page-before': (rng) => {
-    const page = rng.nextInt(3, 60);
+    const page = rng.nextInt(3, 19);
     const friend = rng.pick(FRIENDS);
     return {
       prompt: both(`El teléfono de ${friend} está en la página anterior a la ${page}. ¿Qué página es?`, `${friend}’s number is on the page before ${page}. Which page is it?`),
@@ -426,7 +427,7 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
 
   // "How do we check that 8 − 2 = 6?"
   'g1-check-difference': (rng) => {
-    const from = rng.nextInt(5, 12);
+    const from = rng.nextInt(5, 10);
     const back = rng.nextInt(1, 3);
     const ball = from - back;
     return {
@@ -519,8 +520,9 @@ export const G1_MAKERS_MORE: Record<GradeOneSkillId, (rng: Rng) => Draft> = {
 
   // "The frog went 3, 5, 7, 9. Which rule do we tell Teo?"
   'g1-name-rule': (rng) => {
-    const step = rng.pick([2, 3, 5, 10]);
-    const first = rng.nextInt(0, step === 10 ? 3 : 5);
+    // Within 20: the last stone is first + 3 × step.
+    const step = rng.pick([2, 3, 5]);
+    const first = rng.nextInt(0, 20 - 3 * step);
     const stones = Array.from({ length: 4 }, (_, i) => first + i * step);
     return {
       prompt: both(`La rana saltó ${stones.join(', ')}. ¿Qué regla le decimos a Teo?`, `The frog hopped ${stones.join(', ')}. Which rule do we tell Teo?`),

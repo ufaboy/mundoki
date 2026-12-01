@@ -38,7 +38,9 @@ if (!lesson || !adventure) throw new Error(`Missing Grade 1 mission: ${lessonId}
 const hints = getGradeOneHints(lesson.id);
 const { place, number: placeNumber } = dayPlaceOf(index);
 const next = GRADE_ONE_LESSONS[index + 1];
-const lastInPackage = !next || next.packageId !== lesson.packageId;
+// The chapter check goes with the last mission of its chapter in the day's order
+// ("Tens up to 100" comes late, so chapter 2 is not one run of missions).
+const lastInPackage = GRADE_ONE_LESSONS.filter((item) => item.packageId === lesson.packageId).at(-1)?.id === lesson.id;
 // Each challenge has a generator: a wrong answer brings a version with new numbers.
 const skills = GRADE_ONE_MISSION_SKILLS[lesson.id];
 if (!skills) throw new Error(`Missing Grade 1 generators: ${lessonId}`);
@@ -107,9 +109,11 @@ const icons = {
 
     {lesson.checks.map((check, i) => {
       const step = adventure.steps[i];
-      const scene = storySceneHtml(localizeScene(step, locale), locale);
+      // A "build N" challenge may have no picture of its own: the pile and target are the picture.
+      const scene = step.rows.some((row) => row.items.length > 0) ? storySceneHtml(localizeScene(step, locale), locale) : '';
+      const build = check.build && { ...check.build, from: check.build.from[locale], to: check.build.to[locale] };
       const answers = dayAnswerHtml(
-        { options: check.options.map((option) => option[locale]), input: check.input === 'number' ? 'number' : undefined, unit: check.unit?.[locale] },
+        { options: check.options.map((option) => option[locale]), input: check.input === 'number' ? 'number' : undefined, unit: check.unit?.[locale], build },
         locale,
         `day-question-${i}`
       );

@@ -1,4 +1,4 @@
-import { lesson as l, choice as c, entry as e } from './model';
+import { lesson as l, choice as c, entry as e, build as b, text } from './model';
 
 export const numberLessons = [
   // Place 1 of "A day with {name}" (getting ready at home). Each check is the
@@ -20,7 +20,7 @@ export const numberLessons = [
     ['∅ → 0', '🥪 🥪 → 2'], 'La misma lonchera, antes y después.|The same lunch box, before and after.',
     'Cero no significa que olvidamos contar: dice que no hay ninguno.|Zero does not mean we forgot to count: it says there are none.',
     'Mostrá un recipiente vacío y otro con dos objetos. Decí sus cantidades.|Show an empty container and one with two objects. State their quantities.',
-    [e('¿Cuántos juguetes hay dentro del bolsillo?|How many toys are inside the pocket?', 0, 'El bolsillo está vacío: hay cero juguetes. Los tres están afuera.|The pocket is empty: there are zero toys. The three are outside.'), e('{name} guarda los juguetes y cuenta 1, 2, 3. ¿Cuántos hay en el bolsillo?|{name} puts the toys in and counts 1, 2, 3. How many are in the pocket?', 3, 'El último número que dijimos es el total: 3.|The last number we said is the total: 3.')]),
+    [e('¿Cuántos juguetes hay dentro del bolsillo?|How many toys are inside the pocket?', 0, 'El bolsillo está vacío: hay cero juguetes. Los demás están afuera.|The pocket is empty: there are zero toys. The others are outside.'), b('En el bolsillo entran 4 juguetes. Guardá 4.|The pocket holds 4 toys. Put in 4.', 4, 'Uno, dos, tres, cuatro: el último número dice cuántos hay. En el bolsillo hay 4.|One, two, three, four: the last number tells how many. There are 4 in the pocket.', { pile: ['🐚', '⭐', '🦀', '🐚', '⭐', '🦀'], from: text('Juguetes de arena|Sand toys'), to: text('Bolsillo|Pocket') })]),
   l(1, 3, 'Mover no cambia cuántos hay|Moving does not change how many',
     'Mover los objetos y comprobar que sigue habiendo la misma cantidad.|Move the objects and check that there are still just as many.',
     'Contá cuatro fichas una sola vez.|Count four counters once each.',
@@ -56,7 +56,7 @@ export const numberLessons = [
     ['10','10','10','★ ★ ★ ★','34'], 'Cada tarjeta 10 es una hoja de diez figuritas.|Each 10 card is a sheet of ten stickers.',
     '34 no es 3 + 4: el 3 dice tres hojas de diez.|34 is not 3 + 4: the 3 means three sheets of ten.',
     'Dibujá paquetes y unidades para 42. Explicá qué representa el 4.|Draw packs and ones for 42. Explain what the 4 represents.',
-    [e('La caja que queda en casa tiene cinco hojas y dos sueltas. ¿Qué número va en la etiqueta?|The box staying home has five sheets and two loose ones. Which number goes on the label?', 52, 'Cinco hojas son 50; 50 + 2 = 52.|Five sheets are 50; 50 + 2 = 52.'), e('Otra caja tiene cuatro hojas y ninguna suelta. ¿Qué número va en la etiqueta?|Another box has four sheets and no loose ones. Which number goes on the label?', 40, 'El 4 dice cuatro hojas de diez; el 0 dice que no hay sueltas.|The 4 means four sheets of ten; the 0 says there are no loose ones.')]),
+    [e('La caja grande tiene cinco hojas de diez y dos sueltas. ¿Qué número va en la etiqueta?|The big box has five sheets of ten and two loose ones. Which number goes on the label?', 52, 'Cinco hojas son 50; 50 + 2 = 52.|Five sheets are 50; 50 + 2 = 52.'), e('La caja de la abuela tiene cuatro hojas y ninguna suelta. ¿Qué número va en la etiqueta?|Grandma’s box has four sheets and no loose ones. Which number goes on the label?', 40, 'El 4 dice cuatro hojas de diez; el 0 dice que no hay sueltas.|The 4 means four sheets of ten; the 0 says there are no loose ones.')]),
   l(3, 1, 'Más, menos o igual|More, fewer, or equal',
     'Comparar cantidades emparejando objetos.|Compare quantities by pairing objects.',
     'Poné un objeto al lado de otro.|Place one object beside another.',

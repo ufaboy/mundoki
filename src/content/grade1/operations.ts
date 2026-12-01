@@ -1,4 +1,4 @@
-import { lesson as l, choice as c, entry as e } from './model';
+import { lesson as l, choice as c, entry as e, build as b, text } from './model';
 
 // Place 3 of "A day with {name}": playing in the park.
 // Each check is the story step of its episode in adventures.ts (same index).
@@ -11,7 +11,7 @@ export const operationLessons = [
     ['🐦 🐦 🐦 🐦', '+ 🐦 🐦', '= 6'], 'Las que estaban y las que llegan.|The ones already there and the ones arriving.',
     'Las dos nuevas no reemplazan a las cuatro: se juntan con ellas.|The two new ones do not replace the four: they join them.',
     'Tenés tres lápices y recibís dos. Dibujá lo que cambia.|You have three pencils and receive two. Draw what changes.',
-    [e('Había 5 pájaros y llega 1. ¿Cuántos montoncitos de alpiste pone {name}?|There were 5 birds and 1 arrives. How many piles of seed does {name} put down?', 6, 'Uno más que 5 es 6: un montoncito por pájaro.|One more than 5 is 6: one pile for each bird.'), c('Había 5 pájaros y llegó 1. ¿Qué cuenta anota {name}?|There were 5 birds and 1 arrived. Which calculation does {name} write?', '5 + 1 = 6|5 + 1 = 6', ['5 − 1 = 4|5 − 1 = 4', '1 + 1 = 2|1 + 1 = 2'], 'Cuando llegan más, la cantidad crece: usamos +.|When more arrive, the number grows: we use +.')]),
+    [b('Había 5 pájaros y llega 1. Poné un montoncito de alpiste para cada pájaro.|There were 5 birds and 1 arrives. Put down one pile of seed for each bird.', 6, 'Uno más que 5 es 6: un montoncito por pájaro.|One more than 5 is 6: one pile for each bird.', { pile: ['🌾', '🌾', '🌾', '🌾', '🌾', '🌾', '🌾', '🌾', '🌾'], from: text('Alpiste|Birdseed'), to: text('Para los pájaros|For the birds') }), c('Había 5 pájaros y llegó 1. ¿Qué cuenta anota {name}?|There were 5 birds and 1 arrived. Which calculation does {name} write?', '5 + 1 = 6|5 + 1 = 6', ['5 − 1 = 4|5 − 1 = 4', '1 + 1 = 2|1 + 1 = 2'], 'Cuando llegan más, la cantidad crece: usamos +.|When more arrive, the number grows: we use +.')]),
   l(5, 2, 'Juntamos dos grupos|Joining two groups',
     'Sumar dos grupos sin contar objetos dos veces.|Add two groups without counting objects twice.',
     'Mostrá dos objetos y después tres.|Show two objects, then three.',
@@ -74,7 +74,7 @@ export const operationLessons = [
     ['● ● ● ● ●', '● ● □ □ □'], 'Los cuadrados son los lugares vacíos del tablero de diez.|The squares are the empty spaces on the ten-board.',
     'Contá los lugares vacíos, no todo el tablero otra vez.|Count the empty spaces, not the whole board again.',
     'Construí las parejas de diez que empiezan por 6, 8 y 9.|Build the pairs to ten that start with 6, 8, and 9.',
-    [e('El tablero de diez tiene 6 fichas. ¿Cuántas faltan para llenarlo?|The ten-board has 6 counters. How many more fill it?', 4, '6 lugares llenos dejan 4 vacíos: 6 + 4 = 10.|6 filled spaces leave 4 empty: 6 + 4 = 10.'), c('En otro turno ponen 8 y 2 y el tablero se llena. Si ponen 2 y 8, ¿qué pasa?|On another turn they put 8 and 2 and the board fills. If they put 2 and 8, what happens?', 'Se llena igual: son 10|It fills the same: that is 10', ['Faltan fichas|Some counters are missing', 'Sobran fichas|Some counters are left over'], 'Cambiar el orden no cambia el total: 10.|Changing the order does not change the total: 10.')]),
+    [b('El tablero de diez tiene 6 fichas. Poné las que faltan para llenarlo.|The ten-board has 6 counters. Put in the ones missing to fill it.', 4, '6 lugares llenos dejan 4 vacíos: 6 + 4 = 10.|6 filled spaces leave 4 empty: 6 + 4 = 10.', { pile: ['●', '●', '●', '●', '●', '●', '●'], placed: ['●', '●', '●', '●', '●', '●'], slots: 10, from: text('Fichas|Counters'), to: text('Tablero de diez|Ten-board') }), c('En otro turno ponen 8 y 2 y el tablero se llena. Si ponen 2 y 8, ¿qué pasa?|On another turn they put 8 and 2 and the board fills. If they put 2 and 8, what happens?', 'Se llena igual: son 10|It fills the same: that is 10', ['Faltan fichas|Some counters are missing', 'Sobran fichas|Some counters are left over'], 'Cambiar el orden no cambia el total: 10.|Changing the order does not change the total: 10.')]),
   l(7, 3, 'Llegamos primero a diez|Making ten first',
     'Llenar primero un grupo de diez para sumar.|Make a group of ten first to help us add.',
     '¿Cuánto le falta a 8 para llegar a 10?|How many does 8 need to reach 10?',

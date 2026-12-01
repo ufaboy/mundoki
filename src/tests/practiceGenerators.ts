@@ -79,13 +79,11 @@ const PICTURE_ANSWER: Partial<Record<PracticeSkillId, (scene: NonNullable<Return
   'g1-take-away': (scene) => String(scene.after![0].items.length),
   'g1-missing-stickers': (scene) => String(count(scene.rows[0].items, '□')),
   'g1-step-back': (scene) => text(scene.rows[0].items[scene.track!.target]),
-  'g1-fill-ten': (scene) => String(count(scene.rows[0].items, '□')),
   'g1-make-ten-add': (scene) => String(count(scene.rows[0].items, '●') + scene.rows[1].items.length),
   'g1-skip-count': (scene) => text(scene.rows[0].items[scene.track!.target]),
   'g1-measure-blocks': (scene) => String(scene.rows[0].items.length),
   // Second challenges (gradeOne.ts).
   'g1-recount': (scene) => String(scene.rows[0].items.length),
-  'g1-fill-pocket': (scene) => String(scene.rows[0].items.length),
   'g1-sheets-and-loose': (scene) => String(scene.rows[0].items.length === 2 ? 20 : (scene.after ?? scene.rows)[1].items.length),
   'g1-full-tens': (scene) => String(scene.rows[0].items.length * 10),
   'g1-page-before': (scene) => text(scene.rows[0].items[scene.track!.target]),
@@ -145,6 +143,14 @@ for (const skill of skills) {
     for (const text of [exercise.prompt, exercise.hint, exercise.explanation, ...exercise.options]) {
       if (!text['es-AR'] || !text['en-US']) fail(`${where}: missing translation`);
       if (/NaN|undefined|-\d|\{(?!name\})/.test(text['es-AR'] + text['en-US'])) fail(`${where}: broken text "${text['es-AR']}"`);
+    }
+    // "Build N": the pile holds enough objects, and a board leaves exactly the answer's places empty.
+    if (exercise.build) {
+      if (!typed) fail(`${where}: "build N" answers a number`);
+      if (exercise.build.pile.length < exercise.answerIndex) fail(`${where}: the pile is too small`);
+      const empty = exercise.build.slots === undefined ? undefined : exercise.build.slots - (exercise.build.placed?.length ?? 0);
+      if (empty !== undefined && empty !== exercise.answerIndex) fail(`${where}: the board shows ${empty} empty places, but ${exercise.answerIndex} is marked`);
+      if (skill === 'g1-fill-pocket' && !exercise.prompt['es-AR'].includes(`Guardá ${exercise.answerIndex}.`)) fail(`${where}: the pocket asks for another number`);
     }
     for (const option of exercise.options) if (/\{name\}/.test(option['es-AR'] + option['en-US'])) fail(`${where}: options are not personalized`);
     if (JSON.stringify(generatePractice(skill, seed)) !== JSON.stringify(exercise)) fail(`${where}: not deterministic`);

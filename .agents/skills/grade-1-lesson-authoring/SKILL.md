@@ -13,6 +13,7 @@ Use this skill together with `.agents/skills/lesson-authoring/SKILL.md` for ever
 
 - Do not assume prior formal schooling or fluency with written arithmetic. Begin from what the learner can see, move, group, compare, or count.
 - Build number work gradually: start within 10 and 20, then extend toward 100 as readiness and the specific lesson sequence allow. Do not make 100 a prerequisite for every topic.
+- **Day order ≠ plan order.** `GRADE_ONE_LESSONS` (`src/content/grade1/index.ts`) keeps lesson ids but moves "Tens up to 100" (G01-02-L03) to the end of the day, back home after the album stories. Every mission before it, its pictures, and its generators stay within 20 (checked in `src/tests/gradeOneSuite.ts`). Ids never change: saved progress uses them.
 - Keep one main mathematical idea and one observable goal per micro-lesson. The plan suggests about 8–12 minutes for a digital lesson; hands-on activities may take longer.
 - Respect the planned progression: counting and quantity, numerals and place value, comparison and order, position, meaningful addition and subtraction, part–whole relationships, patterns, spatial language and shapes, length, time, pictorial data, then integrated problem solving.
 
@@ -31,7 +32,8 @@ Use this skill together with `.agents/skills/lesson-authoring/SKILL.md` for ever
 - Let the learner respond by counting, choosing a picture, moving or grouping objects, drawing, or selecting a number sentence. Do not require a long written explanation when a picture or demonstration can show the reasoning.
 - Give hints that direct attention to the next action (for example, pair objects or count empty spaces), without stating the answer. After success, connect the explanation to what the learner did.
 - **Answer format (never two options: pressing both passes).** When the answer is a number the child counts or works out, use `entry()` (typed on the mission's number pad). Otherwise use `choice()` with exactly three options; each wrong option is a likely counting, operation, or reasoning error a six-year-old makes, never an absurd one ("count faster", "the color of the table"). Prefer asking the child to *do* the mathematics (how many really, which is in the middle, how many hops) over choosing an explanation.
-- Options are drawn without the hero component, so they must not contain `{name}`.
+- **Build N** (`build()` in `src/content/lessonModel.ts`): for "give me N" tasks the child taps objects from a pile into a target; the answer is how many they moved (checked like a typed number). Use it when making a set is the skill (filling a pocket, one per bird, filling a ten-board with `slots: 10` and `placed`). The pile must hold more than the answer; show no counter. Its episode step may have no rows: the pile and target are the picture. Its generator returns `build` too. Used in G01-01-L02 #2, G01-05-L01 #1, G01-07-L02 #1.
+- Options are drawn without the hero component, so they must not contain `{name}`. Options with words get a "listen" button each (`src/lib/dayAnswers.ts`); keep them short and easy to hear.
 - Use small, purposeful number ranges in distractors. Wrong choices should reveal a likely counting or operation error without introducing unnecessary reading difficulty.
 
 ## Story and language
@@ -58,9 +60,9 @@ Use this skill together with `.agents/skills/lesson-authoring/SKILL.md` for ever
 
 **Objects** are emoji the child can tap: toys 🚗 🧸 ⚽ 🤖 ⛵, sand toys 🐚 ⭐ 🦀 (molds), crayons 🖍️ with one dot ● each, balloons 🎈, sun hats 🧢, friends 🙂, stickers ★, sheets of ten shown as a 10-dot strip, phone notebook pages as numbered cards.
 
-**Places and missions** (`DAY_PLACES` in `src/content/grade1/day.ts`): home 1–9, friends 10–11, park 12–23, garden 24–31, back home 32–35.
+**Places and missions** (`DAY_PLACES` in `src/content/grade1/day.ts`): home 1–8, friends 9–10, park 11–22, garden 23–30, back home 31–35 (G01-02-L03 is mission 34).
 
-### Place 1 — Nos preparamos / Getting ready (G01-01 … G01-03)
+### Place 1 — Nos preparamos / Getting ready (G01-01 … G01-03, without G01-02-L03)
 
 | Lesson | Need | Check 1 → result | Check 2 → result |
 |---|---|---|---|
@@ -69,7 +71,6 @@ Use this skill together with `.agents/skills/lesson-authoring/SKILL.md` for ever
 | G01-01-L03 Moving does not change how many | The toy scoop is behind 4 molds; {name} spreads them to reach it. Example: 3 cups moved apart are still 3. | After spreading, how many molds? (4) → scoop reached; still 4 molds go in. | What happened to the number? (still 4; not “more: longer row”, not “fewer: gaps”) → the bag gets 4 molds. |
 | G01-02-L01 Quantity, dots, numeral | Each box gets a number label so nothing is lost. Example: 3 snack cookies → ●●● → 3. | Crayon box with ●●●●: which number? (4) → "4" on the crayon box. | What does the 6 on the other box tell? (how many; not “add 6”, not “the last crayon’s place”) → both boxes labelled. |
 | G01-02-L02 Ten and some more | Sticker gifts for friends. Example: 1 sheet + 2 loose = 12. | 1 sheet of 10 + 7 loose: how many? (17) → Leo's gift is labelled 17. | Two full sheets: how many? (20, typed) → Ana's gift labelled 20. |
-| G01-02-L03 Tens to 100 | The sticker box that stays at home is labelled too. Example: 3 sheets + 4 = 34. | 5 sheets + 2 loose: which number? (52) → box label 52. | Four sheets, none loose: which label? (40, typed) → box label 40. |
 | G01-03-L01 Compare by pairing | {name} takes a balloon for each friend. Example: 5 cups and 3 plates paired. | 4 balloons, 7 friends: which is fewer? (balloons) → {name} blows up 3 more. | 7 hats, 7 friends: enough? (yes, none left over) → ready for the park. |
 | G01-03-L02 Before and after | The friends' phone notebook. Example: page 8 is between 7 and 9. | Friends' numbers are on the page after 19. Which page? (20) → notebook opens at 20. | Ana is on the page before 7: which page? (6, typed) → tab placed on 6. |
 | G01-03-L03 Order numbers | {name} calls friends in page order, front to back, so nobody is skipped. Example: cards 9, 3, 6 → 3, 6, 9. | Call cards 8, 2, 5: which row is in order? (2, 5, 8) → calls go 2, 5, 8. | Cards 9, 4, 7 in order: which is in the middle? (7, typed) → everyone is called; meet at the park. |
@@ -81,7 +82,7 @@ Use this skill together with `.agents/skills/lesson-authoring/SKILL.md` for ever
 | 2 Con los amigos (G01-04) | Count the friends at the gate → one juice each; a swap keeps 5. The friend in fourth place carries the walk flag; “five friends” vs “the fifth friend”. |
 | 3 ¡A jugar! (G01-05 … G01-08) | One pile of seed per bird (birds arrive); signs for the sand town (2 + 5, order swapped); hopscotch to the pebble on 7, then how many hops from 2 to 5; take barriers off the toy road; stickers missing from an album row and unpaired stickers; fetch the ball 2 tiles back and check by moving forward; 8 balls in two baskets, then how many go in basket B; fill the ten-board; fill the 10-box first; garland pattern; frog hops +2 and telling a new friend the rule; a dance that repeats 1, 2, 3. |
 | 4 El jardín (G01-09 … G01-12) | The cup between book and ball at the picnic, agreeing on a viewpoint; route on the map from the house to the garden (two orders); triangle roof and turned square for the garden sign; ball/die/can town (sphere, cube); ribbon B for the big gift, then a moved ribbon that only looks longer; 5-block bridge strip and gaps; planting order and the step card; the day after Sunday and day changes to Thursday’s visit. |
-| 5 De vuelta (G01-13, G01-14) | Put pieces away by shape, then by size; vote for the photo decoration and count all the votes; album stories (Leo gives 2, Sol receives 5); at home Grandma checks the morning list with two ways of counting (who is right?) — everything came back. |
+| 5 De vuelta (G01-13, G01-14) | Put pieces away by shape, then by size; vote for the photo decoration and count all the votes; album stories (Leo gives 2, Sol receives 5); the big sticker box gets its label (G01-02-L03, tens to 100: 5 sheets + 2 loose → 52; Grandma’s box of 4 sheets → 40); at home Grandma checks the morning list with two ways of counting (who is right?) — everything came back. |
 
 ## Grade 1 completion check
 

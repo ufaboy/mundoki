@@ -53,7 +53,8 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
     speech.textContent = heroText(template);
   };
   const part = <T extends HTMLElement>(question: HTMLElement, name: string) => question.querySelector<T>(`[data-day-${name}]`)!;
-  const controls = (question: HTMLElement) => [...part(question, 'answers').querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')];
+  // Answer controls only: an option's "listen" button keeps working after the answer.
+  const controls = (question: HTMLElement) => [...part(question, 'answers').querySelectorAll<HTMLButtonElement | HTMLInputElement>('button:not([data-speak]), input')];
   const setDisabled = (question: HTMLElement, disabled: boolean) => controls(question).forEach((control) => { control.disabled = disabled; });
 
   const wireScene = (question: HTMLElement, index: number) => {
@@ -115,19 +116,25 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
     delete question.dataset.solved;
 
     part(question, 'title').textContent = heroText(exercise.prompt[locale]);
+    const build = exercise.build && { ...exercise.build, from: exercise.build.from[locale], to: exercise.build.to[locale] };
     part(question, 'answers').innerHTML = dayAnswerHtml(
-      { options: exercise.options.map((option) => heroText(option[locale])), input: exercise.input, unit: exercise.unit?.[locale] },
+      { options: exercise.options.map((option) => heroText(option[locale])), input: exercise.input, unit: exercise.unit?.[locale], build },
       locale,
       `day-question-${index}`
     );
     bindAnswers(question, index);
+    // The new options have their own "listen" buttons.
+    void initListenButtons(part(question, 'answers'));
     part(question, 'hint-text').textContent = heroText(exercise.hint[locale]);
     part(question, 'explanation-text').textContent = heroText(exercise.explanation[locale]);
     part(question, 'hint').hidden = !withHint;
     part(question, 'explanation').hidden = true;
     if (exercise.scene) {
-      part(question, 'scene').innerHTML = storySceneHtml(localizeScene(exercise.scene, locale), locale);
-      wireScene(question, index);
+      // A "build N" version may have no picture of its own: the pile and target are the picture.
+      const drawn = exercise.scene.rows.some((row) => row.items.length > 0);
+      part(question, 'scene').innerHTML = drawn ? storySceneHtml(localizeScene(exercise.scene, locale), locale) : '';
+      delete scenes[index];
+      if (drawn) wireScene(question, index);
       if (exercise.scene.intro) part(question, 'step-text').textContent = heroText(exercise.scene.intro[locale]);
       if (exercise.scene.reward) question.dataset.reward = exercise.scene.reward[locale];
     }
@@ -156,11 +163,44 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
     else fail(question, index, chosen);
   };
 
+  /** "Build N": a tap moves an object between the pile and the target; "Done" counts the moved ones. */
+  function bindBuild(question: HTMLElement, index: number, form: HTMLFormElement) {
+    const pile = form.querySelector<HTMLElement>('[data-day-pile]')!;
+    const target = form.querySelector<HTMLElement>('[data-day-target]')!;
+    const slotted = target.querySelector('[data-day-slot]') !== null;
+    form.querySelectorAll<HTMLButtonElement>('[data-day-piece]').forEach((piece) => {
+      piece.addEventListener('click', () => {
+        form.classList.remove('is-retry');
+        if (piece.parentElement === pile) {
+          const slot = target.querySelector('[data-day-slot]');
+          if (slotted && !slot) return; // the board is full
+          if (slot) slot.replaceWith(piece);
+          else target.append(piece);
+        } else {
+          pile.append(piece);
+          if (slotted) target.insertAdjacentHTML('beforeend', '<span class="mk-day__slot" data-day-slot aria-hidden="true">□</span>');
+        }
+        piece.focus();
+      });
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const moved = target.querySelectorAll('[data-day-piece]').length;
+      if (!moved) {
+        status.textContent = es ? 'Tocá los objetos de arriba para ponerlos abajo.' : 'Tap the objects at the top to put them below.';
+        return;
+      }
+      answer(question, index, moved, form);
+    });
+  }
+
   function bindAnswers(question: HTMLElement, index: number) {
     const holder = part(question, 'answers');
     holder.querySelectorAll<HTMLButtonElement>('[data-day-answer]').forEach((button) => {
       button.addEventListener('click', () => answer(question, index, Number(button.dataset.dayAnswer), button));
     });
+    const builder = holder.querySelector<HTMLFormElement>('[data-day-build]');
+    if (builder) bindBuild(question, index, builder);
     const form = holder.querySelector<HTMLFormElement>('[data-day-entry]');
     if (!form) return;
     const input = form.querySelector<HTMLInputElement>('[data-day-entry-input]')!;

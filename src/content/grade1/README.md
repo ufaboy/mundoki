@@ -4,7 +4,7 @@
 
 The 30 shared Tomi story episodes show a worked example before the game. `hints.ts` provides two bilingual action hints per episode; these are separate from the answer explanations shown after success. Child-facing prompts use concrete actions and objects; adult guidance remains in expandable sections.
 
-Implements the 14 Grade 1 packages from `lesson-creation-plan.md`: 35 lessons, each with es-AR and en-US content. `numbers.ts` covers packages 01–04, `operations.ts` covers 05–08, and `world.ts` covers 09–14. `index.ts` assembles the catalog, prerequisites, and final project. Astro's `gradeOneLessons` collection validates the content and builds 70 localized lesson pages.
+Implements the 14 Grade 1 packages from `lesson-creation-plan.md`: 35 lessons, each with es-AR and en-US content. `numbers.ts` covers packages 01–04, `operations.ts` covers 05–08, and `world.ts` covers 09–14. `index.ts` assembles the catalog in the order of the day ("Tens up to one hundred", G01-02-L03, comes near the end; missions before it stay within 20), prerequisites, and final project. Astro's `gradeOneLessons` collection validates the content and builds 70 localized lesson pages.
 
 Each lesson has an observable objective, an oral/action-based entry check, a story, a visual scene, three worked steps, a misconception, two guided questions, and an open exit task with adult review guidance. The 14 package assessments contain five fresh items each: recognition, two procedural items, application, and reasoning. There are 140 authored questions in total, each translated into both locales; numbers are typed and the rest have three options.
 

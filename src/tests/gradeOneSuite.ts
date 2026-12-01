@@ -8,6 +8,7 @@ import { getGradeOneHints } from '../content/grade1/hints';
 import { moveOnMap } from '../lib/storyScene';
 import { generatePractice, GRADE_ONE_MISSION_SKILLS } from '../math/practice/generators';
 import { resolveMissionAttempt } from '../lib/server/missionAttempts';
+import { dayAnswerHtml } from '../lib/dayAnswers';
 
 export function runGradeOneTests() {
   const counts = [3, 3, 3, 2, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2];
@@ -46,6 +47,17 @@ export function runGradeOneTests() {
       for (const option of check.options) assert(!option[locale].includes('{name}'), `${where}: options cannot use {name}`);
     }
   }
+  // A child who cannot read yet can hear every option that has words.
+  for (const lesson of GRADE_ONE_LESSONS) {
+    for (const check of lesson.checks.filter(c => !c.input)) {
+      for (const locale of ['es-AR', 'en-US'] as const) {
+        const texts = check.options.map(o => o[locale]);
+        const html = dayAnswerHtml({ options: texts }, locale, 'q');
+        const listens = (html.match(/data-speak=/g) ?? []).length;
+        assert.equal(listens, texts.some(t => /\p{L}{2}/u.test(t)) ? texts.length : 0, `${lesson.id}: one listen button per option with words`);
+      }
+    }
+  }
   // The right option must not always sit in the same place.
   const positions = checks.filter(check => !check.input).map(check => check.answer);
   for (const position of [0, 1, 2]) assert(positions.filter(p => p === position).length >= positions.length / 6, `Answer position ${position} is too rare`);
@@ -58,6 +70,7 @@ export function runGradeOneTests() {
         const version = generatePractice(skills[index], seed);
         assert(version.scene, `${lesson.id} #${index}: a version redraws the picture`);
         assert.equal(version.input === 'number', check.input === 'number', `${lesson.id} #${index}: versions answer the same way as the mission (${skills[index]})`);
+        assert.equal(Boolean(version.build), Boolean(check.build), `${lesson.id} #${index}: versions build when the mission builds (${skills[index]})`);
       }
       // The server re-creates a version from (skill, seed) and checks a typed number or an option.
       const version = generatePractice(skills[index], 7);
@@ -114,8 +127,10 @@ export function runGradeOneTests() {
       }
     });
     assert.equal(adventure.steps.length, 2);
-    for (const step of adventure.steps) {
-      assert(step.rows.length > 0);
+    const lessonChecks = GRADE_ONE_LESSONS.find(item => item.id === adventure.id)!.checks;
+    for (const [stepIndex, step] of adventure.steps.entries()) {
+      // A "build N" challenge may draw no picture: its pile and target are the picture.
+      assert(step.rows.length > 0 || lessonChecks[stepIndex].build, `${adventure.id}: a picture for every challenge`);
       if (step.kind === 'route') assert.equal(step.rows[0].items.length, 9);
       if (step.kind === 'track') {
         const numbers = step.rows[0].items.map(i => Number(i['en-US']));
@@ -125,6 +140,25 @@ export function runGradeOneTests() {
       if (['sorting', 'people', 'cards'].includes(step.kind) && step.after && !adventure.id.startsWith('G01-08')) {
         const values = (rows: typeof step.rows) => rows.flatMap(r => r.items.map(i => i['en-US'])).sort();
         assert.deepEqual(values(step.rows), values(step.after), 'Rearranging must preserve objects');
+      }
+    }
+  }
+  // Tens up to 100 comes at the end of the day; every mission before it stays within 20.
+  const tensAt = GRADE_ONE_LESSONS.findIndex(l => l.id === 'G01-02-L03');
+  assert(tensAt > GRADE_ONE_LESSONS.findIndex(l => l.id === 'G01-14-L01'), 'Tens up to 100 comes after adding and subtracting');
+  assert.deepEqual(GRADE_ONE_LESSONS.map(l => l.order), GRADE_ONE_LESSONS.map((_, i) => i + 1), 'Lesson order follows the day');
+  const biggest = (texts: string[]) => Math.max(0, ...texts.flatMap(t => (t.match(/\d+/g) ?? []).map(Number)));
+  for (const lesson of GRADE_ONE_LESSONS.slice(0, tensAt)) {
+    const authored = lesson.checks.flatMap(check => [check.prompt['es-AR'], ...check.options.map(o => o['es-AR']), String(check.answer)]);
+    assert(biggest(authored) <= 20, `${lesson.id}: numbers within 20 before the tens lesson`);
+    const adventure = GRADE_ONE_ADVENTURES.find(a => a.id === lesson.id)!;
+    assert(biggest(adventure.steps.flatMap(step => [...step.rows, ...(step.after ?? [])].flatMap(r => r.items.map(i => i['es-AR'])))) <= 20, `${lesson.id}: pictures within 20`);
+    for (const skill of GRADE_ONE_MISSION_SKILLS[lesson.id]) {
+      for (let seed = 1; seed <= 300; seed++) {
+        const version = generatePractice(skill, seed);
+        const items = [...(version.scene?.rows ?? []), ...(version.scene?.after ?? [])].flatMap(r => r.items.map(i => typeof i === 'string' ? i : i['es-AR']));
+        const texts = [version.prompt['es-AR'], ...version.options.map(o => o['es-AR']), ...items, version.input === 'number' ? String(version.answerIndex) : ''];
+        assert(biggest(texts) <= 20, `${skill} seed ${seed}: numbers within 20 before the tens lesson`);
       }
     }
   }

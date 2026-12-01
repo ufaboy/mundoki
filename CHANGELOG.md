@@ -10,6 +10,9 @@ Release notes describe user-facing and product impact — never include secrets,
 - After a wrong answer in a Grade 1 mission, Átomo brings the same challenge with new numbers and a new picture, with the hint open, so pressing every button in turn no longer works. "New numbers" now works on both challenges of every mission.
 - Several Grade 1 second challenges now ask the child to do the mathematics instead of choosing an explanation: how many toys there really are after a double count, which card is in the middle, how many hops from one square to another, how many go in the other basket, how many votes in all.
 - The five-question Grade 1 chapter checks use typed numbers and three options as well.
+- "Build N" in Grade 1: in three missions the child shows a number by doing it, tapping objects from a pile into a target (4 sand toys into the pocket, one pile of seed for each bird, the counters missing on the ten-board). There is no counter on screen: the child counts what they move. New versions after a mistake work the same way.
+- Every Grade 1 answer with words has its own "listen" button, so a child who cannot read yet hears each option before choosing (numbers and shapes need none). It uses the device's own voice, like the other read-aloud buttons.
+- Grade 1 order: "Tens up to one hundred" now comes at the end of the day, back home, where the child labels the big sticker box, after adding and subtracting. Every mission before it stays within 20, including the numbers in "new numbers".
 
 ## [2.10.4] - 2026-11-30
 
