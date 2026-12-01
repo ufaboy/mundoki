@@ -104,12 +104,14 @@ export function resolveMissionAttempt(item: Record<string, unknown>, studentId: 
   }
 
   if (item.source === 'practice') {
-    if (!/^\d$/.test(answerText)) return null;
+    // An option index (0–2), or a typed whole number for exercises that ask to type it (Grade 1).
+    if (!/^\d{1,4}$/.test(answerText)) return null;
     const answer = Number(answerText);
     const skill = item.skill;
     const seed = Number(item.seed);
-    if (!isPracticeSkill(skill) || !Number.isSafeInteger(seed) || seed <= 0 || answer > 2) return null;
+    if (!isPracticeSkill(skill) || !Number.isSafeInteger(seed) || seed <= 0) return null;
     const exercise = generatePractice(skill, seed);
+    if (exercise.input !== 'number' && (answerText.length > 1 || answer >= exercise.options.length)) return null;
     // The mission it was shown in, only to place it in the family report (never for credit).
     const lessonId = String(item.lessonId ?? '');
     const checkIndex = Number(item.checkIndex);

@@ -6,6 +6,8 @@ import { getGradeById } from '../math/curriculum';
 import { GRADE_ONE_ADVENTURES } from '../content/grade1/adventures';
 import { getGradeOneHints } from '../content/grade1/hints';
 import { moveOnMap } from '../lib/storyScene';
+import { generatePractice, GRADE_ONE_MISSION_SKILLS } from '../math/practice/generators';
+import { resolveMissionAttempt } from '../lib/server/missionAttempts';
 
 export function runGradeOneTests() {
   const counts = [3, 3, 3, 2, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2];
@@ -28,10 +30,46 @@ export function runGradeOneTests() {
   const checks = [...GRADE_ONE_LESSONS.flatMap(l => l.checks), ...Object.values(GRADE_ONE_ASSESSMENTS).flat()];
   assert.equal(checks.length, 140);
   for (const check of checks) {
-    assert(Number.isInteger(check.answer) && check.answer >= 0 && check.answer < check.options.length);
+    const where = check.prompt['en-US'];
+    // Two options can be passed by pressing both: a number is typed, anything else has 3 options.
+    if (check.input === 'number') {
+      assert.equal(check.options.length, 0, `${where}: a typed answer has no options`);
+      assert(Number.isInteger(check.answer) && check.answer >= 0 && check.answer <= 100, `${where}: typed answer in range`);
+    } else {
+      assert.equal(check.input, undefined, `${where}: Grade 1 types whole numbers only`);
+      assert.equal(check.options.length, 3, `${where}: three options, each wrong one a typical error`);
+      assert(Number.isInteger(check.answer) && check.answer >= 0 && check.answer < check.options.length);
+    }
     for (const locale of ['es-AR', 'en-US'] as const) {
       assert.equal(new Set(check.options.map(o => o[locale])).size, check.options.length);
+      // Options are drawn without the hero component, so they cannot name the hero.
+      for (const option of check.options) assert(!option[locale].includes('{name}'), `${where}: options cannot use {name}`);
     }
+  }
+  // The right option must not always sit in the same place.
+  const positions = checks.filter(check => !check.input).map(check => check.answer);
+  for (const position of [0, 1, 2]) assert(positions.filter(p => p === position).length >= positions.length / 6, `Answer position ${position} is too rare`);
+  // Every challenge has a generator: a wrong answer brings a version with new numbers.
+  for (const lesson of GRADE_ONE_LESSONS) {
+    const skills = GRADE_ONE_MISSION_SKILLS[lesson.id];
+    assert(skills, `${lesson.id}: both challenges need a generator`);
+    lesson.checks.forEach((check, index) => {
+      for (let seed = 1; seed <= 40; seed++) {
+        const version = generatePractice(skills[index], seed);
+        assert(version.scene, `${lesson.id} #${index}: a version redraws the picture`);
+        assert.equal(version.input === 'number', check.input === 'number', `${lesson.id} #${index}: versions answer the same way as the mission (${skills[index]})`);
+      }
+      // The server re-creates a version from (skill, seed) and checks a typed number or an option.
+      const version = generatePractice(skills[index], 7);
+      const attempt = (userAnswer: string) => resolveMissionAttempt({ source: 'practice', skill: skills[index], seed: 7, userAnswer, lessonId: lesson.id, checkIndex: index }, 'u-test');
+      assert.equal(attempt(String(version.answerIndex))?.isCorrect, true, `${lesson.id} #${index}: the server accepts the right answer`);
+      const wrong = version.input === 'number' ? String(version.answerIndex + 1) : String((version.answerIndex + 1) % 3);
+      assert.equal(attempt(wrong)?.isCorrect, false, `${lesson.id} #${index}: the server rejects a wrong answer`);
+      if (version.input !== 'number') assert.equal(attempt('7'), null, `${lesson.id} #${index}: no option 7`);
+      // The authored question is checked from the answer key (typed number or option index).
+      const authored = resolveMissionAttempt({ source: 'mission', lessonId: lesson.id, checkIndex: index, userAnswer: String(check.answer) }, 'u-test');
+      assert.equal(authored?.isCorrect, true, `${lesson.id} #${index}: the authored answer is accepted`);
+    });
   }
   const visit = (value: unknown) => {
     if (!value || typeof value !== 'object') return;
@@ -112,5 +150,5 @@ export function runGradeOneTests() {
   assert(!hasGradeOneEvidence([true, true, true, false, true]), 'Transfer cannot be skipped');
   assert(!hasGradeOneEvidence([false, false, true, true, true]), 'Three correct is below the threshold');
   assert(!hasGradeOneEvidence([]));
-  console.log('PASS [Grade 1] 35 lessons, 14 packages, 140 bilingual checks, prerequisites, routes, and assessment threshold');
+  console.log('PASS [Grade 1] 35 lessons, 14 packages, 140 bilingual checks (typed or 3 options), generators for every challenge, prerequisites, routes, and assessment threshold');
 }

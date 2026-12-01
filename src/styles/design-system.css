@@ -2082,6 +2082,70 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   display: inline-flex;
 }
 
+/* Typed answer: one big box and a number pad the child taps (no phone keyboard needed). */
+.mk-day__entry {
+  display: grid;
+  justify-items: center;
+  gap: var(--mk-s4);
+}
+
+.mk-day__entry-box {
+  display: flex;
+  align-items: center;
+  gap: var(--mk-s3);
+}
+
+.mk-day__entry-box .mk-icon {
+  display: none;
+  font-size: 1.6rem;
+}
+
+.mk-day__entry-box .mk-icon--correct {
+  color: var(--mk-leaf-deep);
+}
+
+.mk-day__entry-box .mk-icon--retry {
+  color: var(--mk-coral-deep);
+}
+
+.mk-day__entry.is-correct .mk-input--answer {
+  border-color: var(--mk-leaf);
+  background: var(--mk-leaf-tint);
+  color: var(--mk-leaf-deep);
+}
+
+.mk-day__entry.is-retry .mk-input--answer {
+  border-color: var(--mk-coral);
+  background: var(--mk-coral-tint);
+  color: var(--mk-coral-deep);
+}
+
+.mk-day__entry.is-correct .mk-icon--correct,
+.mk-day__entry.is-retry .mk-icon--retry {
+  display: block;
+}
+
+.mk-day__unit {
+  font-size: var(--mk-text-body);
+  font-weight: var(--mk-weight-strong);
+}
+
+.mk-day__keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, calc(5 * var(--mk-rem))));
+  gap: var(--mk-s2);
+  width: 100%;
+  justify-content: center;
+}
+
+.mk-day__key {
+  justify-content: center;
+  min-height: calc(var(--mk-control) * 1.1);
+  font-size: calc(var(--mk-text-body) * 1.25);
+  font-weight: var(--mk-weight-display);
+  font-variant-numeric: tabular-nums;
+}
+
 .mk-day__controls {
   justify-content: space-between;
 }

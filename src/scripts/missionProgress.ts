@@ -127,6 +127,7 @@ function record(attempt: AttemptRecord): number {
 export function recordPracticeAnswer(input: {
   skill: string;
   seed: number;
+  /** The chosen option, or (for an exercise that asks to type it) the typed number. */
   optionIndex: number;
   isCorrect: boolean;
   topicId: TopicId;

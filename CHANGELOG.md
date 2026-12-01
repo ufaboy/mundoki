@@ -3,6 +3,14 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.11.0] - 2026-12-01
+
+### Changed
+- Grade 1 challenges can no longer be passed by guessing. When the answer is a number the child counts or works out, they type it on a big number pad; every other challenge has three answers, and each wrong one is a typical mistake (counting a toy twice, taking the longer row for "more", counting the starting square as a hop).
+- After a wrong answer in a Grade 1 mission, Átomo brings the same challenge with new numbers and a new picture, with the hint open, so pressing every button in turn no longer works. "New numbers" now works on both challenges of every mission.
+- Several Grade 1 second challenges now ask the child to do the mathematics instead of choosing an explanation: how many toys there really are after a double count, which card is in the middle, how many hops from one square to another, how many go in the other basket, how many votes in all.
+- The five-question Grade 1 chapter checks use typed numbers and three options as well.
+
 ## [2.10.4] - 2026-11-30
 
 ### Fixed
