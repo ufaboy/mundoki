@@ -146,3 +146,37 @@ result = await post([g4('g4-right', '700.000')], 'u2');
 assert.equal(result.gameState.totalSolved, beforeG4 + 1, 'a Grade 4 answer written with a thousands separator counts');
 
 console.log('PASS [Mission progress] forged flag rejected, generated, authored, Grade 3 version and Grade 4 exact answers verified on the server, one credit per exercise per student, malformed payloads ignored');
+
+// ---------- Mastery bar (specs/ADW-001-practice-level.md, D2–D7, D10) ----------
+{
+  const { GRADE_ONE_MISSION_SKILLS } = await import('../math/practice/generators');
+  const barLesson = 'G01-01-L01'; // first chapter: free
+  const [barSkill, otherSkill] = GRADE_ONE_MISSION_SKILLS[barLesson];
+  const barKey = `${barLesson}:0`;
+  const barPractice = (attemptId: string, practiceSkill: string, practiceSeed: number, right = true) => {
+    const generated = generatePractice(practiceSkill as typeof skill, practiceSeed);
+    const answer = right ? generated.answerIndex : (generated.answerIndex + 1) % Math.max(2, generated.options.length);
+    return { attemptId, source: 'practice', skill: practiceSkill, seed: practiceSeed, userAnswer: String(answer), lessonId: barLesson, checkIndex: 0 };
+  };
+  const level = async () => ((await post([], 'u2')).mastery ?? {})[barKey] ?? 0;
+
+  assert.equal(await level(), 0, 'no answers, no level');
+  await post([barPractice('bar-1', barSkill, 1111)], 'u2');
+  assert.equal(await level(), 1, 'a right "new numbers" answer is one step');
+  await post([barPractice('bar-1b', barSkill, 1111)], 'u2');
+  assert.equal(await level(), 1, 'the same exercise again adds nothing');
+  await post([barPractice('bar-2', barSkill, 2222, false)], 'u2');
+  assert.equal(await level(), 1, 'a wrong answer adds nothing');
+  const barCheck = findMissionCheck(barLesson, 0)!;
+  await post([{ attemptId: 'bar-m', source: 'mission', lessonId: barLesson, checkIndex: 0, userAnswer: String(barCheck.answer), isCorrect: true }], 'u2');
+  assert.equal(await level(), 2, 'the mission question itself counts');
+  await post([barPractice('bar-x', otherSkill, 3333)], 'u2');
+  const after = (await post([], 'u2')).mastery ?? {};
+  assert.equal(after[barKey], 2, 'an exercise of another skill does not move this bar');
+  assert.equal(after[`${barLesson}:1`], undefined, 'nor the bar of the question it was not shown in');
+  for (let i = 0; i < 6; i += 1) await post([barPractice(`bar-f${i}`, barSkill, 5000 + i)], 'u2');
+  assert.equal(await level(), 5, 'the bar stops at 5');
+  const withAnswers = await post([barPractice('bar-late', barSkill, 9999)], 'u2');
+  assert.equal(withAnswers.mastery, undefined, 'levels come with a pull only');
+  console.log('PASS [Mission progress] mastery bar counted from verified answers, once per exercise, capped, only for the question\'s own skill');
+}

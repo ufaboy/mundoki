@@ -16,6 +16,7 @@ import { isSecondaryLessonId, resolveGameRound, resolveMissionAttempt } from '..
 import { FREE_SKILL_LEVEL } from '../../../content/premiumAccess';
 import { isFreeLesson } from '../../../content/premiumAccess';
 import { getRuntimeEnv } from '../../../lib/server/runtimeEnv';
+import { masteryFromAttempts } from '../../../lib/mastery';
 import { TopicId } from '../../../math/core/types';
 import { validateMathAnswer } from '../../../math/core/validator';
 import { generateMathExercise, TOPICS_CATALOG } from '../../../math/topics/generators';
@@ -206,16 +207,20 @@ export const POST: APIRoute = async ({ request }) => {
 
   // A pull (nothing to send) also returns every mission question this student has solved,
   // so a new device can mark finished missions and continue from the next one.
-  const solvedChecks = incomingAttempts.length === 0
-    ? [...new Set((await listStudentAttemptsInStore(student.id, env))
+  // It also returns the mastery level of each question with a bar (lib/mastery.ts).
+  const storedAttempts = incomingAttempts.length === 0 ? await listStudentAttemptsInStore(student.id, env) : undefined;
+  const solvedChecks = storedAttempts
+    ? [...new Set(storedAttempts
         .filter((a) => a.correct && (a.source === 'mission' || a.source === 'practice') && a.lessonId && a.checkIndex !== null && !a.lessonId.startsWith('game:'))
         .map((a) => `${a.lessonId!.toUpperCase()}:${a.checkIndex}`))]
     : undefined;
+  const mastery = storedAttempts ? masteryFromAttempts(storedAttempts) : undefined;
 
   return jsonResponse({
     syncedAttemptIds: newlyProcessedIds,
     gameState: currentState,
     isPremiumEntitled: isPremium,
     ...(solvedChecks ? { solvedChecks } : {}),
+    ...(mastery ? { mastery } : {}),
   });
 };

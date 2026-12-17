@@ -5,6 +5,8 @@ import { GRADE_STORAGE_KEY } from '../content/savedGrade';
 import { Locale } from '../math/core/types';
 import { loadLocalGameState } from './gameStateStorage';
 import { readCounted, syncNow } from './missionProgress';
+import { toMaster } from '../lib/mastery';
+import { readMastery } from './masteryStore';
 
 interface WorldData {
   gradeId: string;
@@ -83,6 +85,14 @@ export function initProgressDashboard(): void {
       if (link) link.textContent = stars > 0 ? L('Seguir', 'Continue') : L('Empezar', 'Start');
     }
 
+    // "To master": started questions whose mastery bar is not full.
+    const toMasterKeys = new Set(toMaster(readMastery()).map((item) => item.key));
+    root.querySelectorAll<HTMLElement>('[data-master-item]').forEach((item) => {
+      item.hidden = !toMasterKeys.has(item.dataset.masterItem ?? '');
+    });
+    const masterSection = document.getElementById('prog-master');
+    if (masterSection) masterSection.hidden = toMasterKeys.size === 0;
+
     const empty = document.getElementById('prog-empty');
     if (empty) empty.hidden = shown > 0;
 
@@ -115,6 +125,7 @@ export function initProgressDashboard(): void {
   }
 
   render();
+  document.addEventListener('mundoki:progress-updated', render);
   if (loadLocalGameState().pendingSyncAttempts.length) {
     void syncNow().then(render);
   }

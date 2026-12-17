@@ -9,6 +9,7 @@
 
 import type { TopicId } from '../../math/core/types';
 import { findMissionCheck } from '../../content/missionChecks';
+import { practiceSkillFor } from '../mastery';
 import { findSecondaryItem } from '../../content/secondary';
 import { checkSecondaryAnswer, MAX_SECONDARY_ANSWER } from '../../math/core/secondaryAnswer';
 import { SECONDARY_LESSON_ID } from '../../game/core/gameState';
@@ -112,10 +113,12 @@ export function resolveMissionAttempt(item: Record<string, unknown>, studentId: 
     if (!isPracticeSkill(skill) || !Number.isSafeInteger(seed) || seed <= 0) return null;
     const exercise = generatePractice(skill, seed);
     if (exercise.input !== 'number' && (answerText.length > 1 || answer >= exercise.options.length)) return null;
-    // The mission it was shown in, only to place it in the family report (never for credit).
+    // The mission it was shown in, to place it in the family report and on the mastery bar (never for credit).
     const lessonId = String(item.lessonId ?? '');
     const checkIndex = Number(item.checkIndex);
-    const place = Number.isInteger(checkIndex) && findMissionCheck(lessonId, checkIndex) ? { lessonId, checkIndex } : {};
+    // A question with a mastery bar takes only its own skill's exercises (lib/mastery.ts).
+    const ownSkill = Number.isInteger(checkIndex) ? practiceSkillFor(lessonId, checkIndex) : null;
+    const place = Number.isInteger(checkIndex) && findMissionCheck(lessonId, checkIndex) && (ownSkill === null || ownSkill === skill) ? { lessonId, checkIndex } : {};
     return {
       source: 'practice',
       isCorrect: answer === exercise.answerIndex,

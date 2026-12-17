@@ -3,6 +3,18 @@
 All notable product and platform changes to **Mundoki** are documented in this file.
 Release notes describe user-facing and product impact — never include secrets, tokens, keys, credentials, or sensitive operational details.
 
+## [2.12.0] - 2026-12-17
+
+### Added
+- **Mastery bar** ("Dominio" / "Mastery") on mission challenges that have "New numbers": both challenges of every Grade 1 mission and the first challenge of Grade 6 missions. Five right answers fill it: the challenge itself, any "New numbers" version, a new version after a mistake and Grade 1 "Let's review" all count. A wrong answer never lowers it, and it locks nothing. The bar moves at once and is kept in the student's profile, so it follows them to another device.
+- **To master** on the Stars page: the challenges a student has started but not yet mastered, each with its bar and a link straight to that challenge.
+
+### Changed
+- On computers, the challenge and the answer sit side by side, and the answer column stays in view below the header while the child scrolls through the picture. This applies to Grade 1 missions, Grade 1 "Let's review" and Grade 6 missions. On phones they stay one under the other.
+- The typed answer, number pad, "New numbers" button and the explanation now share one column of the same width.
+- Grade 1 "Let's review" still brings due challenges first; among them, the ones whose mastery bar is not full come first.
+- Grade 6 notes for grown-ups describe the mastery bar.
+
 ## [2.11.0] - 2026-12-01
 
 ### Added

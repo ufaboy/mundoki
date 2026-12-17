@@ -4,6 +4,8 @@
 // brings it back at once and starts the steps again. Pure functions: the browser
 // keeps the schedule (scripts/dayReview.ts), the tests check the rules.
 
+import { MASTERY_STEPS, type MasteryMap } from './mastery';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Days until the next review after 1, 2, 3, 4+ right answers in a row. */
 export const REVIEW_STEPS_DAYS = [1, 3, 7, 14] as const;
@@ -34,8 +36,10 @@ export function afterAnswer(entry: ReviewEntry | undefined, rightFirstTry: boole
  * Up to `size` solved challenges for one session: first the ones due (mistakes
  * before never-reviewed ones, then the oldest due), then — so a session is never
  * empty — the ones due soonest. A challenge never solved is never picked.
+ * Within the due ones and within the later ones, challenges whose mastery bar is
+ * not full come first (lib/mastery.ts); a due challenge always comes before a later one.
  */
-export function pickReview(solved: readonly string[], schedule: ReviewSchedule, now: number, size = REVIEW_SIZE): string[] {
+export function pickReview(solved: readonly string[], schedule: ReviewSchedule, now: number, size = REVIEW_SIZE, mastery: MasteryMap = {}): string[] {
   const unique = [...new Set(solved)];
   const rank = (key: string) => {
     const entry = schedule[key];
@@ -46,7 +50,9 @@ export function pickReview(solved: readonly string[], schedule: ReviewSchedule, 
   const isDue = (item: ReturnType<typeof rank>) => item.due <= now;
   const due = all.filter(isDue).sort((a, b) => b.misses - a.misses || a.due - b.due || a.order - b.order);
   const later = all.filter((item) => !isDue(item)).sort((a, b) => a.due - b.due || a.order - b.order);
-  return [...due, ...later].slice(0, size).map((item) => item.key);
+  const isFull = (item: ReturnType<typeof rank>) => (mastery[item.key] ?? 0) >= MASTERY_STEPS;
+  const unfilledFirst = (items: ReturnType<typeof rank>[]) => [...items.filter((item) => !isFull(item)), ...items.filter(isFull)];
+  return [...unfilledFirst(due), ...unfilledFirst(later)].slice(0, size).map((item) => item.key);
 }
 
 /** How many solved challenges are due now (shown on the "Let's review" card). */

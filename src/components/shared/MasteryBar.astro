@@ -1,0 +1,30 @@
+---
+// Mastery bar of one mission question: 5 steps, drawn from this browser's levels
+// by scripts/masteryStore.ts (renderMasteryBars). Rules: lib/mastery.ts.
+import { masteryKey, MASTERY_STEPS } from '../../lib/mastery';
+import { t } from '../../i18n/translations';
+import type { Locale } from '../../math/core/types';
+
+interface Props {
+  locale: Locale;
+  lessonId: string;
+  checkIndex: number;
+}
+
+const { locale, lessonId, checkIndex } = Astro.props;
+const label = t(locale, 'masteryLevel');
+---
+
+<div
+  class="mk-mastery"
+  role="img"
+  data-mastery-key={masteryKey(lessonId, checkIndex)}
+  data-mastery-label={label}
+  data-level="0"
+  aria-label={label.replace('{n}', '0').replace('{max}', String(MASTERY_STEPS))}
+>
+  <span aria-hidden="true">{t(locale, 'mastery')}</span>
+  <span class="mk-mastery__steps" aria-hidden="true">
+    {Array.from({ length: MASTERY_STEPS }, () => <span class="mk-mastery__step" data-mastery-step />)}
+  </span>
+</div>

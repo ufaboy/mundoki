@@ -293,6 +293,16 @@ const familyCurrent = activeNav === 'account' || activeNav === 'family' || activ
     });
   })();
 
+  // The header sticks from tablet width up; sticky columns below it (the answer
+  // column of a mission) start under it: --mk-site-header-h (design-system.css).
+  (function () {
+    var header = document.querySelector('.mk-topbar--site');
+    if (!header || !('ResizeObserver' in window)) return;
+    new ResizeObserver(function () {
+      document.documentElement.style.setProperty('--mk-site-header-h', header.getBoundingClientRect().height + 'px');
+    }).observe(header);
+  })();
+
   // Show the signed-in adult's name on the Familia button.
   try {
     var mkUser = JSON.parse(window.localStorage.getItem('mundoki_user') || 'null');

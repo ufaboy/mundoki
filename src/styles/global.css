@@ -1552,3 +1552,12 @@ input, select, textarea { font-size:var(--font-body); }
  .quest-scene-card .road-mission-number { width:24px; height:24px; top:6px; left:6px; font-size:.75rem; }
  .quest-card-finale { position:static; font-size:.65rem; margin-top:-8px; }
 }
+/* Grade 6: on wide screens the task (question, model) and the reply (options, "New numbers",
+   mastery bar, hints) sit side by side, so the question stays in view while answering. */
+.city-reply { display:flex; flex-direction:column; }
+.city-reply .mk-mastery { align-self:center; }
+@media(min-width:900px) {
+  .race-adventure [data-race-question]:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) var(--mk-answer-width); gap:28px; align-items:start; }
+  .race-adventure .city-reply { position:sticky; top:calc(var(--mk-site-header-h, 5.5rem) + 16px); }
+  .race-adventure .city-reply .city-answer-options { flex-direction:column; margin-top:0; }
+}

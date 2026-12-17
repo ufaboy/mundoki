@@ -714,6 +714,47 @@ a.mk-tile:active {
   margin-top: var(--mk-s4);
 }
 
+/* Mastery bar: 5 steps, one per right answer to a mission question (lib/mastery.ts). */
+.mk-mastery {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mk-s2);
+  margin-top: var(--mk-s3);
+  color: var(--mk-ink-soft);
+  font-size: var(--mk-text-label);
+  font-weight: 700;
+}
+
+.mk-mastery__steps {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.mk-mastery__step {
+  width: calc(1.25 * var(--mk-rem));
+  height: calc(0.625 * var(--mk-rem));
+  border-radius: var(--mk-radius-pill);
+  background: var(--mk-sunk);
+  border: var(--mk-border) solid var(--mk-line-strong);
+  transition: background 300ms var(--mk-ease);
+}
+
+.mk-mastery__step.is-on {
+  background: var(--mk-leaf);
+  border-color: var(--mk-leaf-deep);
+}
+
+.mk-master-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mk-master-item {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 .mk-mission-stars {
   float: right;
   margin-left: var(--mk-s3);
@@ -2276,17 +2317,85 @@ a.mk-ui:where(.mk-brand, .mk-btn:not(.mk-btn--quiet), .mk-tile):hover {
   text-align: right;
 }
 
-/* Typed answer: one big box and a number pad the child taps (no phone keyboard needed). */
+/* Typed answer: one big box and a number pad the child taps (no phone keyboard needed).
+   The box, the pad and the buttons under them share one column: --mk-answer-width. */
+:root {
+  --mk-answer-width: calc(22 * var(--mk-rem));
+}
+
 .mk-day__entry {
   display: grid;
-  justify-items: center;
   gap: var(--mk-s4);
+  width: 100%;
+  max-width: var(--mk-answer-width);
+  margin-inline: auto;
 }
 
 .mk-day__entry-box {
   display: flex;
   align-items: center;
   gap: var(--mk-s3);
+}
+
+.mk-day__entry .mk-input--answer {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+
+/* The right / try-again mark sits inside the box, so the box keeps the column width
+   (after a unit label it keeps its own place, so it never covers the unit). */
+.mk-day__entry .mk-day__entry-box {
+  position: relative;
+}
+
+.mk-day__entry .mk-day__entry-box:not(:has(.mk-day__unit)) .mk-icon {
+  position: absolute;
+  right: var(--mk-s4);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.mk-day__entry .mk-day__keypad {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Under a typed answer, "New numbers", the hint, the explanation, the "try again"
+   note and the mastery bar keep the same column. */
+[data-day-question]:has(.mk-day__entry) .mk-new-numbers,
+[data-day-question]:has(.mk-day__entry) .mk-feedback,
+[data-review-stage]:has(.mk-day__entry) .mk-feedback,
+.mk-day:has([data-day-question]:not([hidden]) .mk-day__entry) [data-day-retry] {
+  width: 100%;
+  max-width: var(--mk-answer-width);
+  margin-inline: auto;
+}
+
+[data-day-question] .mk-mastery {
+  align-self: center;
+}
+
+/* Wide screens: the task on the left, the reply on the right, both in view at once
+   (no scrolling between reading the question and answering it). Phones stack them. */
+@media (min-width: 900px) {
+  [data-day-question]:not([hidden]),
+  [data-review-stage]:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--mk-answer-width);
+    align-items: start;
+    gap: var(--mk-s6);
+  }
+
+  .mk-day__reply {
+    position: sticky;
+    /* Below the sticky site header (its height is set by SiteHeader.astro). */
+    top: calc(var(--mk-site-header-h, calc(5.5 * var(--mk-rem))) + var(--mk-s4));
+  }
+
+  [data-review-stage] > [data-review-progress] {
+    grid-column: 1 / -1;
+  }
 }
 
 .mk-day__entry-box .mk-icon {

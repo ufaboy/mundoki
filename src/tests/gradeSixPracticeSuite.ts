@@ -3,7 +3,8 @@
 // accepts exactly the marked answer.
 import assert from 'node:assert/strict';
 import { generatePractice, MISSION_PRACTICE, MISSION_PRACTICE_CHECK, PRACTICE_TOPIC } from '../math/practice/generators';
-import { G6_MAKERS, G6_MISSION_PRACTICE, type GradeSixSkillId } from '../math/practice/gradeSix';
+import { G6_MAKERS, type GradeSixSkillId } from '../math/practice/gradeSix';
+import { G6_MISSION_PRACTICE } from '../math/practice/missionSkills';
 import { resolveMissionAttempt } from '../lib/server/missionAttempts';
 import { GRADE_SIX_LESSONS } from '../content/grade6';
 

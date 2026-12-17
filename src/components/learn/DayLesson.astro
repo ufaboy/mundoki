@@ -21,6 +21,7 @@ import HeroText from '../shared/HeroText.astro';
 import MascotSvg from '../play/MascotSvg.astro';
 import GradeOneChecks from './GradeOneChecks.astro';
 import DayScene from './DayScene.astro';
+import MasteryBar from '../shared/MasteryBar.astro';
 
 interface Props {
   locale: Locale;
@@ -126,9 +127,14 @@ const icons = {
           data-skill={skills[i]}
           hidden={i !== 0}
         >
+          {/* Task (what to do) and reply (how to answer): side by side on wide screens, so the
+              question stays in sight while the child answers; stacked on phones. */}
+          <div class="mk-stack mk-day__task">
           <p class="mk-label">{L('Desafío', 'Challenge')} {i + 1} / {lesson.checks.length}</p>
           <p class="mk-text mk-day__instruction" data-day-step-text><HeroText text={step.introduction[locale]} /></p>
           <div data-day-scene set:html={scene} />
+          </div>
+          <div class="mk-stack mk-day__reply">
           <div class="mk-day__ask">
             <h2 class="mk-heading" id={`day-question-${i}`} tabindex="-1" data-day-title><HeroText text={check.prompt[locale]} /></h2>
             <button type="button" class="mk-btn mk-btn--icon" data-speak-target={`#day-question-${i}`} aria-label={L('Escuchar la pregunta', 'Listen to the question')}>
@@ -154,6 +160,7 @@ const icons = {
             <svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={icons.shuffle} /></svg>
             {t(locale, 'practiceNew')}
           </button>
+          <MasteryBar locale={locale} lessonId={lesson.id} checkIndex={i} />
           <div class="mk-feedback mk-feedback--hint" data-day-hint hidden>
             <span class="mk-day__fox" aria-hidden="true"><MascotSvg mood="thinking" size={56} idPrefix={`day-hint-${i}`} /></span>
             <span class="mk-feedback__text" data-day-hint-text>{hints[i][locale]}</span>
@@ -161,6 +168,7 @@ const icons = {
           <div class="mk-feedback mk-feedback--correct" data-day-explanation hidden>
             <svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={icons.check} /></svg>
             <span class="mk-feedback__text" data-day-explanation-text><HeroText text={check.explanation[locale]} /></span>
+          </div>
           </div>
         </div>
       );
