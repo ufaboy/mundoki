@@ -87,3 +87,21 @@ Before finishing any code change, always run `npm run lint` and `npm test` (and 
   - Ensure `CHANGELOG.md` has the `## [<version>] - YYYY-MM-DD` section for the current `package.json` version (it should already be present from the PR or direct `main` commit).
   - Run `pnpm run release` (extracts and secret-checks the `CHANGELOG.md` entry, creates git tag `v<version>`, pushes `main` and the tag, creates a GitHub Release via `gh release create`, and runs `pnpm run deploy`).
   - If `wrangler.promo.jsonc`, `src/workers/promoScheduler.ts`, or `src/lib/promos/` changed, also run `pnpm run promo:deploy` (or `pnpm run release -- --with-promo`).
+
+## ADW
+
+Agentic Development Workflow settings, read by the global `adw` skills.
+
+- Specs dir: `specs/`
+- Base branch: `main`
+- Business context:
+  - `README.md` — product direction
+  - `AGENTS.md` §4 — security, progress & payments rules
+  - `docs/lesson-creation-plan.md`, `docs/ARG_deep_research.md`, `docs/grade-1-caba-alignment.md` — curriculum (CABA)
+  - `docs/grade-*-scenario.md` — story briefs per grade
+  - `docs/promotions.md` — promotions
+  - `docs/secundaria-exam-prep-design.md` — secundaria exam-prep (draft)
+  - ADRs: none yet (`docs/adr/` when the first one appears)
+- Tracker: Notion — connector not connected yet; the user pastes the task text in chat
+- Verify commands: §5 above (`npm run lint`, `npm test`, plus `npm run build:worker` for server, route or Wrangler changes)
+- Gates: G1, G2, G3

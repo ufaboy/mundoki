@@ -8,6 +8,7 @@ import { reconcileSyncedState } from '../game/core/syncState';
 import type { TopicId } from '../math/core/types';
 import { loadLocalGameState, saveLocalGameState } from './gameStateStorage';
 import { studentScopedKey, readActiveStudent } from './activeStudent';
+import { noteMasteryStep, replaceMastery } from './masteryStore';
 
 // Authored mission questions never change, so each one counts once per student
 // (once per browser while signed out). Siblings sharing a device each have their own list.
@@ -70,16 +71,24 @@ let syncing = false;
  * before a student is chosen. `pull` asks for the student's state even with nothing to send.
  */
 export async function syncNow(options: { pull?: boolean } = {}): Promise<boolean> {
-  if (syncing) return false;
+  const sent = await syncOnce(options);
+  // The server returns solved questions and mastery levels only to a pull that sends
+  // nothing; when a pull also carried waiting answers, ask once more.
+  if (sent === 'without-state') return (await syncOnce({ pull: true })) !== 'failed';
+  return sent !== 'failed';
+}
+
+async function syncOnce(options: { pull?: boolean }): Promise<'failed' | 'with-state' | 'without-state'> {
+  if (syncing) return 'failed';
   let token: string | null = null;
   try {
     token = window.localStorage.getItem('mundoki_token');
   } catch {
-    return false;
+    return 'failed';
   }
   const student = readActiveStudent();
   const pending = loadLocalGameState().pendingSyncAttempts;
-  if (!token || !student || (!pending.length && !options.pull)) return false;
+  if (!token || !student || (!pending.length && !options.pull)) return 'failed';
 
   syncing = true;
   try {
@@ -88,18 +97,20 @@ export async function syncNow(options: { pull?: boolean } = {}): Promise<boolean
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ studentId: student.id, attempts: pending }),
     });
-    if (!response.ok) return false;
+    if (!response.ok) return 'failed';
     const data = await response.json();
     if (Array.isArray(data.solvedChecks) && readActiveStudent()?.id === student.id) mergeCounted(data.solvedChecks);
+    // Levels arrive only with a pull; an answer given while it was in flight keeps its local step.
+    if (data.mastery && readActiveStudent()?.id === student.id && !loadLocalGameState().pendingSyncAttempts.length) replaceMastery(data.mastery);
     if (data.gameState && readActiveStudent()?.id === student.id) {
       // Re-read: the student may have answered again while the request was in flight.
       const merged = reconcileSyncedState(loadLocalGameState(), data.gameState, data.syncedAttemptIds || [], Boolean(data.isPremiumEntitled));
       saveLocalGameState(merged);
     }
-    return true;
+    return options.pull && pending.length && !data.mastery ? 'without-state' : 'with-state';
   } catch {
     // Offline or server error: the answers stay pending and go with the next one.
-    return false;
+    return 'failed';
   } finally {
     syncing = false;
   }
@@ -136,7 +147,10 @@ export function recordPracticeAnswer(input: {
   checkIndex?: number;
 }): number {
   // A right "new numbers" answer solves that mission question too (as in the family report).
-  if (input.isCorrect && input.lessonId && input.checkIndex !== undefined) mergeCounted([`${input.lessonId.toUpperCase()}:${input.checkIndex}`]);
+  if (input.isCorrect && input.lessonId && input.checkIndex !== undefined) {
+    mergeCounted([`${input.lessonId.toUpperCase()}:${input.checkIndex}`]);
+    noteMasteryStep(input.lessonId, input.checkIndex);
+  }
   return record({
     attemptId: newAttemptId(),
     exerciseId: `practice-${input.skill}-s${input.seed}`,
@@ -238,6 +252,7 @@ export function recordMissionCheck(input: {
   topicId: TopicId;
 }): number | null {
   if (!markCounted(input.lessonId, input.checkIndex)) return null;
+  noteMasteryStep(input.lessonId, input.checkIndex);
   return record({
     attemptId: newAttemptId(),
     exerciseId: `mission-${input.lessonId}-c${input.checkIndex}${input.variantSeed ? `-v${input.variantSeed}` : ''}`,

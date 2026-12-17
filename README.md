@@ -27,7 +27,7 @@ Lessons can support independent practice or activities with a teacher or family 
 | Learning formats | Visual lessons, interactive models, grade-specific adventures, and generated exercises |
 | Languages | Argentine Spanish and English |
 | Accounts | Email/password, email magic links, and two-factor authentication; OAuth providers are configured in code, but their UI buttons are currently hidden |
-| Progress | Server-verified attempts in the generated exercise flow; grade adventures have their own behavior and do not all persist answers or award mastery points |
+| Progress | Server-verified attempts in the generated exercise flow; grade adventures have their own behavior and do not all persist answers or award mastery points. Mission questions with "New numbers" (Grade 1, Grade 6) show a mastery bar: any 5 right answers fill it, it unlocks nothing, and the Stars page lists unfilled bars (a simplified practice measure, not the A–D mastery model) |
 | Subscriptions | Mercado Pago integration; live billing requires provider configuration |
 
 A catalog entry or grade identifier does not by itself mean that a full course is available. See [schoolCourses.ts](src/content/schoolCourses.ts) for the authored courses and [lesson-creation-plan.md](docs/lesson-creation-plan.md) for content planning.

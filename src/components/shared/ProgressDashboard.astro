@@ -5,7 +5,12 @@
 // the page is static and progressClient.ts fills it in.
 import HeroCharacter from './HeroCharacter.astro';
 import { SCHOOL_COURSES } from '../../content/schoolCourses';
-import { buildGradeUrl, buildHomeUrl } from '../../i18n/routes';
+import { buildGradeUrl, buildHomeUrl, buildSchoolLessonUrl } from '../../i18n/routes';
+import { masteryKey, practiceSkillFor } from '../../lib/mastery';
+import { t } from '../../i18n/translations';
+import MasteryBar from './MasteryBar.astro';
+import { getGradeOneAdventure } from '../../content/grade1/adventures';
+import { RACE_MISSIONS } from '../../content/grade6/racingAdventure';
 import type { Locale } from '../../math/core/types';
 
 interface Props {
@@ -29,6 +34,27 @@ const worlds = SCHOOL_COURSES.map((course) => {
   };
 });
 const worldData = JSON.stringify(worlds.map(({ gradeId, missions }) => ({ gradeId, missions })));
+
+// "To master": every mission question with a mastery bar (lib/mastery.ts). All are
+// rendered hidden; progressClient.ts shows the started ones whose bar is not full.
+const masteryQuestions = SCHOOL_COURSES.flatMap((course) =>
+  (course.lessons as readonly { id: string; title?: Record<Locale, string>; checks?: readonly unknown[] }[]).flatMap((lesson) =>
+    (lesson.checks ?? []).flatMap((_, i) =>
+      practiceSkillFor(lesson.id, i) === null
+        ? []
+        : [{
+            key: masteryKey(lesson.id, i),
+            lessonId: lesson.id,
+            checkIndex: i,
+            grade: L(`${course.gradeNumber}.º grado`, `Grade ${course.gradeNumber}`),
+            // The title the mission page shows (Grade 1 adventure, Grade 6 race mission).
+            title: (getGradeOneAdventure(lesson.id)?.title ?? RACE_MISSIONS.find((m) => m.id === lesson.id)?.title ?? lesson.title)?.[locale] ?? lesson.id,
+            question: L(`Desafío ${i + 1} / ${lesson.checks!.length}`, `Challenge ${i + 1} / ${lesson.checks!.length}`),
+            href: `${buildSchoolLessonUrl(locale, course.gradeId, lesson.id)}${i > 0 ? `?q=${i}` : ''}`,
+          }]
+    )
+  )
+);
 ---
 
 <div id="progress-dashboard-root" data-locale={locale} class="mk-stack mk-stack--loose mk-stars-page">
@@ -69,6 +95,23 @@ const worldData = JSON.stringify(worlds.map(({ gradeId, missions }) => ({ gradeI
         </article>
       ))}
     </div>
+  </section>
+
+  <section class="mk-stack" id="prog-master" aria-labelledby="prog-master-title" hidden>
+    <h2 class="mk-title" id="prog-master-title">{t(locale, 'masteryToMaster')}</h2>
+    <p class="mk-text">{L('Respondé bien 5 veces un desafío para llenar su barra. Volvé a estos para practicar con otros números.', 'Answer a challenge right 5 times to fill its bar. Come back to these to practice with new numbers.')}</p>
+    <ul class="mk-stack mk-stack--tight mk-master-list">
+      {masteryQuestions.map((item) => (
+        <li class="mk-card mk-row mk-row--between mk-master-item" data-master-item={item.key} hidden>
+          <span class="mk-stack mk-stack--tight">
+            <span class="mk-chip mk-chip--sky">{item.grade}</span>
+            <a class="mk-heading" href={item.href}>{item.title}</a>
+            <span class="mk-label">{item.question}</span>
+          </span>
+          <MasteryBar locale={locale} lessonId={item.lessonId} checkIndex={item.checkIndex} />
+        </li>
+      ))}
+    </ul>
   </section>
 
   <!-- Numbers for adults moved to the Familia hub (FamilyHub.astro). -->

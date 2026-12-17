@@ -225,6 +225,7 @@ export function runGradeOneTests() {
     'G01-06-L01:1': { due: now + 2 * DAY, streak: 1, misses: 0 },
   };
   const picked = pickReview(solvedKeys, schedule, now);
+  const countDueKeys = solvedKeys.filter((key) => (schedule[key]?.due ?? 0) <= now);
   assert.equal(picked.length, REVIEW_SIZE);
   assert.equal(picked[0], 'G01-05-L01:0', 'Mistakes come first');
   assert.deepEqual(picked.slice(1, 4), ['G01-03-L01:0', 'G01-07-L02:0', 'G01-08-L01:0'], 'Then the oldest due, then never-reviewed ones');
@@ -232,6 +233,12 @@ export function runGradeOneTests() {
   assert.equal(countDue(solvedKeys, schedule, now), 4);
   assert.deepEqual(pickReview([], schedule, now), [], 'Nothing solved, nothing to review');
   assert(pickReview(['G01-01-L01:0'], {}, now).every(key => solvedKeys.includes(key)));
+  // Mastery bar (specs/ADW-001-practice-level.md, D9): due ones always first; within due
+  // and within later ones, unfilled bars first, same order inside each group.
+  const full = { 'G01-05-L01:0': 5, 'G01-03-L01:0': 5, 'G01-07-L02:0': 2, 'G01-01-L01:0': 5 };
+  const byBar = pickReview(solvedKeys, schedule, now, REVIEW_SIZE, full);
+  assert.deepEqual(byBar, ['G01-07-L02:0', 'G01-08-L01:0', 'G01-05-L01:0', 'G01-03-L01:0', 'G01-06-L01:1'], 'Due ones keep their place; unfilled bars first inside each group');
+  assert.deepEqual(byBar.filter((key) => countDueKeys.includes(key)).length, countDue(solvedKeys, schedule, now), 'Every due challenge the card counts is in the session');
   for (const key of solvedKeys) {
     const [lessonId, check] = key.split(':');
     assert(GRADE_ONE_MISSION_SKILLS[lessonId]?.[Number(check)], `${key}: a review needs a generator`);

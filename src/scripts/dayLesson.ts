@@ -16,7 +16,7 @@ import { bindDayAnswers, setDayAnswersDisabled } from './dayAnswerControls';
 import { noteReviewAnswer } from './reviewStore';
 import { initDayCalculators } from './dayCalculator';
 import { generatePractice, isPracticeSkill } from '../math/practice/generators';
-import { recordMissionCheck, recordMissionMiss, recordPracticeAnswer } from './missionProgress';
+import { readCounted, recordMissionCheck, recordMissionMiss, recordPracticeAnswer } from './missionProgress';
 import { showStars } from './missionPractice';
 import { initListenButtons } from './speech';
 
@@ -209,6 +209,20 @@ document.querySelectorAll<HTMLElement>('[data-day-lesson]').forEach((root) => {
     part(question, 'hint').hidden = false;
     status.textContent = part(question, 'hint-text').textContent ?? '';
   });
+
+  // "To master" links (Estrellas page) can open a mission at a later question (?q=N);
+  // the questions before it must already be solved by this student.
+  const start = Number(new URLSearchParams(window.location.search).get('q'));
+  const solvedBefore = new Set(readCounted().map((key) => key.toUpperCase()));
+  const lessonKey = mission.lessonId.toUpperCase();
+  if (Number.isInteger(start) && start > 0 && start < questions.length && questions.slice(0, start).every((_, i) => solvedBefore.has(`${lessonKey}:${i}`))) {
+    for (let i = 0; i < start; i += 1) done[i] = true;
+    current = start;
+    questions.forEach((question, index) => {
+      question.hidden = index !== current;
+    });
+    showControls();
+  }
 
   showProgress();
   initDayCalculators(root);

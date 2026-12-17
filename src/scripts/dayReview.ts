@@ -7,12 +7,13 @@ import type { Locale } from '../math/core/types';
 import { DEFAULT_HERO, isHeroId, personalize } from '../content/heroes';
 import { localizeScene, storySceneHtml, wireStoryScene } from '../lib/storyScene';
 import { dayAnswerHtml } from '../lib/dayAnswers';
-import { countDue, pickReview } from '../lib/review';
+import { countDue, pickReview, REVIEW_SIZE } from '../lib/review';
 import { generatePractice, GRADE_ONE_MISSION_SKILLS, PRACTICE_TOPIC, type PracticeExercise } from '../math/practice/generators';
 import { readCounted, recordPracticeAnswer } from './missionProgress';
 import { showStars } from './missionPractice';
 import { bindDayAnswers, setDayAnswersDisabled } from './dayAnswerControls';
 import { noteReviewAnswer, readReviewSchedule } from './reviewStore';
+import { readMastery } from './masteryStore';
 import { initListenButtons } from './speech';
 
 const PAUSE_MS = 1600;
@@ -144,7 +145,7 @@ document.querySelectorAll<HTMLElement>('[data-day-review]').forEach((root) => {
   });
 
   start.addEventListener('click', () => {
-    picks = pickReview(solvedChallenges(), readReviewSchedule(), Date.now());
+    picks = pickReview(solvedChallenges(), readReviewSchedule(), Date.now(), REVIEW_SIZE, readMastery());
     if (!picks.length) {
       status.textContent = es
         ? 'Primero resolvé una misión del día. Después vas a poder repasarla acá.'

@@ -45,21 +45,6 @@ export type GradeSixSkillId =
   | 'g6-mean-three' | 'g6-mean-zero' | 'g6-mean-mode'
   | 'g6-percent-of-battery' | 'g6-area-left' | 'g6-mean-check';
 
-export const G6_MISSION_PRACTICE: Record<string, GradeSixSkillId> = {
-  'G06-01-L01': 'g6-chip-value', 'G06-01-L02': 'g6-roman-box', 'G06-01-L03': 'g6-power-ten',
-  'G06-02-L01': 'g6-crews', 'G06-02-L02': 'g6-stint', 'G06-02-L03': 'g6-digit-sum-three',
-  'G06-03-L01': 'g6-odd-composite', 'G06-03-L02': 'g6-kits-gcd', 'G06-03-L03': 'g6-coincide-lcm',
-  'G06-04-L01': 'g6-share-packs', 'G06-04-L02': 'g6-share-coolant', 'G06-04-L03': 'g6-exact-decimal',
-  'G06-05-L01': 'g6-fraction-of', 'G06-05-L02': 'g6-half-fraction', 'G06-05-L03': 'g6-decimal-product',
-  'G06-06-L01': 'g6-unit-cost', 'G06-06-L02': 'g6-unit-value', 'G06-06-L03': 'g6-energy-km',
-  'G06-07-L01': 'g6-workers', 'G06-07-L02': 'g6-energy-laps', 'G06-07-L03': 'g6-product-pairs',
-  'G06-08-L01': 'g6-percent-decimal', 'G06-08-L02': 'g6-percent-speed', 'G06-08-L03': 'g6-discount',
-  'G06-09-L02': 'g6-composite-area', 'G06-09-L03': 'g6-square-area',
-  'G06-10-L01': 'g6-scale-unit', 'G06-10-L02': 'g6-map-distance', 'G06-10-L03': 'g6-plan-width',
-  'G06-11-L02': 'g6-blocks',
-  'G06-12-L01': 'g6-mean-three', 'G06-12-L02': 'g6-mean-zero', 'G06-12-L03': 'g6-mean-mode',
-  'G06-13-L01': 'g6-percent-of-battery', 'G06-13-L02': 'g6-area-left', 'G06-13-L03': 'g6-mean-check',
-};
 
 export const G6_MAKERS: Record<GradeSixSkillId, (rng: Rng) => Draft> = {
   'g6-chip-value': (rng) => {

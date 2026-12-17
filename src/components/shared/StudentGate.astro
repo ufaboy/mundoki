@@ -103,9 +103,12 @@ const copy = {
 <script>
   import { initStudentGate } from '../../scripts/studentGate';
   import { initMissionResume } from '../../scripts/missionResume';
+  import { initMasteryBars } from '../../scripts/masteryStore';
   initStudentGate();
   // Done marks and "continue" links on every page (content/missionResume.ts).
   initMissionResume();
+  // Mastery bars of mission questions (scripts/masteryStore.ts).
+  initMasteryBars();
 </script>
 
 <style>

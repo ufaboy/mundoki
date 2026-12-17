@@ -83,8 +83,11 @@ const chapters = DAY_PLACES.map((place) => ({
       <ol class="mk-steps" data-review-progress aria-label={es ? 'Desafíos del repaso' : 'Review challenges'}>
         {Array.from({ length: REVIEW_SIZE }, () => <li></li>)}
       </ol>
+      <div class="mk-stack mk-day__task">
       <p class="mk-text mk-day__instruction" data-review-step-text></p>
       <div data-review-scene></div>
+      </div>
+      <div class="mk-stack mk-day__reply">
       <div class="mk-day__ask">
         <h3 class="mk-heading" id="review-question" tabindex="-1" data-review-title></h3>
         <button type="button" class="mk-btn mk-btn--icon" data-speak-target="#review-question" aria-label={es ? 'Escuchar la pregunta' : 'Listen to the question'}>
@@ -100,6 +103,7 @@ const chapters = DAY_PLACES.map((place) => ({
         <span class="mk-feedback__text" data-review-explanation-text></span>
       </div>
       <button type="button" class="mk-btn mk-btn--go" data-review-next hidden>{es ? 'Siguiente' : 'Next'}</button>
+      </div>
     </div>
     <p class="mk-text" data-review-status role="status" aria-live="polite"></p>
   </section>
