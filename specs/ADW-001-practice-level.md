@@ -1,7 +1,7 @@
 ---
 task: ADW-001 (no tracker id yet; task text given in chat)
 tracker_url:
-phase: ship       # frame | plan | build | verify | verify-intent | ship | done | dropped
+phase: done       # frame | plan | build | verify | verify-intent | ship | done | dropped
 gates:
   G1_frame: 2026-12-17
   G2_model: 2026-12-17
@@ -173,6 +173,11 @@ branch: ADW-001-mastery-bar
   - Checks after fixes: lint green, `npm test` green (57 PASS), `build:worker` green.
 
 ## 8. Ship  <!-- adw-ship -->
+- Docs: README Progress row and `docs/lesson-creation-plan.md` (mastery bar vs the A–D model) updated in build; no ADR (no lasting technical decision beyond the spec).
+- Version 2.12.0 (minor, new feature), CHANGELOG entry added.
+- Commit `b1d7f02` on `ADW-001-mastery-bar`; PR https://github.com/ufaboy/mundoki/pull/16 (no CI checks configured).
+- Tracker: Notion not connected; nothing to update.
+- Left for the user: review and merge; after the merge, `pnpm run release` (tag, GitHub Release, Wrangler deploy) per AGENTS §6.
 
 ## Log
 - 2026-12-17 — frame — spec created; context check done; decisions A1–A4 asked.
@@ -185,3 +190,4 @@ branch: ADW-001-mastery-bar
 - 2026-12-17 — verify — checks green, coverage mapped, review findings fixed (1 accepted). Phase → verify-intent.
 - 2026-12-17 — verify-intent — blind reconstruction done; 7 discrepancies (I1–I7), verdict GAPS; waiting for G3.
 - 2026-12-17 — verify-intent — G3 passed (resolutions as proposed); I1–I7 fixed, checks green. Phase → ship.
+- 2026-12-17 — ship — 2.12.0, PR #16 opened. Phase → done (merge and release pending).
